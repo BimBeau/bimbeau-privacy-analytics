@@ -202,7 +202,14 @@ echo "i18n: removing stale JS JSON files"
 find "${languages_dir}" -maxdepth 1 -type f -name 'bimbeau-privacy-analytics-*.json' -delete
 
 json_map="$(cd "${repo_root}" && node scripts/i18n-json-map.js)"
-make_json_cmd=("${wp_cmd[@]}" i18n make-json languages --no-purge --domain=bimbeau-privacy-analytics "--use-map=${json_map}")
+# WP-CLI 2.x purges JS strings from the PO files unless --no-purge is given.
+# WP-CLI 3.x removed the option (it never modifies PO files and rejects
+# --no-purge as an unknown parameter), so detect support from the help text.
+make_json_cmd=("${wp_cmd[@]}" i18n make-json languages)
+if (cd "${repo_root}" && "${wp_cmd[@]}" help i18n make-json 2>/dev/null | grep -q -- '--\[no-\]purge\|--purge'); then
+  make_json_cmd+=(--no-purge)
+fi
+make_json_cmd+=(--domain=bimbeau-privacy-analytics "--use-map=${json_map}")
 echo "i18n: generating JS JSON (${make_json_cmd[*]})"
 make_json_output="$(
   cd "${repo_root}" && "${make_json_cmd[@]}" 2>&1

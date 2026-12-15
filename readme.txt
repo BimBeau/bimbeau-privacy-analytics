@@ -2,9 +2,9 @@
 Contributors: BimBeau
 Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.86.18
+Stable tag: 8.86.19
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -15,6 +15,8 @@ Privacy-friendly WordPress analytics: real-time visitor stats, top pages, referr
 = A WordPress analytics plugin you can trust =
 
 Understand your website traffic directly from WordPress with clear, real-time analytics designed with privacy in mind.
+
+https://www.youtube.com/watch?v=Ac-TO7Mzrxg
 
 BimBeau Privacy Analytics stores your analytics data in your own WordPress database. No third-party analytics account is required, and your reports are available directly from the WordPress dashboard.
 
@@ -247,10 +249,10 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.86.18 =
-Acquisition reports now work on a site whose database is SQLite.
+= 8.86.19 =
+Keep JavaScript translations building with WP-CLI 3.
 
 == Changelog ==
 
-= 8.86.18 =
-* Acquisition reports now work on a site whose database is SQLite.
+= 8.86.19 =
+* Keep JavaScript translations building with WP-CLI 3.
