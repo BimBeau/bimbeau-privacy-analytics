@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.86.19
+Stable tag: 8.86.20
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,10 +249,10 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.86.19 =
-Keep JavaScript translations building with WP-CLI 3.
+= 8.86.20 =
+Update flag icons and dependency security fixes.
 
 == Changelog ==
 
-= 8.86.19 =
-* Keep JavaScript translations building with WP-CLI 3.
+= 8.86.20 =
+* Update flag icons and dependency security fixes.
