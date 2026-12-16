@@ -1571,6 +1571,18 @@ msgstr "Κανένας επισκέπτης με προηγμένα δεδομέ
 msgid "Search visitors"
 msgstr "Αναζήτηση επισκεπτών"
 
+#. translators: %s: number of cities.
+#: src/admin/components/WorldMap/index.js
+msgid "%s city"
+msgid_plural "%s cities"
+msgstr[0] "%s πόλη"
+msgstr[1] "%s πόλεις"
+
+#. translators: 1: location label, 2: visit count.
+#: src/admin/components/WorldMap/index.js
+msgid "%1$s: %2$s visits"
+msgstr "%1$s: %2$s επισκέψεις"
+
 #: src/admin/components/WorldMap/index.js
 msgid "Zoom in map"
 msgstr "Μεγέθυνση χάρτη"
@@ -1587,11 +1599,6 @@ msgstr "Επαναφορά μεγέθυνσης χάρτη"
 #: src/admin/components/WorldMap/index.js
 msgid "%1$s: %2$s visits (approximate country area)"
 msgstr "%1$s: %2$s επισκέψεις (κατά προσέγγιση περιοχή χώρας)"
-
-#. translators: 1: location label, 2: visit count.
-#: src/admin/components/WorldMap/index.js
-msgid "%1$s: %2$s visits"
-msgstr "%1$s: %2$s επισκέψεις"
 
 #: src/admin/components/WorldMap/index.js
 msgid "City data is available for the selected period, but none of the cities have usable coordinates yet."

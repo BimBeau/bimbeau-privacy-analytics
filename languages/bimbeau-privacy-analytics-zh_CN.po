@@ -1566,6 +1566,17 @@ msgstr "此期间没有包含高级数据的访客。私密访客已隐藏。"
 msgid "Search visitors"
 msgstr "搜索访客"
 
+#. translators: %s: number of cities.
+#: src/admin/components/WorldMap/index.js
+msgid "%s city"
+msgid_plural "%s cities"
+msgstr[0] "%s 个城市"
+
+#. translators: 1: location label, 2: visit count.
+#: src/admin/components/WorldMap/index.js
+msgid "%1$s: %2$s visits"
+msgstr "%1$s：%2$s 次访问"
+
 #: src/admin/components/WorldMap/index.js
 msgid "Zoom in map"
 msgstr "放大地图"
@@ -1582,11 +1593,6 @@ msgstr "重置地图缩放"
 #: src/admin/components/WorldMap/index.js
 msgid "%1$s: %2$s visits (approximate country area)"
 msgstr "%1$s：%2$s 次访问（近似国家/地区范围）"
-
-#. translators: 1: location label, 2: visit count.
-#: src/admin/components/WorldMap/index.js
-msgid "%1$s: %2$s visits"
-msgstr "%1$s：%2$s 次访问"
 
 #: src/admin/components/WorldMap/index.js
 msgid "City data is available for the selected period, but none of the cities have usable coordinates yet."

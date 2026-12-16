@@ -156,3 +156,104 @@
     animation: bbpa-world-map-city-marker-halo-fade 1.5s ease-out 1;
   }
 }
+
+/*
+ * Cities map: a lone city is a solid point with a white ring and, where there is room, its name;
+ * nearby cities share a bubble that shows their total visitors and zooms onto them when clicked;
+ * cities that stay together at the maximum zoom open as a fan, each at the end of a leg.
+ */
+.bbpa-world-map .bbpa-world-map__city-markers--clustered .bbpa-world-map__city-marker,
+.bbpa-world-map .bbpa-world-map__city-spider .bbpa-world-map__city-marker {
+  fill-opacity: 1;
+  stroke: #ffffff;
+  stroke-opacity: 1;
+  stroke-width: 1.5px;
+  paint-order: normal;
+  cursor: pointer;
+}
+
+.bbpa-world-map .bbpa-world-map__city-markers--clustered .bbpa-world-map__city-marker:hover,
+.bbpa-world-map .bbpa-world-map__city-markers--clustered .bbpa-world-map__city-marker:focus-visible,
+.bbpa-world-map .bbpa-world-map__city-markers--clustered .bbpa-world-map__city-marker[data-highlighted="true"],
+.bbpa-world-map .bbpa-world-map__city-spider .bbpa-world-map__city-marker:hover,
+.bbpa-world-map .bbpa-world-map__city-spider .bbpa-world-map__city-marker:focus-visible {
+  fill-opacity: 1;
+  stroke: #1e1e1e;
+  stroke-opacity: 1;
+  stroke-width: 2.5px;
+}
+
+.bbpa-world-map__city-cluster {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bbpa-world-map__city-cluster-disc {
+  fill-opacity: 0.94;
+  stroke: var(--color-3);
+  stroke-opacity: 0.2;
+  stroke-width: 6px;
+  paint-order: stroke;
+  transition: stroke-opacity 0.16s ease, stroke-width 0.16s ease;
+}
+
+.bbpa-world-map__city-cluster:hover .bbpa-world-map__city-cluster-disc {
+  stroke-opacity: 0.35;
+  stroke-width: 10px;
+}
+
+.bbpa-world-map__city-cluster:focus-visible .bbpa-world-map__city-cluster-disc {
+  stroke: #1e1e1e;
+  stroke-opacity: 1;
+  stroke-width: 2px;
+}
+
+.bbpa-world-map__city-cluster-count {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+
+.bbpa-world-map__city-spider-leg {
+  stroke: var(--color-3);
+  stroke-opacity: 0.55;
+  stroke-width: 1.2px;
+  pointer-events: none;
+}
+
+.bbpa-world-map__city-spider-center {
+  fill: var(--color-3);
+  fill-opacity: 0.6;
+  pointer-events: none;
+}
+
+.bbpa-world-map__city-labels {
+  pointer-events: none;
+}
+
+.bbpa-world-map__city-label {
+  fill: #1e1e1e;
+  font-size: 11px;
+  font-weight: 600;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-world-map__city-cluster-disc {
+    transition: none;
+  }
+}
+
+/* The reset button is plain text: give it a light backing so that it stays readable over a bubble. */
+.bbpa-admin-app .bbpa-world-map__controls .bbpa-world-map__reset {
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 2px;
+}

@@ -6,7 +6,7 @@ import {
   useState,
 } from "@wordpress/element";
 import { Button, Tooltip, VisuallyHidden } from "@wordpress/components";
-import { __, sprintf } from "@wordpress/i18n";
+import { __, _n, sprintf } from "@wordpress/i18n";
 import { Choropleth, projectionById, useGeoMap } from "@nivo/geo";
 import { scaleQuantize, scaleThreshold } from "d3-scale";
 
@@ -27,6 +27,25 @@ import {
 } from "../../lib/heatmapTheme";
 import { getLocationLabel } from "../../lib/locationLabel";
 import worldGeo from "../../data/world-countries.geojson";
+import {
+  CITY_CLUSTER_RADIUS_PX,
+  CITY_SPIDER_DURATION_MS,
+  CLUSTER_BURST_DURATION_MS,
+  CLUSTER_GATHER_DURATION_MS,
+  VIEWPORT_ZOOM_FACTOR,
+  WHEEL_DELTA_PER_DOUBLING,
+  clusterPoints,
+  createZoomPath,
+  easeInOutCubic,
+  easeOutCubic,
+  getClusterFocusTarget,
+  getClusterRadius,
+  getFlyDuration,
+  getSingleCityRadius,
+  getSpiderOffsets,
+  placeCityLabels,
+  prefersReducedMotion,
+} from "./cityClusters";
 
 const MAX_LEGEND_ITEMS = 5;
 const MAX_DATA_BUCKETS = MAX_LEGEND_ITEMS - 1;
@@ -46,8 +65,8 @@ const CITY_MARKER_MAX_PULSE_SCALE = 1.18;
 const FALLBACK_MAP_WIDTH = 960;
 const FALLBACK_MAP_HEIGHT = 420;
 const VIEWPORT_ZOOM_MIN = 1;
-const VIEWPORT_ZOOM_MAX = 24;
-const VIEWPORT_ZOOM_STEP = 1;
+// Each zoom step doubles the scale (cityClusters.js), up to a street-level view of a city.
+const VIEWPORT_ZOOM_MAX = 64;
 const DEFAULT_PROJECTION_TRANSLATION = {
   x: 0.5,
   y: 0.5,
@@ -1169,6 +1188,354 @@ const isUnknownCityValue = (value) => {
   return normalizedValue === "" || normalizedValue === "unknown city";
 };
 
+const CITY_SPIDER_BACKGROUND_OPACITY = 0.3;
+const IDLE_CLUSTER_STATE = Object.freeze({ mode: "idle", refScale: 0, progress: 1 });
+
+const formatClusterCount = (value) => {
+  const number = Math.max(0, Number(value) || 0);
+  try {
+    return new Intl.NumberFormat(undefined, {
+      notation: number >= 10000 ? "compact" : "standard",
+      maximumFractionDigits: 1,
+    }).format(number);
+  } catch (error) {
+    return String(Math.round(number));
+  }
+};
+
+const getClusterCitiesLabel = (count) =>
+  sprintf(
+    /* translators: %s: number of cities. */
+    _n("%s city", "%s cities", count, "bimbeau-privacy-analytics"),
+    new Intl.NumberFormat().format(count),
+  );
+
+const stopEventPropagation = (event) => event.stopPropagation();
+
+/*
+ * Cities map: nearby cities share a bubble with their total visitors, the cities that stand alone
+ * keep their point and, where there is room, their name. While the view flies, the bubbles keep the
+ * grouping of the start (`travel`); on arrival they split from the point of their old bubble
+ * (`burst`); before zooming out they first slide into the bubble they join (`gather`). Cities that
+ * still share a bubble at the maximum zoom open as a fan (`spider`).
+ */
+const renderCityClusterLayers = ({
+  cityMarkers,
+  projection,
+  width,
+  height,
+  viewportScale,
+  clusterState,
+  spider,
+  labelObstacles,
+  onClusterActivate,
+  onCityMarkerEnter,
+  onCityMarkerMove,
+  onCityMarkerLeave,
+}) => {
+  const points = [];
+  cityMarkers.forEach((marker, order) => {
+    const point = projection([marker.longitude, marker.latitude]);
+    if (!point || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
+      return;
+    }
+    points.push({ id: marker.id, x: point[0], y: point[1], hits: marker.hits, marker, order });
+  });
+
+  const totalHits = points.reduce((sum, point) => sum + point.hits, 0);
+  const maxHits = points.reduce((max, point) => Math.max(max, point.hits), 0);
+  const spiderIds = spider ? new Set(spider.memberIds) : null;
+  const freePoints = spiderIds ? points.filter((point) => !spiderIds.has(point.id)) : points;
+  const scale = Math.max(Number(viewportScale) || VIEWPORT_ZOOM_MIN, 1e-6);
+  const state = clusterState || IDLE_CLUSTER_STATE;
+  const mode = state.mode || "idle";
+  const refFactor = state.refScale > 0 ? state.refScale / scale : 1;
+  const progress = clamp(Number(state.progress) || 0, 0, 1);
+  const shownClusters = clusterPoints(
+    freePoints,
+    mode === "travel" ? refFactor : 1,
+    CITY_CLUSTER_RADIUS_PX,
+  );
+  const owners = new Map();
+  if (mode === "burst" || mode === "gather") {
+    clusterPoints(freePoints, refFactor, CITY_CLUSTER_RADIUS_PX).forEach((cluster) =>
+      cluster.members.forEach((member) => owners.set(member.id, cluster.lead)),
+    );
+  }
+
+  const items = shownClusters.map((cluster) => {
+    let { x, y } = cluster.lead;
+    let fade = 1;
+    const owner = owners.get(cluster.lead.id);
+    if (owner && owner.id !== cluster.lead.id) {
+      if (mode === "burst") {
+        const eased = easeOutCubic(progress);
+        x = owner.x + (x - owner.x) * eased;
+        y = owner.y + (y - owner.y) * eased;
+        fade = 0.3 + 0.7 * eased;
+      } else {
+        const eased = easeInOutCubic(progress);
+        x += (owner.x - x) * eased;
+        y += (owner.y - y) * eased;
+        fade = 1 - 0.6 * eased;
+      }
+    }
+    return { ...cluster, x, y, fade };
+  });
+  const singles = [];
+  const bubbles = [];
+  items.forEach((item) => {
+    if (item.members.length === 1) {
+      singles.push({ ...item, radius: getSingleCityRadius(item.hits, maxHits) });
+    } else {
+      bubbles.push({ ...item, radius: getClusterRadius(item.hits, totalHits) });
+    }
+  });
+
+  const renderCityPoint = (point, x, y, radius, fade, extraClassName = "") => (
+    <circle
+      key={point.id}
+      className={`bbpa-world-map__city-marker${extraClassName}`}
+      cx={x}
+      cy={y}
+      r={radius}
+      fill={point.marker.color}
+      style={{ pointerEvents: "all", opacity: fade < 1 ? fade : undefined }}
+      data-city-marker-id={point.id}
+      data-highlighted={point.marker.isHighlighted ? "true" : undefined}
+      tabIndex={0}
+      role="img"
+      aria-label={point.marker.tooltipLabel}
+      title={point.marker.tooltipLabel}
+      onPointerEnter={(event) => onCityMarkerEnter?.(point.marker, event)}
+      onPointerMove={(event) => onCityMarkerMove?.(point.marker, event)}
+      onPointerLeave={onCityMarkerLeave}
+      onMouseEnter={(event) => onCityMarkerEnter?.(point.marker, event)}
+      onMouseMove={(event) => onCityMarkerMove?.(point.marker, event)}
+      onMouseLeave={onCityMarkerLeave}
+      onFocus={(event) => onCityMarkerEnter?.(point.marker, event)}
+      onBlur={onCityMarkerLeave}
+    />
+  );
+
+  // Fan of the cities that cannot separate: around the busiest of them, each at the end of a leg.
+  let spiderNode = null;
+  const spiderLabels = [];
+  const spiderBoxes = [];
+  if (spiderIds) {
+    const spiderPoints = points
+      .filter((point) => spiderIds.has(point.id))
+      .sort((first, second) => second.hits - first.hits);
+    const center = spiderPoints.find((point) => point.id === spider.leadId) || spiderPoints[0];
+    if (center && spiderPoints.length > 0) {
+      const opening = easeOutCubic(clamp(Number(spider.progress ?? 1), 0, 1));
+      const offsets = getSpiderOffsets(spiderPoints.length);
+      const legs = spiderPoints.map((point, index) => {
+        const x = center.x + offsets[index].x * opening;
+        const y = center.y + offsets[index].y * opening;
+        const radius = getSingleCityRadius(point.hits, maxHits) + 1;
+        spiderBoxes.push({ left: x - radius - 2, right: x + radius + 2, top: y - radius - 2, bottom: y + radius + 2 });
+        return { point, x, y, radius, offset: offsets[index] };
+      });
+      if (opening > 0.95) {
+        // Names of the fan, the busiest first: on the outer side of each city, else on the other side,
+        // else left out (the tooltip still names the city) so that two names never overlap.
+        const markerBoxes = spiderBoxes.slice();
+        legs.forEach((leg, index) => {
+          const text = leg.point.marker.mapLabel || leg.point.marker.label;
+          const textWidth = Math.min(160, 6.4 * String(text).length + 4);
+          const sides = leg.offset.x >= 0 ? [true, false] : [false, true];
+          const ownBox = markerBoxes[index];
+          for (const onRight of sides) {
+            const labelX = onRight ? leg.x + leg.radius + 4 : leg.x - leg.radius - 4;
+            const box = {
+              left: onRight ? labelX : labelX - textWidth,
+              right: onRight ? labelX + textWidth : labelX,
+              top: leg.y - 7,
+              bottom: leg.y + 7,
+            };
+            const blocked = spiderBoxes.some(
+              (other) => other !== ownBox &&
+                box.left < other.right && box.right > other.left && box.top < other.bottom && box.bottom > other.top,
+            );
+            if (!blocked && box.left >= 0 && box.right <= width) {
+              spiderLabels.push({ id: leg.point.id, x: labelX, y: leg.y + 4, anchor: onRight ? "start" : "end", text });
+              spiderBoxes.push(box);
+              break;
+            }
+          }
+        });
+      }
+      spiderNode = (
+        <g className="bbpa-world-map__city-spider">
+          {legs.map((leg) => (
+            <line
+              key={`leg-${leg.point.id}`}
+              className="bbpa-world-map__city-spider-leg"
+              x1={center.x}
+              y1={center.y}
+              x2={leg.x}
+              y2={leg.y}
+              aria-hidden="true"
+            />
+          ))}
+          <circle
+            className="bbpa-world-map__city-spider-center"
+            cx={center.x}
+            cy={center.y}
+            r={3}
+            aria-hidden="true"
+          />
+          {legs.map((leg) =>
+            renderCityPoint(leg.point, leg.x, leg.y, leg.radius, 1, " bbpa-world-map__city-marker--spider"),
+          )}
+        </g>
+      );
+    }
+  }
+
+  // While a fan is open, the other cities and bubbles step back so that the fan reads on its own.
+  const backgroundFade = spiderNode ? CITY_SPIDER_BACKGROUND_OPACITY : 1;
+
+  // Names of the single cities, only once the view is still, so that they never slide or flicker.
+  const labels =
+    mode === "idle"
+      ? placeCityLabels(
+          singles
+            .slice()
+            .sort((first, second) => second.hits - first.hits)
+            .map((single) => ({
+              id: single.lead.id,
+              x: single.x,
+              y: single.y,
+              radius: single.radius,
+              text: single.lead.marker.mapLabel || single.lead.marker.label,
+            })),
+          {
+            width,
+            height,
+            obstacles: [
+              ...(labelObstacles || []),
+              ...spiderBoxes,
+              ...[...singles, ...bubbles].map((item) => ({
+                left: item.x - item.radius - 1,
+                right: item.x + item.radius + 1,
+                top: item.y - item.radius - 1,
+                bottom: item.y + item.radius + 1,
+              })),
+            ],
+          },
+        )
+      : [];
+
+  return {
+    // Lone cities keep the order of the data, the busiest first.
+    singlesNode: singles
+      .slice()
+      .sort((first, second) => first.lead.order - second.lead.order)
+      .map((single) =>
+      renderCityPoint(single.lead, single.x, single.y, single.radius, single.fade * backgroundFade),
+    ),
+    bubblesNode: (
+      <g className="bbpa-world-map__city-clusters">
+        {bubbles
+          .slice()
+          .sort((first, second) => first.hits - second.hits)
+          .map((bubble) => {
+            const citiesLabel = getClusterCitiesLabel(bubble.members.length);
+            const hoverMarker = {
+              id: `cluster:${bubble.lead.id}`,
+              label: citiesLabel,
+              hits: bubble.hits,
+              color: bubble.lead.marker.color,
+              currentPageLabel: "",
+            };
+            const activate = () =>
+              onClusterActivate?.({
+                lead: { id: bubble.lead.id },
+                members: bubble.members.map((member) => ({
+                  id: member.id,
+                  x: member.x,
+                  y: member.y,
+                  hits: member.hits,
+                })),
+              });
+            return (
+              <g
+                key={`cluster-${bubble.lead.id}`}
+                className="bbpa-world-map__city-cluster"
+                data-city-cluster-id={bubble.lead.id}
+                style={{
+                  opacity: bubble.fade * backgroundFade < 1 ? bubble.fade * backgroundFade : undefined,
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={sprintf(
+                  /* translators: 1: location label, 2: visit count. */
+                  __("%1$s: %2$s visits", "bimbeau-privacy-analytics"),
+                  citiesLabel,
+                  new Intl.NumberFormat().format(bubble.hits),
+                )}
+                onPointerDown={stopEventPropagation}
+                onDoubleClick={stopEventPropagation}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onCityMarkerLeave?.();
+                  activate();
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    activate();
+                  }
+                }}
+                onPointerEnter={(event) => onCityMarkerEnter?.(hoverMarker, event)}
+                onPointerLeave={onCityMarkerLeave}
+                onFocus={(event) => onCityMarkerEnter?.(hoverMarker, event)}
+                onBlur={onCityMarkerLeave}
+              >
+                <circle
+                  className="bbpa-world-map__city-cluster-disc"
+                  cx={bubble.x}
+                  cy={bubble.y}
+                  r={bubble.radius}
+                  fill={bubble.lead.marker.color}
+                />
+                <text
+                  className="bbpa-world-map__city-cluster-count"
+                  x={bubble.x}
+                  y={bubble.y}
+                  dy="0.35em"
+                  textAnchor="middle"
+                  aria-hidden="true"
+                >
+                  {formatClusterCount(bubble.hits)}
+                </text>
+              </g>
+            );
+          })}
+      </g>
+    ),
+    spiderNode,
+    labelsNode: (
+      <g className="bbpa-world-map__city-labels" aria-hidden="true">
+        {[...spiderLabels, ...labels].map((label) => (
+          <text
+            key={`label-${label.id}`}
+            className="bbpa-world-map__city-label"
+            x={label.x}
+            y={label.y}
+            textAnchor={label.anchor}
+          >
+            {label.text}
+          </text>
+        ))}
+      </g>
+    ),
+  };
+};
+
 export const MarkerMapLayer = ({
   width,
   height,
@@ -1182,6 +1549,12 @@ export const MarkerMapLayer = ({
   onCityMarkerEnter,
   onCityMarkerMove,
   onCityMarkerLeave,
+  clusterCities = false,
+  viewportScale = VIEWPORT_ZOOM_MIN,
+  clusterState = IDLE_CLUSTER_STATE,
+  spider = null,
+  labelObstacles = [],
+  onClusterActivate,
 }) => {
   const { projection, path } = useGeoMap({
     width,
@@ -1194,6 +1567,22 @@ export const MarkerMapLayer = ({
     borderWidth: 1.5,
     borderColor: DEFAULT_COUNTRY_STROKE_COLOR,
   });
+  const clusterLayers = clusterCities
+    ? renderCityClusterLayers({
+        cityMarkers,
+        projection,
+        width,
+        height,
+        viewportScale,
+        clusterState,
+        spider,
+        labelObstacles,
+        onClusterActivate,
+        onCityMarkerEnter,
+        onCityMarkerMove,
+        onCityMarkerLeave,
+      })
+    : null;
 
   return (
     <>
@@ -1253,8 +1642,13 @@ export const MarkerMapLayer = ({
           );
         })}
       </g>
-      <g className="bbpa-world-map__city-markers" style={{ pointerEvents: "all" }}>
-        {cityMarkers.map((marker) => {
+      <g
+        className={`bbpa-world-map__city-markers${
+          clusterCities ? " bbpa-world-map__city-markers--clustered" : ""
+        }`}
+        style={{ pointerEvents: "all" }}
+      >
+        {clusterLayers ? clusterLayers.singlesNode : cityMarkers.map((marker) => {
           const point = projection([marker.longitude, marker.latitude]);
           if (!point || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) {
             return null;
@@ -1298,6 +1692,9 @@ export const MarkerMapLayer = ({
           );
         })}
       </g>
+      {clusterLayers ? clusterLayers.bubblesNode : null}
+      {clusterLayers ? clusterLayers.spiderNode : null}
+      {clusterLayers ? clusterLayers.labelsNode : null}
     </>
   );
 };
@@ -1322,6 +1719,10 @@ export const WorldChoropleth = ({
   onCityMarkerEnter,
   onCityMarkerMove,
   onCityMarkerLeave,
+  clusterState = IDLE_CLUSTER_STATE,
+  spider = null,
+  labelObstacles = [],
+  onClusterActivate,
 }) => {
   const bringFeaturePathToFront = useCallback(
     (featureId, eventTarget) => {
@@ -1437,11 +1838,19 @@ export const WorldChoropleth = ({
         onCityMarkerEnter={onCityMarkerEnter}
         onCityMarkerMove={onCityMarkerMove}
         onCityMarkerLeave={onCityMarkerLeave}
+        clusterCities={mapMode === "cities"}
+        viewportScale={Number(viewport.scale) || VIEWPORT_ZOOM_MIN}
+        clusterState={clusterState}
+        spider={spider}
+        labelObstacles={labelObstacles}
+        onClusterActivate={onClusterActivate}
       />
     ),
-    [cityMarkers, geoFeatures, handleCountryMouseEnter, handleCountryMouseLeave,
-      handleCountryMouseMove, height, onCityMarkerEnter, onCityMarkerLeave,
-      onCityMarkerMove, projectionScale, projectionTranslation, width],
+    [cityMarkers, clusterState, geoFeatures, handleCountryMouseEnter,
+      handleCountryMouseLeave, handleCountryMouseMove, height, labelObstacles,
+      mapMode, onCityMarkerEnter, onCityMarkerLeave, onCityMarkerMove,
+      onClusterActivate, projectionScale, projectionTranslation, spider,
+      viewport.scale, width],
   );
 
   return (
@@ -1580,6 +1989,14 @@ const WorldMap = ({
   const activePointersRef = useRef(new Map());
   const [isDragging, setIsDragging] = useState(false);
   const [activeCityTooltip, setActiveCityTooltip] = useState(null);
+  const [clusterState, setClusterState] = useState(IDLE_CLUSTER_STATE);
+  const [citySpider, setCitySpider] = useState(null);
+  const [labelObstacles, setLabelObstacles] = useState([]);
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
+  const animationFrameRef = useRef(0);
+  const spiderFrameRef = useRef(0);
+  const dragMovedRef = useRef(false);
   const [mapThemeColor, setMapThemeColor] = useState(resolveMapThemeColor);
   const mapThemeColorRef = useRef(mapThemeColor);
   const logger = useMemo(() => createLogger({ debugEnabled: DEBUG_FLAG }), []);
@@ -1707,37 +2124,213 @@ const WorldMap = ({
     [clampViewport, choroplethHeight, choroplethWidth],
   );
 
-  const handleZoomIn = useCallback(() => {
-    const anchorPoint = getZoomAnchorPointFromVisibleMapArea(
-      mapSvgRef.current,
-      mapLayerRef.current,
-      choroplethWidth,
-      choroplethHeight,
-    );
+  // Viewport after zooming to `nextScale` around a point of the map, the point staying in place.
+  const getViewportZoomedAtPoint = useCallback(
+    (fromViewport, nextScale, pointX, pointY) => {
+      const previousScale = clamp(
+        Number(fromViewport?.scale) || VIEWPORT_ZOOM_MIN,
+        VIEWPORT_ZOOM_MIN,
+        VIEWPORT_ZOOM_MAX,
+      );
+      const targetScale = clamp(
+        Number(nextScale) || previousScale,
+        VIEWPORT_ZOOM_MIN,
+        VIEWPORT_ZOOM_MAX,
+      );
+      const originX = choroplethWidth * DEFAULT_PROJECTION_TRANSLATION.x;
+      const originY = choroplethHeight * DEFAULT_PROJECTION_TRANSLATION.y;
+      const anchorX = Number(pointX) || 0;
+      const anchorY = Number(pointY) || 0;
+      const translateX = Number(fromViewport?.translateX) || 0;
+      const translateY = Number(fromViewport?.translateY) || 0;
 
-    applyZoomAtPoint(
-      viewport.scale + VIEWPORT_ZOOM_STEP,
-      anchorPoint.x,
-      anchorPoint.y,
-    );
-  }, [applyZoomAtPoint, choroplethHeight, choroplethWidth, viewport.scale]);
+      return clampViewport({
+        scale: targetScale,
+        translateX:
+          anchorX - originX - ((anchorX - originX - translateX) / previousScale) * targetScale,
+        translateY:
+          anchorY - originY - ((anchorY - originY - translateY) / previousScale) * targetScale,
+      });
+    },
+    [clampViewport, choroplethHeight, choroplethWidth],
+  );
 
-  const handleZoomOut = useCallback(() => {
-    const anchorPoint = getZoomAnchorPointFromVisibleMapArea(
-      mapSvgRef.current,
-      mapLayerRef.current,
-      choroplethWidth,
-      choroplethHeight,
+  const stopViewportAnimation = useCallback(() => {
+    if (typeof window !== "undefined" && animationFrameRef.current) {
+      window.cancelAnimationFrame(animationFrameRef.current);
+    }
+    animationFrameRef.current = 0;
+    setClusterState((previous) =>
+      previous.mode === "idle" ? previous : IDLE_CLUSTER_STATE,
     );
+  }, []);
 
-    applyZoomAtPoint(
-      viewport.scale - VIEWPORT_ZOOM_STEP,
-      anchorPoint.x,
-      anchorPoint.y,
-    );
-  }, [applyZoomAtPoint, choroplethHeight, choroplethWidth, viewport.scale]);
+  const closeCitySpider = useCallback(() => {
+    if (typeof window !== "undefined" && spiderFrameRef.current) {
+      window.cancelAnimationFrame(spiderFrameRef.current);
+    }
+    spiderFrameRef.current = 0;
+    setCitySpider(null);
+  }, []);
+
+  const openCitySpider = useCallback(
+    (leadId, memberIds) => {
+      closeCitySpider();
+      setActiveCityTooltip(null);
+      if (prefersReducedMotion()) {
+        setCitySpider({ leadId, memberIds, progress: 1 });
+        return;
+      }
+      const startedAt = window.performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - startedAt) / CITY_SPIDER_DURATION_MS);
+        setCitySpider({ leadId, memberIds, progress });
+        spiderFrameRef.current = progress < 1 ? window.requestAnimationFrame(step) : 0;
+      };
+      setCitySpider({ leadId, memberIds, progress: 0 });
+      spiderFrameRef.current = window.requestAnimationFrame(step);
+    },
+    [closeCitySpider],
+  );
+
+  /*
+   * Flies the view to `target` along a smooth pan-and-zoom path whose length sets the duration. On the
+   * Cities map the bubbles keep their grouping during the flight and split on arrival; when zooming
+   * out, they first gather into the bubbles they join. Reduced motion jumps straight to the end.
+   */
+  const flyToViewport = useCallback(
+    (target, { onDone } = {}) => {
+      stopViewportAnimation();
+      closeCitySpider();
+      setActiveCityTooltip(null);
+      hasUserMovedViewportRef.current = true;
+      const from = viewportRef.current;
+      const to = clampViewport(target);
+      const finish = () => {
+        animationFrameRef.current = 0;
+        if (onDone) {
+          onDone();
+        }
+      };
+
+      if (prefersReducedMotion()) {
+        setViewport(to);
+        setClusterState(IDLE_CLUSTER_STATE);
+        finish();
+        return;
+      }
+
+      const width = Math.max(choroplethWidth, 1);
+      const toView = (viewportValue) => {
+        const scale = Number(viewportValue.scale) || VIEWPORT_ZOOM_MIN;
+        return [
+          -(Number(viewportValue.translateX) || 0) / scale,
+          -(Number(viewportValue.translateY) || 0) / scale,
+          width / scale,
+        ];
+      };
+      const zoomPath = createZoomPath(toView(from), toView(to));
+      const duration = getFlyDuration(zoomPath.pathLength);
+      const clusters = mapMode === "cities";
+      const zoomsIn = to.scale > from.scale * 1.02;
+      const zoomsOut = to.scale < from.scale * 0.98;
+      const runPhase = (phaseDuration, onFrame, onEnd) => {
+        const startedAt = window.performance.now();
+        const step = (now) => {
+          const progress = Math.min(1, (now - startedAt) / phaseDuration);
+          onFrame(progress);
+          if (progress < 1) {
+            animationFrameRef.current = window.requestAnimationFrame(step);
+          } else {
+            onEnd();
+          }
+        };
+        animationFrameRef.current = window.requestAnimationFrame(step);
+      };
+      const travel = () => {
+        if (clusters) {
+          setClusterState({
+            mode: "travel",
+            refScale: zoomsOut ? to.scale : from.scale,
+            progress: 0,
+          });
+        }
+        runPhase(
+          duration,
+          (progress) => {
+            if (progress >= 1) {
+              setViewport(to);
+              return;
+            }
+            const [centerX, centerY, visibleWidth] = zoomPath(easeInOutCubic(progress));
+            const scale = width / visibleWidth;
+            setViewport(
+              clampViewport({ scale, translateX: -centerX * scale, translateY: -centerY * scale }),
+            );
+          },
+          () => {
+            if (!clusters || !zoomsIn) {
+              setClusterState(IDLE_CLUSTER_STATE);
+              finish();
+              return;
+            }
+            setClusterState({ mode: "burst", refScale: from.scale, progress: 0 });
+            runPhase(
+              CLUSTER_BURST_DURATION_MS,
+              (progress) => setClusterState({ mode: "burst", refScale: from.scale, progress }),
+              () => {
+                setClusterState(IDLE_CLUSTER_STATE);
+                finish();
+              },
+            );
+          },
+        );
+      };
+
+      if (clusters && zoomsOut) {
+        setClusterState({ mode: "gather", refScale: to.scale, progress: 0 });
+        runPhase(
+          CLUSTER_GATHER_DURATION_MS,
+          (progress) => setClusterState({ mode: "gather", refScale: to.scale, progress }),
+          travel,
+        );
+        return;
+      }
+
+      travel();
+    },
+    [choroplethWidth, clampViewport, closeCitySpider, mapMode, stopViewportAnimation],
+  );
+
+  const zoomAroundVisibleCenter = useCallback(
+    (factor) => {
+      const anchorPoint = getZoomAnchorPointFromVisibleMapArea(
+        mapSvgRef.current,
+        mapLayerRef.current,
+        choroplethWidth,
+        choroplethHeight,
+      );
+      const current = viewportRef.current;
+      flyToViewport(
+        getViewportZoomedAtPoint(current, current.scale * factor, anchorPoint.x, anchorPoint.y),
+      );
+    },
+    [choroplethHeight, choroplethWidth, flyToViewport, getViewportZoomedAtPoint],
+  );
+
+  const handleZoomIn = useCallback(
+    () => zoomAroundVisibleCenter(VIEWPORT_ZOOM_FACTOR),
+    [zoomAroundVisibleCenter],
+  );
+
+  const handleZoomOut = useCallback(
+    () => zoomAroundVisibleCenter(1 / VIEWPORT_ZOOM_FACTOR),
+    [zoomAroundVisibleCenter],
+  );
 
   const handleResetViewport = useCallback(() => {
+    stopViewportAnimation();
+    closeCitySpider();
     hasUserMovedViewportRef.current = false;
     lastRealtimeAutoFocusKeyRef.current = "";
     setRealtimeAutoFocusRequest((request) => request + 1);
@@ -1746,7 +2339,23 @@ const WorldMap = ({
       translateX: 0,
       translateY: 0,
     });
-  }, []);
+  }, [closeCitySpider, stopViewportAnimation]);
+
+  // The button flies back to the whole world; real time refocuses on its live points at once.
+  const handleResetClick = useCallback(() => {
+    if (mapMode === "realtime-markers") {
+      handleResetViewport();
+      return;
+    }
+    flyToViewport(
+      { scale: VIEWPORT_ZOOM_MIN, translateX: 0, translateY: 0 },
+      {
+        onDone: () => {
+          hasUserMovedViewportRef.current = false;
+        },
+      },
+    );
+  }, [flyToViewport, handleResetViewport, mapMode]);
 
   const stopDrag = useCallback(() => {
     dragStateRef.current = null;
@@ -1761,10 +2370,75 @@ const WorldMap = ({
       const pointer = getSvgPointFromClient(svg, event.clientX, event.clientY);
       const anchorX = pointer?.x ?? choroplethWidth / 2;
       const anchorY = pointer?.y ?? choroplethHeight / 2;
+      const current = viewportRef.current;
 
-      applyZoomAtPoint(viewport.scale + VIEWPORT_ZOOM_STEP, anchorX, anchorY);
+      flyToViewport(
+        getViewportZoomedAtPoint(current, current.scale * VIEWPORT_ZOOM_FACTOR, anchorX, anchorY),
+      );
     },
-    [applyZoomAtPoint, choroplethHeight, choroplethWidth, viewport.scale],
+    [choroplethHeight, choroplethWidth, flyToViewport, getViewportZoomedAtPoint],
+  );
+
+  // A click on a bubble flies onto its cities until they separate; at the maximum zoom they open as a fan.
+  const handleClusterActivate = useCallback(
+    (cluster) => {
+      const members = Array.isArray(cluster?.members) ? cluster.members : [];
+      if (members.length < 2) {
+        return;
+      }
+      const current = viewportRef.current;
+      const scale = Number(current.scale) || VIEWPORT_ZOOM_MIN;
+      const originX = choroplethWidth * DEFAULT_PROJECTION_TRANSLATION.x;
+      const originY = choroplethHeight * DEFAULT_PROJECTION_TRANSLATION.y;
+      // Screen points back to unzoomed map coordinates centred on the map.
+      const mapPoints = members.map((member) => ({
+        id: member.id,
+        hits: member.hits,
+        x: (member.x - originX - (Number(current.translateX) || 0)) / scale,
+        y: (member.y - originY - (Number(current.translateY) || 0)) / scale,
+      }));
+      const target = getClusterFocusTarget(mapPoints, {
+        width: choroplethWidth,
+        height: choroplethHeight,
+        scale,
+        min: VIEWPORT_ZOOM_MIN,
+        max: VIEWPORT_ZOOM_MAX,
+        radius: CITY_CLUSTER_RADIUS_PX,
+      });
+      const memberIds = members.map((member) => member.id);
+      const leadId = cluster.lead?.id || memberIds[0];
+
+      if (target.immediate) {
+        hasUserMovedViewportRef.current = true;
+        openCitySpider(leadId, memberIds);
+        return;
+      }
+
+      flyToViewport(
+        {
+          scale: target.scale,
+          translateX: -target.centerX * target.scale,
+          translateY: -target.centerY * target.scale,
+        },
+        { onDone: target.spider ? () => openCitySpider(leadId, memberIds) : undefined },
+      );
+    },
+    [choroplethHeight, choroplethWidth, flyToViewport, openCitySpider],
+  );
+
+  const handleMapClick = useCallback(() => {
+    if (!dragMovedRef.current) {
+      closeCitySpider();
+    }
+  }, [closeCitySpider]);
+
+  const handleMapKeyDown = useCallback(
+    (event) => {
+      if (event.key === "Escape") {
+        closeCitySpider();
+      }
+    },
+    [closeCitySpider],
   );
 
   const endpointState = useAdminEndpoint(
@@ -1796,6 +2470,8 @@ const WorldMap = ({
         return;
       }
 
+      stopViewportAnimation();
+      dragMovedRef.current = false;
       event.currentTarget.setPointerCapture?.(event.pointerId);
       activePointersRef.current.set(event.pointerId, {
         x: Number(event.clientX) || 0,
@@ -1808,20 +2484,23 @@ const WorldMap = ({
         const second = pointers[1];
         pinchStateRef.current = {
           distance: Math.hypot(second.x - first.x, second.y - first.y),
-          startScale: viewport.scale,
+          startScale: viewportRef.current.scale,
         };
+        closeCitySpider();
         setIsDragging(false);
         return;
       }
 
       dragStateRef.current = {
         pointerId: event.pointerId,
+        startClientX: Number(event.clientX) || 0,
+        startClientY: Number(event.clientY) || 0,
         lastClientX: Number(event.clientX) || 0,
         lastClientY: Number(event.clientY) || 0,
       };
       setIsDragging(true);
     },
-    [viewport.scale],
+    [closeCitySpider, stopViewportAnimation],
   );
 
   const handleMapPointerMove = useCallback(
@@ -1882,6 +2561,14 @@ const WorldMap = ({
       if (deltaX !== 0 || deltaY !== 0) {
         hasUserMovedViewportRef.current = true;
       }
+      if (
+        Math.hypot(
+          nextClientX - (activeDragState.startClientX ?? nextClientX),
+          nextClientY - (activeDragState.startClientY ?? nextClientY),
+        ) > 4
+      ) {
+        dragMovedRef.current = true;
+      }
 
       setViewport((previousViewport) =>
         clampViewport({
@@ -1911,6 +2598,97 @@ const WorldMap = ({
       }
     },
     [stopDrag],
+  );
+
+  /*
+   * Wheel zoom around the pointer, about one doubling per notch. At the whole-world view a wheel
+   * towards the user still scrolls the page, so the map never traps the admin page.
+   */
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    if (!container || isLoading || error) {
+      return undefined;
+    }
+
+    const handleWheel = (event) => {
+      const current = viewportRef.current;
+      const deltaUnit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const delta = (Number(event.deltaY) || 0) * deltaUnit;
+      if (delta === 0) {
+        return;
+      }
+      if (delta > 0 && current.scale <= VIEWPORT_ZOOM_MIN + 1e-6) {
+        return;
+      }
+      event.preventDefault();
+      stopViewportAnimation();
+      closeCitySpider();
+      const pointer = getSvgPointFromClient(
+        mapSvgRef.current,
+        event.clientX,
+        event.clientY,
+        choroplethWidth,
+        choroplethHeight,
+      );
+      const factor = Math.pow(2, -clamp(delta, -240, 240) / WHEEL_DELTA_PER_DOUBLING);
+      applyZoomAtPoint(
+        current.scale * factor,
+        pointer?.x ?? choroplethWidth / 2,
+        pointer?.y ?? choroplethHeight / 2,
+      );
+    };
+
+    container.addEventListener("wheel", handleWheel, { passive: false });
+    return () => container.removeEventListener("wheel", handleWheel);
+  }, [
+    applyZoomAtPoint,
+    choroplethHeight,
+    choroplethWidth,
+    closeCitySpider,
+    error,
+    isLoading,
+    stopViewportAnimation,
+  ]);
+
+  // City names keep clear of the summary and of the zoom buttons drawn over the map.
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    if (!container || isLoading || error || mapMode !== "cities") {
+      return;
+    }
+    const chartRect = container.getBoundingClientRect?.();
+    const mapRoot = container.parentElement;
+    if (!chartRect || !mapRoot) {
+      return;
+    }
+    const nextObstacles = Array.from(
+      mapRoot.querySelectorAll(
+        ".bbpa-world-map__overlay--top-left, .bbpa-world-map__controls",
+      ),
+    )
+      .map((node) => node.getBoundingClientRect?.())
+      .filter((rect) => rect && rect.width > 0 && rect.height > 0)
+      .map((rect) => ({
+        left: rect.left - chartRect.left - 6,
+        right: rect.right - chartRect.left + 6,
+        top: rect.top - chartRect.top - 6,
+        bottom: rect.bottom - chartRect.top + 6,
+      }));
+    setLabelObstacles((previous) =>
+      JSON.stringify(previous) === JSON.stringify(nextObstacles)
+        ? previous
+        : nextObstacles,
+    );
+  }, [error, isLoading, mapDimensions, mapMode]);
+
+  useEffect(
+    () => () => {
+      if (typeof window !== "undefined") {
+        window.cancelAnimationFrame(animationFrameRef.current);
+        window.cancelAnimationFrame(spiderFrameRef.current);
+      }
+    },
+    [],
   );
 
   useEffect(() => {
@@ -2165,6 +2943,10 @@ const WorldMap = ({
           opacity: getCityMarkerOpacity(hits, markerMaxHits),
           pulseScale: getCityMarkerPulseScale(hits, markerMaxHits),
           label: formattedDisplayLabel,
+          mapLabel:
+            mapMode === "cities"
+              ? formatCityDisplayName(cityNameCandidate) || formattedDisplayLabel
+              : formattedDisplayLabel,
           currentPageLabel:
             typeof city?.currentPageLabel === "string" &&
             city.currentPageLabel.trim() !== ""
@@ -2790,7 +3572,8 @@ const WorldMap = ({
 
   useEffect(() => {
     setActiveCityTooltip(null);
-  }, [endpoint, mapMode, range]);
+    closeCitySpider();
+  }, [closeCitySpider, endpoint, mapMode, range]);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production") {
@@ -2962,7 +3745,7 @@ const WorldMap = ({
                 <Button
                   variant="tertiary"
                   className="bbpa-world-map__reset"
-                  onClick={handleResetViewport}
+                  onClick={handleResetClick}
                   aria-label={resetZoomLabel}
                 >
                   {__("Reset", "bimbeau-privacy-analytics")}
@@ -3008,6 +3791,8 @@ const WorldMap = ({
               }`}
               ref={mapContainerRef}
               onDoubleClick={handleMapDoubleClick}
+              onClick={handleMapClick}
+              onKeyDown={handleMapKeyDown}
               onPointerDown={handleMapPointerDown}
               onPointerMove={handleMapPointerMove}
               onPointerUp={handleMapPointerUp}
@@ -3033,6 +3818,10 @@ const WorldMap = ({
                 onCityMarkerEnter={updateCityTooltipPosition}
                 onCityMarkerMove={updateCityTooltipPosition}
                 onCityMarkerLeave={handleCityMarkerLeave}
+                clusterState={clusterState}
+                spider={citySpider}
+                labelObstacles={labelObstacles}
+                onClusterActivate={handleClusterActivate}
                 tooltipRenderer={({ feature }) => {
                   if (isMarkerMapMode(mapMode)) {
                     return null;

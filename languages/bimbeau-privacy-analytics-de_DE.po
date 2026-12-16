@@ -1571,6 +1571,18 @@ msgstr "Kein Besucher mit erweiterten Daten in diesem Zeitraum. Private Besucher
 msgid "Search visitors"
 msgstr "Besucher suchen"
 
+#. translators: %s: number of cities.
+#: src/admin/components/WorldMap/index.js
+msgid "%s city"
+msgid_plural "%s cities"
+msgstr[0] "%s Stadt"
+msgstr[1] "%s Städte"
+
+#. translators: 1: location label, 2: visit count.
+#: src/admin/components/WorldMap/index.js
+msgid "%1$s: %2$s visits"
+msgstr "%1$s: %2$s Besuche"
+
 #: src/admin/components/WorldMap/index.js
 msgid "Zoom in map"
 msgstr "Karte vergrößern"
@@ -1587,11 +1599,6 @@ msgstr "Kartenzoom zurücksetzen"
 #: src/admin/components/WorldMap/index.js
 msgid "%1$s: %2$s visits (approximate country area)"
 msgstr "%1$s: %2$s Besuche (ungefähres Landesgebiet)"
-
-#. translators: 1: location label, 2: visit count.
-#: src/admin/components/WorldMap/index.js
-msgid "%1$s: %2$s visits"
-msgstr "%1$s: %2$s Besuche"
 
 #: src/admin/components/WorldMap/index.js
 msgid "City data is available for the selected period, but none of the cities have usable coordinates yet."
