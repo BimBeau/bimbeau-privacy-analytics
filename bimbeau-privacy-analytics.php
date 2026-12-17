@@ -4,7 +4,7 @@
  * Plugin Name: BimBeau Privacy Analytics
  * Plugin URI: https://bimbeau-privacy-analytics.com/
  * Description: Privacy-friendly, self-hosted analytics for WordPress.
- * Version: 8.87.0
+ * Version: 8.87.1
  * Author: BimBeau
  * Author URI: https://bimbeau.fr/
  * Text Domain: bimbeau-privacy-analytics
@@ -403,6 +403,7 @@ if (!defined('BBPA_VERSION')) {
     bbpa_safe_require_once(BBPA_PATH, 'includes/sql-guards.php');
     bbpa_safe_require_once(BBPA_PATH, 'includes/sql.php');
     bbpa_safe_require_once(BBPA_PATH, 'includes/db/sql-helpers.php');
+    bbpa_safe_require_once(BBPA_PATH, 'includes/db/charset.php');
     bbpa_safe_require_once(BBPA_PATH, 'includes/db/class-bbpa-analytics-repository.php');
 
     bbpa_safe_require_once(BBPA_PATH, 'includes/purge.php');

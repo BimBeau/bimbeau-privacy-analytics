@@ -51,6 +51,11 @@ function bbpa_tracking_upsert_counter(string $table_suffix, array $columns, arra
     $sql = "INSERT INTO `{$table}` (" . implode(', ', $validated_columns) . ') VALUES ('
         . implode(', ', $placeholders) . ') ON DUPLICATE KEY UPDATE ' . implode(', ', $updates);
 
+    // A utf8mb3 table refuses the whole query when a value holds a 4-byte character (emoji in a search term).
+    if (function_exists('bbpa_db_fit_row_to_table') && count($values) === count($validated_columns)) {
+        $values = array_values(bbpa_db_fit_row_to_table($table, array_combine($validated_columns, array_values($values))));
+    }
+
     // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table from bbpa_resolve_sql_table(), columns validated above, values bound to placeholders.
     $prepared_sql = $wpdb->prepare($sql, ...$values);
     if ($prepared_sql === false) {
@@ -59,7 +64,11 @@ function bbpa_tracking_upsert_counter(string $table_suffix, array $columns, arra
     }
 
     // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Prepared above.
-    $wpdb->query($prepared_sql);
+    $result = $wpdb->query($prepared_sql);
+
+    if ($result === false && function_exists('bbpa_record_storage_write_failure')) {
+        bbpa_record_storage_write_failure($table, (string) $wpdb->last_error);
+    }
 
     if ($wpdb->last_error === '') {
         bbpa_flush_admin_cache_after_tracking_write();

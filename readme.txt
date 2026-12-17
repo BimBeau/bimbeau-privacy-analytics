@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.87.0
+Stable tag: 8.87.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,12 +249,10 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.87.0 =
-Pages report: an Author column in Top pages, between the title and the numbers, with the avatar and the name of the author of the page. The avatar is the one WordPress gives while Settings > Discussion shows avatars, and the initials on a stable colored badge otherwise, like the Authors tab. An
+= 8.87.1 =
+Keep event occurrences on databases created in utf8mb3.
 
 == Changelog ==
 
-= 8.87.0 =
-* [Feature] Pages report: an **Author** column in Top pages, between the title and the numbers, with the avatar and the name of the author of the page. The avatar is the one WordPress gives while Settings > Discussion shows avatars, and the initials on a stable colored badge otherwise, like the Authors tab. An address that resolves to no post (the blog home, an archive) shows a dash. The column hides from View options > Columns and does not sort, since the endpoints cannot order by author.
-* [Feature] `GET /top-pages` takes `include_author` (boolean, default `false`), which adds `author_id`, `author_name` and `author_avatar_url` to each row. The author is read from the `post_id` the row already carries, so no extra `url_to_postid()` call is made, and the users of the returned page are primed in one query. Off by default, the payload of existing consumers is unchanged.
-* [UI] `ReportDataView` extra columns accept `position: 'before-metric'`, which places a column about the row itself between the label and the main metric, aligned to the start like text instead of to the end like the numbers.
+= 8.87.1 =
+* Keep event occurrences on databases created in utf8mb3.
