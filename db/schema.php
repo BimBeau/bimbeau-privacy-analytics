@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * critical-table check. The full routine runs once per version change, under an options-table lock.
  */
 
-const BBPA_SCHEMA_VERSION = '30';
+const BBPA_SCHEMA_VERSION = '31';
 const BBPA_DB_MIGRATION_VERSION = '1.11.0';
 
 /**
@@ -212,6 +212,7 @@ function bbpa_get_schema_statements(): array
         date_bucket date NOT NULL,
         search_term varchar(255) NOT NULL,
         hits bigint(20) unsigned NOT NULL DEFAULT 0,
+        no_result_hits bigint(20) unsigned NOT NULL DEFAULT 0,
         PRIMARY KEY  (date_bucket, search_term(191)),
         KEY search_term (search_term(191))
     ) {$charset_collate};";

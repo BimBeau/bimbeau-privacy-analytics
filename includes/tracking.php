@@ -149,7 +149,7 @@ function bbpa_track_request(): void
     if (is_search()) {
         $term = bbpa_normalize_search_term(get_search_query(false));
         if ($term !== '') {
-            bbpa_increment_search_terms_daily($date_bucket, $term);
+            bbpa_increment_search_terms_daily($date_bucket, $term, bbpa_is_search_without_results());
         }
     }
 
@@ -1237,16 +1237,38 @@ function bbpa_increment_404s_daily(string $date_bucket, string $page_path): void
 }
 
 /**
- * Increment search term daily counter.
+ * Whether the current search page found nothing.
+ *
+ * Only the first page counts: a page number past the last one is empty although the search has results.
+ * The posts are checked too, because a query run with `no_found_rows` reports no total.
  */
-function bbpa_increment_search_terms_daily(string $date_bucket, string $search_term): void
+function bbpa_is_search_without_results(): bool
 {
-    bbpa_tracking_upsert_counter(
-        'bbpa_search_terms_daily',
-        ['date_bucket', 'search_term', 'hits'],
-        [$date_bucket, $search_term, 1],
-        ['hits']
-    );
+    // The query WordPress ran for the URL, even when a theme replaced $wp_query with query_posts().
+    $query = $GLOBALS['wp_the_query'] ?? null;
+
+    return $query instanceof WP_Query
+        && $query->is_search()
+        && !$query->is_paged()
+        && empty($query->posts)
+        && (int) $query->found_posts === 0;
+}
+
+/**
+ * Increment search term daily counters: every search, and the searches that found nothing.
+ */
+function bbpa_increment_search_terms_daily(string $date_bucket, string $search_term, bool $without_results = false): void
+{
+    $columns = ['date_bucket', 'search_term', 'hits'];
+    $values = [$date_bucket, $search_term, 1];
+    $increments = ['hits'];
+    if ($without_results) {
+        $columns[] = 'no_result_hits';
+        $values[] = 1;
+        $increments[] = 'no_result_hits';
+    }
+
+    bbpa_tracking_upsert_counter('bbpa_search_terms_daily', $columns, $values, $increments);
 }
 
 /**

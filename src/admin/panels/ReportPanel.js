@@ -17,6 +17,8 @@ const ReportPanel = ( {
 	supportsPageLabelToggle = false,
 	rangeSelection,
 	exportReportKey = '',
+	extraFields,
+	filterFields,
 } ) => {
 	const range = useMemo(
 		() => getRangeFromSelection( rangeSelection ),
@@ -39,6 +41,8 @@ const ReportPanel = ( {
 				metricValueKey={ metricValueKey }
 				supportsPageLabelToggle={ supportsPageLabelToggle }
 				exportReportKey={ exportReportKey }
+				extraFields={ extraFields }
+				filterFields={ filterFields }
 			/>
 		</div>
 	);

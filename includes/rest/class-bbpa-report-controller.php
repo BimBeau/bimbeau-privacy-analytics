@@ -280,7 +280,18 @@ class BBPA_Report_Controller {
                 'permission_callback' => function (WP_REST_Request $request) {
                     return $this->check_permissions_for_panel($request, 'search-terms');
                 },
-                'args' => $list_args,
+                'args' => array_merge(
+                    $list_args,
+                    [
+                        // Optional list filter: only the terms searched at least once without any result.
+                        'without_results' => [
+                            'type' => 'boolean',
+                            'required' => false,
+                            'default' => false,
+                            'sanitize_callback' => 'rest_sanitize_boolean',
+                        ],
+                    ]
+                ),
             ]
         );
 
@@ -1328,12 +1339,31 @@ class BBPA_Report_Controller {
     }
 
     /**
-     * Search terms aggregation.
+     * Search terms aggregation: searches, and searches that found nothing (`no_result_hits`).
      */
     public function get_search_terms(WP_REST_Request $request): WP_REST_Response {
         $table = $this->get_allowed_table('search_terms');
 
-        return $this->build_list_response($request, $table, 'search_term', 'search-terms');
+        $without_results = rest_sanitize_boolean($request->get_param('without_results'));
+
+        return $this->build_list_response(
+            $request,
+            $table,
+            'search_term',
+            'search-terms',
+            'hits',
+            [
+                'hits' => 'metric',
+                'label' => 'search_term',
+                'no_result_hits' => 'no_result_hits',
+            ],
+            'hits',
+            '',
+            [],
+            $without_results ? ['withoutResults' => '1'] : [],
+            'no_result_hits',
+            $without_results
+        );
     }
 
     /**
@@ -2509,7 +2539,9 @@ class BBPA_Report_Controller {
         string $default_orderby = 'hits',
         string $extra_where_sql = '',
         array $extra_where_args = [],
-        array $report_filters = []
+        array $report_filters = [],
+        string $second_metric_column = '',
+        bool $require_second_metric = false
     ): WP_REST_Response {
         global $wpdb;
 
@@ -2561,6 +2593,9 @@ class BBPA_Report_Controller {
             // Only filtered requests get the extra key part: unfiltered cache keys do not change.
             ksort($report_filters);
             $cache_params['listFilters'] = $report_filters;
+        }
+        if ($second_metric_column !== '') {
+            $cache_params['secondMetric'] = $second_metric_column;
         }
         $cache_key = $this->get_cache_key($cache_id, $cache_params);
         $cached = $this->get_cached_payload($cache_key);
@@ -2632,6 +2667,17 @@ class BBPA_Report_Controller {
                 }
             }
         } else {
+            $having = [];
+            if ($exclude_zero) {
+                $having[] = "SUM({$metric_column}) > 0";
+            }
+            if ($second_metric_column !== '' && $require_second_metric) {
+                $having[] = "SUM({$second_metric_column}) > 0";
+            }
+            $having_sql = $having !== [] ? ' HAVING ' . implode(' AND ', $having) : '';
+            $second_metric_sql = $second_metric_column !== ''
+                ? ", SUM({$second_metric_column}) AS {$second_metric_column}"
+                : '';
             $search_sql = '';
             $search_args = [];
             if ($search_term !== '') {
@@ -2644,7 +2690,7 @@ class BBPA_Report_Controller {
                 "SELECT COUNT(*) FROM (SELECT 1
                 FROM {$table}
                 WHERE date_bucket BETWEEN %s AND %s{$extra_where_sql}{$page_path_sql}{$search_sql}
-                GROUP BY {$label_column}" . ($exclude_zero ? " HAVING SUM({$metric_column}) > 0" : '') . ") AS totals",
+                GROUP BY {$label_column}{$having_sql}) AS totals",
                 $count_query_args
             );
             $total_items = (int) $wpdb->get_var($count_query);
@@ -2657,11 +2703,10 @@ class BBPA_Report_Controller {
                 [$pagination['per_page'], $pagination['offset']]
             );
             $list_query = $wpdb->prepare(
-                "SELECT {$label_column} AS label, SUM({$metric_column}) AS metric
+                "SELECT {$label_column} AS label, SUM({$metric_column}) AS metric{$second_metric_sql}
                 FROM {$table}
                 WHERE date_bucket BETWEEN %s AND %s{$extra_where_sql}{$page_path_sql}{$search_sql}
-                GROUP BY {$label_column}
-                " . ($exclude_zero ? "HAVING SUM({$metric_column}) > 0" : '') . "
+                GROUP BY {$label_column}{$having_sql}
                 ORDER BY {$sorting['orderby']} {$sorting['order']}
                 LIMIT %d OFFSET %d",
                 $list_query_args
@@ -2669,12 +2714,16 @@ class BBPA_Report_Controller {
 
             $rows = $wpdb->get_results($list_query, ARRAY_A);
             $items = array_map(
-                function (array $row) use ($metric_column, $is_page_path_table): array {
+                function (array $row) use ($metric_column, $second_metric_column, $is_page_path_table): array {
                     $label = isset($row['label']) ? sanitize_text_field((string) $row['label']) : '';
                     $item = [
                         'label' => $label,
                         $metric_column => isset($row['metric']) ? (int) $row['metric'] : 0,
                     ];
+
+                    if ($second_metric_column !== '') {
+                        $item[$second_metric_column] = (int) ($row[$second_metric_column] ?? 0);
+                    }
 
                     if ($is_page_path_table) {
                         $item['page_title'] = $this->resolve_page_title_from_path($label);
