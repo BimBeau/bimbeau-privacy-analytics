@@ -273,28 +273,3 @@ export const formatClockDurationMetricValue = ( valueInMs ) => {
 		? `${ hours }:${ String( minutes ).padStart( 2, '0' ) }:${ seconds }`
 		: `${ minutes }:${ seconds }`;
 };
-
-export const formatCompactDurationMetricValue = ( valueInMs ) => {
-	const normalizedValue = Number( valueInMs );
-	const safeValueInMs =
-		Number.isFinite( normalizedValue ) && normalizedValue > 0
-			? normalizedValue
-			: 0;
-	const totalSeconds = Math.floor( safeValueInMs / 1000 );
-
-	if ( totalSeconds < 60 ) {
-		/* translators: %d: Number of seconds. */
-		return sprintf( __( '%ds', 'bimbeau-privacy-analytics' ), totalSeconds );
-	}
-
-	if ( totalSeconds < 3600 ) {
-		const minutes = Math.floor( totalSeconds / 60 );
-		const seconds = totalSeconds % 60;
-		return `${ minutes }:${ String( seconds ).padStart( 2, '0' ) }`;
-	}
-
-	const hours = Math.floor( totalSeconds / 3600 );
-	const minutes = Math.floor( ( totalSeconds % 3600 ) / 60 );
-
-	return `${ hours }:${ String( minutes ).padStart( 2, '0' ) }`;
-};

@@ -27,6 +27,31 @@
   gap: var(--bbpa-gap-xs);
 }
 
+.bbpa-timeseries__legend-toggle.components-button {
+  height: auto;
+  min-height: 24px;
+  padding: 2px 6px;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* A shown series is a pressed button: keep the plain legend look instead of the filled pressed state,
+   which hides the swatches. */
+.bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button.is-pressed:not(:disabled, [aria-disabled="true"]) {
+  background: transparent;
+  color: inherit;
+}
+
+.bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button:hover:not(:disabled, [aria-disabled="true"]) {
+  background: rgba(0, 0, 0, 0.05);
+  color: inherit;
+}
+
+.bbpa-timeseries__legend-toggle.components-button[aria-pressed="false"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
 .bbpa-timeseries__legend-text-mobile {
   display: none;
 }
@@ -130,6 +155,10 @@
   transform-origin: center;
   cursor: pointer;
   outline: none;
+}
+
+.bbpa-timeseries__point--secondary {
+  fill: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
 }
 
 .bbpa-timeseries__point.is-active {

@@ -11,7 +11,7 @@ import {
 	calculateChangePercent,
 	formatChangePercent,
 	formatCompactMetricValue,
-	formatCompactDurationMetricValue,
+	formatClockDurationMetricValue,
 	formatNumber,
 	formatRatioMetricValue,
 } from '../../lib/formatters';
@@ -60,6 +60,17 @@ export const getRobotsCount = ( data ) => {
 		? Math.floor( totalItems )
 		: 0;
 };
+
+/**
+ * Average page views per visit. One visitor can come back several times in the period, so the
+ * divisor is the number of visits; the visitors stand in for it only when no visit is reported.
+ *
+ * @param {Object} totals Overview totals of a period.
+ * @return {number} Page views per visit.
+ */
+const getPagesPerVisit = ( totals ) =>
+	( Number( totals?.pageViews ) || 0 ) /
+	Math.max( 1, Number( totals?.visits ) || Number( totals?.visitors ) || 0 );
 
 const OverviewKpis = ( { range } ) => {
 	const { data, isLoading, error } = useAdminEndpoint( '/overview', range, {
@@ -194,21 +205,10 @@ const OverviewKpis = ( { range } ) => {
 				'Average number of page views per visit.',
 				'bimbeau-privacy-analytics'
 			),
-			value:
-				( Number( overview.pageViews ) || 0 ) /
-				Math.max(
-					1,
-					Number( overview.visitors ) || 0
-				),
+			value: getPagesPerVisit( overview ),
 			icon: 'layers',
 			comparison: comparisonOverview
-				? ( Number( comparisonOverview?.pageViews ) || 0 ) /
-				  Math.max(
-						1,
-						Number(
-							comparisonOverview?.visitors
-						) || 0
-				  )
+				? getPagesPerVisit( comparisonOverview )
 				: null,
 			href: getAdminPanelUrl( 'visitors' ),
 			formatValue: formatRatioMetricValue,
@@ -224,7 +224,7 @@ const OverviewKpis = ( { range } ) => {
 			icon: 'avgTimePerVisit',
 			comparison: comparisonOverview?.avgTimePerVisitMs,
 			href: getAdminPanelUrl( 'top-pages' ),
-			formatValue: formatCompactDurationMetricValue,
+			formatValue: formatClockDurationMetricValue,
 		},
 	].filter( Boolean );
 
@@ -241,11 +241,12 @@ const OverviewKpis = ( { range } ) => {
 					previousValue
 				);
 				const changeLabel = formatChangePercent( changePercent );
-				const isPositive = changePercent > 0;
-				const isNegative = changePercent < 0;
+				// The colour follows the displayed change: "0%" is never red or green.
+				const displayedChange = Math.round( changePercent * 10 ) / 10;
+				const isPositive = displayedChange > 0;
+				const isNegative = displayedChange < 0;
 				const reverseTrendStatus = Boolean( card.reverseTrendStatus );
-				const isZero =
-					changePercent === 0 || Object.is( changePercent, -0 );
+				const isZero = displayedChange === 0;
 				return (
 					<Card
 						key={ card.key }

@@ -94,6 +94,13 @@
   gap: 6px;
 }
 
+/* Screens without a period selector: the button takes the right edge of the header. */
+@media (min-width: 783px) {
+  .bbpa-admin-app .bbpa-admin-app__realtime-button.components-button:last-child {
+    grid-column: 2 / -1;
+  }
+}
+
 .bbpa-admin-app .bbpa-admin-app__realtime-button-label {
   display: inline-flex;
   align-items: center;
@@ -711,14 +718,14 @@
   margin-top: var(--bbpa-gap-sm);
 }
 
-.bbpa-admin-app .bbpa-general-settings__panel-card .components-card__body {
-  display: grid;
-  gap: 6px;
+.bbpa-admin-app .bbpa-general-settings__panel-row .components-base-control,
+.bbpa-admin-app .bbpa-general-settings__panel-row .components-base-control__field {
+  margin-bottom: 0;
 }
 
 .bbpa-admin-app .bbpa-general-settings__role-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--bbpa-gap-sm);
 }

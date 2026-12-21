@@ -2,20 +2,30 @@ const LINE_CHART_WIDTH = 640;
 const LINE_CHART_HEIGHT = 240;
 const LINE_CHART_PADDING = 32;
 const LINE_CHART_LABEL_COUNT = 5;
-const LINE_CHART_Y_TICK_COUNT = 4;
-const SMALL_RANGE_Y_TICK_COUNT = 3;
+const LINE_CHART_MAX_Y_INTERVALS = 4;
+const EMPTY_CHART_Y_TICK_STEP = 5;
 
-const resolveLegendRoundingStep = (maxValue) => {
+/**
+ * Step between two y-axis ticks: 1, 2, 2.5 or 5 times a power of ten, whole numbers only, with
+ * at most LINE_CHART_MAX_Y_INTERVALS intervals up to the highest value.
+ *
+ * @param {number} maxValue Highest value of the chart.
+ * @return {number} Tick step.
+ */
+const resolveYTickStep = (maxValue) => {
   if (maxValue <= 0) {
-    return 10;
+    return EMPTY_CHART_Y_TICK_STEP;
   }
 
-  if (maxValue < 100) {
-    return 10;
+  const roughStep = maxValue / LINE_CHART_MAX_Y_INTERVALS;
+  if (roughStep <= 1) {
+    return 1;
   }
 
-  const magnitude = Math.pow(10, Math.floor(Math.log10(maxValue)));
-  return Math.max(10, magnitude);
+  const magnitude = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const factors = magnitude >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10];
+  const factor = factors.find((candidate) => candidate * magnitude >= roughStep);
+  return (factor ?? 10) * magnitude;
 };
 
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -79,12 +89,16 @@ const buildLineChartData = (
     typeof options.maxValue === "number" && Number.isFinite(options.maxValue)
       ? options.maxValue
       : null;
-  const maxValue = Math.max(
-    0,
-    providedMaxValue ?? 0,
-    ...current.map((item) => item.value ?? 0),
-    ...previous.map((item) => item.value ?? 0),
-  );
+  // `fixedMaxValue` sets the scale alone, whatever the series hold: a series hidden by the
+  // user must not flatten the ones still drawn.
+  const maxValue = Number.isFinite(options.fixedMaxValue)
+    ? Math.max(0, options.fixedMaxValue)
+    : Math.max(
+        0,
+        providedMaxValue ?? 0,
+        ...current.map((item) => item.value ?? 0),
+        ...previous.map((item) => item.value ?? 0),
+      );
   const width = Math.max(Math.round(chartWidth), LINE_CHART_PADDING * 2 + 1);
   const height = LINE_CHART_HEIGHT;
   const padding = LINE_CHART_PADDING;
@@ -92,15 +106,10 @@ const buildLineChartData = (
   const innerHeight = Math.max(height - padding * 2, 1);
   const totalItems = Math.max(current.length, previous.length);
   const totalPoints = Math.max(totalItems - 1, 1);
-  const legendRoundingStep = resolveLegendRoundingStep(maxValue);
-  const roundedMaxValue =
-    maxValue > 0
-      ? Math.ceil(maxValue / legendRoundingStep) * legendRoundingStep
-      : legendRoundingStep;
-  const yTickCount =
-    maxValue > 0 && maxValue < 100
-      ? SMALL_RANGE_Y_TICK_COUNT
-      : LINE_CHART_Y_TICK_COUNT;
+  const yTickStep = resolveYTickStep(maxValue);
+  const yIntervalCount =
+    maxValue > 0 ? Math.ceil(maxValue / yTickStep) : 2;
+  const roundedMaxValue = yIntervalCount * yTickStep;
 
   const resolveLabel = (index) =>
     current[index]?.bucket ?? previous[index]?.bucket ?? "";
@@ -163,19 +172,10 @@ const buildLineChartData = (
     };
   }).filter(Boolean);
 
-  const yTicks = Array.from({ length: yTickCount }, (_, index) => {
-    if (yTickCount <= 1) {
-      return {
-        y: padding,
-        value: roundedMaxValue,
-      };
-    }
-    const ratio = index / (yTickCount - 1);
-    return {
-      y: padding + innerHeight * ratio,
-      value: Math.round(roundedMaxValue * (1 - ratio)),
-    };
-  });
+  const yTicks = Array.from({ length: yIntervalCount + 1 }, (_, index) => ({
+    y: padding + (innerHeight * index) / yIntervalCount,
+    value: yTickStep * (yIntervalCount - index),
+  }));
 
   return {
     currentPoints,
@@ -198,7 +198,6 @@ export {
   LINE_CHART_LABEL_COUNT,
   LINE_CHART_PADDING,
   LINE_CHART_WIDTH,
-  LINE_CHART_Y_TICK_COUNT,
   buildLineChartData,
   buildSmoothPath,
 };

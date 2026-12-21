@@ -47,6 +47,10 @@ const HEADING_NOTICE_SELECTOR = [
 	'.bbpa-admin-app__heading > .fs-notice',
 ].join( ', ' );
 
+// Screens that do not read the selected period: Settings, and Real-time, which always shows
+// the current activity.
+const PANELS_WITHOUT_PERIOD = [ 'settings', 'realtime' ];
+
 const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderBrand = null, Navigation = null, extensionNotices = null } ) => {
 	const debugEnabled = isAdminDebugEnabled( ADMIN_CONFIG );
 	const logger = useMemo(
@@ -531,7 +535,7 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 						</span>
 					</Button>
 				) : null }
-				{ currentPanel !== 'settings' ? <div className="bbpa-admin-app__period-filter">
+				{ ! PANELS_WITHOUT_PERIOD.includes( currentPanel ) ? <div className="bbpa-admin-app__period-filter">
 					<PeriodFilter
 						value={ rangeSelection }
 						onChange={ setRangeSelection }

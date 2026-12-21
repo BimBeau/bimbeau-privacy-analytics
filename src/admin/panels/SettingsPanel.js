@@ -1335,23 +1335,6 @@ const SettingsPanel = ({
                                               });
                                             }}
                                           />
-                                          <span
-                                            className={`bbpa-general-settings__status-pill ${
-                                              isAllowed
-                                                ? "bbpa-general-settings__status-pill--visible"
-                                                : "bbpa-general-settings__status-pill--hidden"
-                                            }`}
-                                          >
-                                            {isAllowed
-                                              ? __(
-                                                  "Allowed",
-                                                  "bimbeau-privacy-analytics",
-                                                )
-                                              : __(
-                                                  "Hidden",
-                                                  "bimbeau-privacy-analytics",
-                                                )}
-                                          </span>
                                         </div>
                                       );
                                     })}

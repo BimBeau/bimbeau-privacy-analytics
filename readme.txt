@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.87.1
+Stable tag: 8.88.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,10 +249,17 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.87.1 =
-Keep event occurrences on databases created in utf8mb3.
+= 8.88.0 =
+Click a curve in the legend of the dashboard chart to hide or show it: the scale adapts to what is still displayed.
 
 == Changelog ==
 
-= 8.87.1 =
-* Keep event occurrences on databases created in utf8mb3.
+= 8.88.0 =
+* [Feature] Click a curve in the legend of the dashboard chart to hide or show it: the scale adapts to what is still displayed.
+* [Feature] Events: when no event is configured, the report offers a button to create one, and the settings suggest ready-made events (phone click, email click, download, form sent).
+* [Fix] "Pages per visit" is now divided by the number of visits, no longer by the number of visitors, on the dashboard and in the email summary. The figure goes down on sites whose visitors come back: nothing changed in the traffic, only the calculation was wrong.
+* [Fix] A change displayed as 0% is no longer colored as a rise or a drop.
+* [Improvement] The dashboard chart uses round values on its vertical axis, and its legend starts on the left.
+* [Improvement] Average durations are written the same way everywhere (3:29).
+* [Improvement] The Real-time screen no longer shows a period selector, which had no effect there.
+* [Improvement] Settings: panels are turned on and off with compact switches.
