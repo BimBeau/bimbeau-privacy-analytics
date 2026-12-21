@@ -1162,6 +1162,16 @@ function bbpa_store_aggregate_hit(array $hit, array $utm_params = []): void
             $acquisition_visit_increment = $entry_count;
         }
 
+        if ($acquisition_visit_increment > 0) {
+            /**
+             * Fires once per visit, when the acquisition report counts it.
+             *
+             * @param string $date_bucket Site-timezone day (Y-m-d).
+             * @param array  $utm_params  Campaign parameters of the first page of the visit.
+             */
+            do_action('bbpa_acquisition_visit_counted', $date_bucket, $utm_params);
+        }
+
         bbpa_increment_entry_exit_daily(
             $date_bucket,
             $page_path,

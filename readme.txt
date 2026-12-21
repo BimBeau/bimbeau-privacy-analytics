@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.89.0
+Stable tag: 8.90.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,12 +249,11 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.89.0 =
-The Internal searches report counts the searches that found nothing, term by term, in a "Without results" column that can be sorted.
+= 8.90.0 =
+Acquisition: a Campaigns table lists the visits of each UTM campaign with their change over the previous period, and the conversions (configured events) recorded during these visits. With WooCommerce, it adds the orders and the revenue of each campaign. Available in the Pro edition.
 
 == Changelog ==
 
-= 8.89.0 =
-* [New] The Internal searches report counts the searches that found nothing, term by term, in a "Without results" column that can be sorted.
-* [New] A "Results: Without results" filter keeps only the terms your site could not answer: a direct source of content ideas. Counting starts with this update.
-* [Changed] The count of the Internal searches report is now named "Searches" instead of "Page views".
+= 8.90.0 =
+* [Added] Acquisition: a Campaigns table lists the visits of each UTM campaign with their change over the previous period, and the conversions (configured events) recorded during these visits. With WooCommerce, it adds the orders and the revenue of each campaign. Available in the Pro edition.
+* [Added] The Campaigns table can be searched, sorted and exported to CSV. Figures start with this update.
