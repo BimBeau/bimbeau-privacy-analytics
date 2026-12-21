@@ -1,4 +1,55 @@
-/* Compact Geolocation ranking: flag and name on the left, visitors on the right, one line each. */
+/* Next to the map: the full list of the places, or the cities of the chosen country. */
+.bbpa-world-map__aside .dataviews-wrapper {
+  border-radius: 0 var(--bbpa-radius-card) var(--bbpa-radius-card) 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+@media (max-width: 1180px) {
+  .bbpa-world-map__aside .dataviews-wrapper {
+    border-radius: 0 0 var(--bbpa-radius-card) var(--bbpa-radius-card);
+  }
+}
+
+/* A country is a button that takes the whole row for its target. */
+.bbpa-admin-app .bbpa-country-label--linked {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.bbpa-admin-app .bbpa-country-label--linked:focus-visible {
+  outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.bbpa-country-map__list tbody tr:has([data-country]) {
+  cursor: pointer;
+}
+
+.bbpa-country-map__list tbody tr > td {
+  transition: background-color var(--bbpa-duration-fast) linear;
+}
+
+.bbpa-admin-app .bbpa-country-map__list tbody tr:has(.bbpa-country-label--linked.is-hovered) > td {
+  background: var(--bbpa-surface-hover);
+}
+
+.bbpa-admin-app .bbpa-country-map__list tbody tr:has(.bbpa-country-label--linked[aria-pressed="true"]) > td {
+  background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 12%, #ffffff);
+}
+
+.bbpa-geo-ranking {
+  padding: var(--bbpa-gap-md) var(--bbpa-card-inset);
+}
+
 .bbpa-geo-ranking__title {
   margin: 0 0 var(--bbpa-gap-sm);
   font-size: 13px;
@@ -6,66 +57,97 @@
   line-height: 1.4;
 }
 
-.bbpa-geo-ranking .dataviews-wrapper {
-  min-height: 0;
+.bbpa-geo-ranking__empty {
+  margin: 0;
+  color: #757575;
 }
 
-.bbpa-geo-ranking .dataviews-view-list__field-wrapper {
-  flex-direction: row !important;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bbpa-gap-md);
+/* One line per city, with a bar against the first one. */
+.bbpa-geo-places {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.bbpa-geo-ranking .dataviews-view-list__title-field,
-.bbpa-geo-ranking .dataviews-view-list__title-field * {
-  min-width: 0;
-  font-weight: 400;
+.bbpa-geo-places > li {
+  margin: 0;
+  animation: bbpa-rise var(--bbpa-duration) var(--bbpa-ease) backwards;
+  animation-delay: calc(min(var(--bbpa-order, 0), 12) * 35ms);
 }
 
-.bbpa-geo-ranking .dataviews-view-list__fields {
-  flex: none;
-}
-
-.bbpa-geo-ranking .dataviews-view-list__field-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.bbpa-geo-ranking__place {
-  display: inline-flex;
+.bbpa-geo-places__row {
+  display: flex;
   align-items: center;
   gap: var(--bbpa-gap-xs);
-  min-width: 0;
-  max-width: 100%;
+  min-height: 36px;
+  color: #1d2327;
 }
 
-.bbpa-geo-ranking__label {
+.bbpa-geo-places__name {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.bbpa-geo-ranking__value {
-  color: #757575;
+.bbpa-geo-places__bar {
+  flex: 0 1 72px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #f0f2fa;
+}
+
+.bbpa-geo-places__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-3);
+  transform-origin: left center;
+  transition: width var(--bbpa-duration-morph) var(--bbpa-ease-in-out);
+  animation: bbpa-bar-grow var(--bbpa-duration-morph) var(--bbpa-ease-in-out) backwards;
+  animation-delay: calc(min(var(--bbpa-order, 0), 12) * 35ms);
+}
+
+.rtl .bbpa-geo-places__bar > span {
+  transform-origin: right center;
+}
+
+.bbpa-geo-places__value {
+  flex: 0 0 auto;
+  min-width: 6ch;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
-.bbpa-geo-ranking__empty {
-  margin: 0;
-  color: #757575;
+.bbpa-geo-places--ghost > li {
+  display: flex;
+  align-items: center;
+  height: 36px;
 }
 
-/* Map summary in the top-left corner of the Geolocation map. */
+.bbpa-geo-places--ghost > li > span {
+  height: 10px;
+  border-radius: 5px;
+  background: #eceef1;
+  animation: bbpa-ghost-breath 1.4s ease-in-out calc(var(--bbpa-order, 0) * 70ms) infinite;
+}
+
+/*
+ * Map summary in the top-left corner of the Geolocation map. The countries pass under it: its light
+ * ground keeps the figures readable on a country in a dark shade.
+ */
 .bbpa-geo-map-summary {
   display: grid;
+  justify-items: start;
   gap: 2px;
-  margin: 0;
+  margin: -6px -10px;
+  padding: 6px 10px;
+  border-radius: var(--bbpa-radius-control);
+  background: rgba(255, 255, 255, 0.84);
 }
 
 .bbpa-geo-map-summary__value {
@@ -78,5 +160,62 @@
 
 .bbpa-geo-map-summary__label {
   font-size: 13px;
-  color: #757575;
+  color: var(--bbpa-text-muted);
+}
+
+.bbpa-geo-map-summary__country {
+  display: grid;
+  gap: 2px;
+}
+
+.bbpa-geo-map-summary__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bbpa-gap-xs);
+  color: #1d2327;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The figures let the pointer reach the map under them; the way back is a real button. */
+.bbpa-admin-app .bbpa-geo-map-summary .bbpa-geo-map-summary__back.components-button {
+  gap: 4px;
+  height: 32px;
+  margin: 6px 0 0 -8px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--bbpa-radius-control);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--wp-admin-theme-color, #3858e9);
+  font-weight: 500;
+  pointer-events: auto;
+}
+
+.bbpa-admin-app .bbpa-geo-map-summary .bbpa-geo-map-summary__back.components-button:hover {
+  background: var(--bbpa-surface-hover);
+}
+
+/* The map stretches its own drawing to its frame: not the icon of the button. */
+.bbpa-geo-map-summary .bbpa-geo-map-summary__back svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+}
+
+.bbpa-country-map {
+  /* The WordPress bar covers the top of the page. */
+  scroll-margin-top: 56px;
+}
+
+@media (max-width: 782px) {
+  .bbpa-admin-app .bbpa-geo-map-summary .bbpa-geo-map-summary__back.components-button {
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-geo-places > li,
+  .bbpa-geo-places__bar > span,
+  .bbpa-geo-places--ghost > li > span {
+    animation: none;
+  }
 }

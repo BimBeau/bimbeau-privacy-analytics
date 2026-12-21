@@ -6,6 +6,7 @@ import {
   LIST_DENSITY_OPTIONS,
   LIST_DENSITY_STORAGE_PREFIX,
   LIST_VIEW_STORAGE_PREFIX,
+  MENU_PINNED_STORAGE_PREFIX,
   PAGE_LABEL_DISPLAY_OPTIONS,
   PAGE_LABEL_DISPLAY_STORAGE_PREFIX,
   RANGE_PRESET_OPTIONS,
@@ -408,6 +409,30 @@ export const storeVisitorsHidePrivate = (hidePrivate) => {
 
   try {
     storage.setItem(getVisitorsHidePrivateStorageKey(), hidePrivate ? "1" : "0");
+  } catch (error) {
+    // Ignore storage failures (e.g. privacy mode).
+  }
+};
+
+export const getMenuPinnedStorageKey = () =>
+  getUserScopedStorageKey(MENU_PINNED_STORAGE_PREFIX);
+
+/**
+ * Whether the current user keeps the menu open beside the reports.
+ *
+ * @return {boolean} False when nothing is stored.
+ */
+export const getStoredMenuPinned = () => {
+  try {
+    return getLocalStorage()?.getItem(getMenuPinnedStorageKey()) === "1";
+  } catch (error) {
+    return false;
+  }
+};
+
+export const storeMenuPinned = (isPinned) => {
+  try {
+    getLocalStorage()?.setItem(getMenuPinnedStorageKey(), isPinned ? "1" : "0");
   } catch (error) {
     // Ignore storage failures (e.g. privacy mode).
   }

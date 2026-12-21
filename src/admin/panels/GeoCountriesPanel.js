@@ -1,13 +1,12 @@
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { useMemo } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 
-import useAdminEndpoint from '../api/useAdminEndpoint';
+import useKeptEndpoint from '../hooks/useKeptEndpoint';
 import { normalizeAdminReportPayload } from '../api/normalizeReportPayload';
 import GeoCountriesStatusNotice from '../components/GeoCountriesStatusNotice';
-import GeoRankingList from '../components/GeoRankingList';
-import GeoMapSummary from '../components/GeoRankingList/GeoMapSummary';
+import CountryMap from '../components/CountryMap';
 import ShareBar from '../components/ShareBar';
 import ReportTableCard from '../widgets/ReportTableCard';
-import WorldMap from '../components/WorldMap';
 import { ADMIN_CONFIG } from '../constants';
 import {
 	getCountryFlagClass,
@@ -20,7 +19,7 @@ import { formatNumber } from '../lib/formatters';
 const COUNTRIES_FILTER_FIELDS = [ getContinentFilterField() ];
 
 const GeoCountriesPanel = ( { range } ) => {
-	const { data, isLoading, error } = useAdminEndpoint(
+	const { data, isLoading, isRefreshing, error } = useKeptEndpoint(
 		'/geo-countries',
 		{
 			...range,
@@ -32,7 +31,10 @@ const GeoCountriesPanel = ( { range } ) => {
 			namespace: ADMIN_CONFIG?.settings?.restNamespace,
 		}
 	);
-	const mapData = normalizeAdminReportPayload( '/geo-countries', data );
+	const mapData = useMemo(
+		() => normalizeAdminReportPayload( '/geo-countries', data ),
+		[ data ]
+	);
 	const emptyCountryLabel = __(
 		'No country data available for the selected period.',
 		'bimbeau-privacy-analytics'
@@ -41,20 +43,23 @@ const GeoCountriesPanel = ( { range } ) => {
 	const configStatus = data?.configStatus || null;
 	const hasHits = Number( data?.totalVisitors ?? data?.totalHits ?? 0 ) > 0;
 	const totalVisitors = Number( data?.totalVisitors ?? 0 ) || 0;
-	const rankingItems = ( Array.isArray( mapData?.countries ) ? mapData.countries : [] ).map(
-		( country ) => {
-			const code = String( country?.code || country?.country_code || '' );
-			return {
-				id: code,
-				countryCode: code,
-				label: isUnknownCountryCode( code )
-					? unknownCountryLabel
-					: getCountryLabel( code ) || code,
-				value: Number( country?.visitors ?? country?.visits ?? 0 ) || 0,
-			};
-		}
+	const rankingItems = useMemo(
+		() =>
+			( Array.isArray( mapData?.countries ) ? mapData.countries : [] ).map(
+				( country ) => {
+					const code = String( country?.code || country?.country_code || '' );
+					return {
+						id: code,
+						countryCode: code,
+						label: isUnknownCountryCode( code )
+							? unknownCountryLabel
+							: getCountryLabel( code ) || code,
+						value: Number( country?.visitors ?? country?.visits ?? 0 ) || 0,
+					};
+				}
+			),
+		[ mapData, unknownCountryLabel ]
 	);
-	const countryCount = rankingItems.filter( ( item ) => item.value > 0 ).length;
 	const getShare = ( item ) =>
 		totalVisitors > 0
 			? ( Number( item?.visitors ?? item?.visits ?? 0 ) / totalVisitors ) * 100
@@ -68,7 +73,7 @@ const GeoCountriesPanel = ( { range } ) => {
 		),
 	};
 
-	const renderCountryLabel = ( label, item ) => {
+	const renderCountryLabel = ( label, item, selectedCode, hoveredCode ) => {
 		const countryCode = item?.code || item?.label || '';
 		const flagClass = getCountryFlagClass( countryCode );
 		const isUnknown = ! flagClass || isUnknownCountryCode( countryCode );
@@ -97,8 +102,8 @@ const GeoCountriesPanel = ( { range } ) => {
 					countryLabel
 			  );
 
-		return (
-			<span className="bbpa-country-label" title={ tooltipText }>
+		const content = (
+			<>
 				{ isUnknown ? (
 					<span
 						className="bbpa-country-flag bbpa-country-flag--unknown"
@@ -115,7 +120,26 @@ const GeoCountriesPanel = ( { range } ) => {
 					/>
 				) }
 				<span>{ countryLabel }</span>
+			</>
+		);
+
+		// The map has no place for an unknown country.
+		return isUnknown ? (
+			<span className="bbpa-country-label" title={ tooltipText }>
+				{ content }
 			</span>
+		) : (
+			<button
+				type="button"
+				className={ `bbpa-country-label bbpa-country-label--linked${
+					countryCode === hoveredCode ? ' is-hovered' : ''
+				}` }
+				title={ tooltipText }
+				data-country={ countryCode }
+				aria-pressed={ countryCode === selectedCode }
+			>
+				{ content }
+			</button>
 		);
 	};
 
@@ -125,52 +149,41 @@ const GeoCountriesPanel = ( { range } ) => {
 				configStatus={ configStatus }
 				hasHits={ hasHits }
 			/>
-			<WorldMap
+			<CountryMap
 				range={ range }
+				data={ mapData }
+				items={ rankingItems }
+				totalVisitors={ totalVisitors }
+				isLoading={ isLoading }
+				isRefreshing={ isRefreshing }
+				error={ error }
 				emptyLabel={ emptyCountryLabel }
-				emptyStateNoticeStatus="warning"
 				unknownCountryLabel={ unknownCountryLabel }
-				dataOverride={ mapData }
-				isLoadingOverride={ isLoading }
-				errorOverride={ error }
-				topLeftOverlay={
-					<GeoMapSummary
-						visitors={ totalVisitors }
-						placeLabel={ sprintf(
-							/* translators: %s: number of countries. */
-							_n( '%s country', '%s countries', countryCount, 'bimbeau-privacy-analytics' ),
-							formatNumber( countryCount )
-						) }
-					/>
-				}
-				asideSlot={
-					<GeoRankingList
-						title={ __( 'Top countries', 'bimbeau-privacy-analytics' ) }
-						items={ rankingItems }
+				renderList={ ( selectedCode, hoveredCode ) => (
+					<ReportTableCard
+						withCard={ false }
+						title={ __( 'Countries', 'bimbeau-privacy-analytics' ) }
+						labelHeader={ __( 'Country', 'bimbeau-privacy-analytics' ) }
+						range={ range }
+						endpoint="/geo-countries"
 						emptyLabel={ emptyCountryLabel }
+						labelFallback={ unknownCountryLabel }
+						formatLabel={ getCountryLabel }
+						searchInBrowser
+						renderLabel={ ( label, item ) =>
+							renderCountryLabel( label, item, selectedCode, hoveredCode )
+						}
+						metricLabel={ __( 'Visitors', 'bimbeau-privacy-analytics' ) }
+						metricKey="visitors"
+						metricValueKey="visitors"
+						metricFallbackValueKey="visits"
+						metricFallbackBadgeLabel={ __( 'Legacy visits', 'bimbeau-privacy-analytics' ) }
+						exportReportKey="geo-countries"
+						extraFields={ [ shareField ] }
+						filterFields={ COUNTRIES_FILTER_FIELDS }
 					/>
-				}
+				) }
 			/>
-				<ReportTableCard
-					title={ __( 'Countries', 'bimbeau-privacy-analytics' ) }
-					labelHeader={ __( 'Country', 'bimbeau-privacy-analytics' ) }
-					range={ range }
-					endpoint="/geo-countries"
-					emptyLabel={ emptyCountryLabel }
-					emptyStateNoticeStatus="warning"
-					labelFallback={ unknownCountryLabel }
-					formatLabel={ getCountryLabel }
-					searchInBrowser
-					renderLabel={ renderCountryLabel }
-					metricLabel={ __( 'Visitors', 'bimbeau-privacy-analytics' ) }
-					metricKey="visitors"
-					metricValueKey="visitors"
-					metricFallbackValueKey="visits"
-					metricFallbackBadgeLabel={ __( 'Legacy visits', 'bimbeau-privacy-analytics' ) }
-					exportReportKey="geo-countries"
-					extraFields={ [ shareField ] }
-					filterFields={ COUNTRIES_FILTER_FIELDS }
-				/>
 		</div>
 	);
 };

@@ -1,0 +1,97 @@
+.bbpa-bottom-sheet__overlay.components-modal__screen-overlay {
+	display: flex;
+	align-items: flex-end;
+	justify-content: stretch;
+	overflow: hidden;
+	animation: bbpa-sheet-veil var(--bbpa-duration) ease-out;
+}
+
+/* The screen behind dims; the sheet itself stays opaque while it rises. */
+@keyframes bbpa-sheet-veil {
+	from {
+		background-color: transparent;
+	}
+}
+
+html body .components-modal__frame.bbpa-bottom-sheet {
+	align-self: flex-end;
+	overflow: visible;
+	width: 100%;
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	max-height: 88vh;
+	margin: 0;
+	border-radius: 18px 18px 0 0;
+	/* The sheet moves as a whole (components/BottomSheet). */
+	animation: none;
+	touch-action: none;
+}
+
+.bbpa-bottom-sheet .components-modal__content {
+	overflow: visible;
+	margin: 0;
+	padding: 0;
+}
+
+/* The dimmed part of the screen, above the sheet. */
+.bbpa-bottom-sheet__outside {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 100%;
+	height: 100vh;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.bbpa-bottom-sheet__header {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 20px 10px 8px 20px;
+	cursor: grab;
+	touch-action: none;
+}
+
+.bbpa-bottom-sheet__grip {
+	position: absolute;
+	top: 8px;
+	left: 50%;
+	width: 40px;
+	height: 5px;
+	margin-left: -20px;
+	border-radius: 3px;
+	background: #d0d3d7;
+}
+
+.bbpa-bottom-sheet__title {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.bbpa-bottom-sheet .bbpa-bottom-sheet__close.components-button {
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-bottom-sheet__content {
+	overflow: auto;
+	max-height: calc(88vh - 72px);
+	padding-bottom: env(safe-area-inset-bottom, 0);
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bbpa-bottom-sheet__overlay.components-modal__screen-overlay {
+		animation: none;
+	}
+}

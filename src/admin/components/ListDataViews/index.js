@@ -1,6 +1,10 @@
-import { useCallback, useMemo, useState } from '@wordpress/element';
+import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { Button } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
 import { DataViews } from '@wordpress/dataviews';
 
+import GhostTable from './GhostTable';
+import useRowMotion from '../../hooks/useRowMotion';
 import useSharedListDensity from '../../hooks/useSharedListDensity';
 import {
 	getStoredListColumns,
@@ -152,6 +156,74 @@ const isSameSort = ( first, second ) =>
 	( first?.field || '' ) === ( second?.field || '' ) &&
 	( first?.direction || '' ) === ( second?.direction || '' );
 
+// Column titles sorted from the largest value first; the others (names) start from A.
+const isNumericField = ( field, view ) =>
+	[ 'integer', 'number', 'date', 'datetime' ].includes( field?.type ) ||
+	view?.layout?.styles?.[ field?.id ]?.align === 'end';
+
+/**
+ * Sort asked by one click on a column title: the natural order of the column first, then the
+ * reverse one.
+ *
+ * @param {Object} view  DataViews view.
+ * @param {Object} field Field of the column.
+ * @return {{field: string, direction: string}} DataViews sort.
+ */
+export const getNextSort = ( view, field ) => {
+	if ( view?.sort?.field === field.id ) {
+		return {
+			field: field.id,
+			direction: view.sort.direction === 'asc' ? 'desc' : 'asc',
+		};
+	}
+
+	return {
+		field: field.id,
+		direction: isNumericField( field, view ) ? 'desc' : 'asc',
+	};
+};
+
+/**
+ * Columns drawn by the DataViews table, in order: the primary column (title, picture, second
+ * line), then the visible fields.
+ *
+ * @param {Object}   view   DataViews view.
+ * @param {Object[]} fields DataViews field definitions.
+ * @return {Object[]} Columns: `{ id, label, align }`.
+ */
+export const getTableColumns = ( view, fields ) => {
+	const primaryIds = [ view?.titleField, view?.mediaField, view?.descriptionField ].filter(
+		Boolean
+	);
+	const toColumn = ( id ) => {
+		const field = ( fields || [] ).find( ( item ) => item.id === id );
+
+		return (
+			field && {
+				id,
+				label: field.label,
+				align: view?.layout?.styles?.[ id ]?.align || 'start',
+			}
+		);
+	};
+
+	return [
+		...primaryIds.slice( 0, 1 ),
+		...( view?.fields || [] ).filter( ( id ) => ! primaryIds.includes( id ) ),
+	]
+		.map( toColumn )
+		.filter( Boolean );
+};
+
+const isFilterSet = ( filter ) =>
+	filter?.value !== undefined &&
+	filter?.value !== null &&
+	filter?.value !== '' &&
+	! ( Array.isArray( filter?.value ) && filter.value.length === 0 );
+
+const NO_ROWS = [];
+const GHOST_ROWS = 10;
+
 /**
  * WordPress DataViews with a row density saved per user (compact by default), and columns shown
  * again at their default place. With `columnsStorageId`, the appearance chosen by the user is saved
@@ -168,6 +240,11 @@ const isSameSort = ( first, second ) =>
  * With `controls={ false }` (a summary card, such as the dashboard ones), the list shows no
  * search, filters, view options, `header` controls nor pagination: only its title, `titleAction`
  * (a link to the full report) at the end of that row, and its rows.
+ *
+ * One click on a column title sorts by it, a second one reverses the order, and the rows move to
+ * their new place. The WordPress column menu stays one key away (Down arrow on the title); its other
+ * entries (move, hide) are also in the view options. While the first rows load, and when there are
+ * none, the list keeps its shape: column titles and pale rows.
  *
  * @param {Object}   props
  * @param {Object}   props.view             DataViews view.
@@ -188,7 +265,21 @@ const ListDataViews = ( {
 	notice = null,
 	...props
 } ) => {
-	const { fields, search = true, searchLabel, header } = props;
+	const {
+		fields,
+		search = true,
+		searchLabel,
+		header,
+		data = NO_ROWS,
+		isLoading = false,
+		getItemId = ( item ) => item.id,
+		empty = null,
+	} = props;
+	const rowsRef = useRef( null );
+	const lastRowCount = useRef( 0 );
+	const settledRowCount = useRef( 0 );
+	// DataViews draws its table one step after the first answer: the pale rows stay until then.
+	const [ hasLoaded, setHasLoaded ] = useState( ! isLoading );
 	const [ sharedDensity, setSharedDensity ] = useSharedListDensity();
 	const [ listDensity, setListDensity ] = useState(
 		() => ( columnsStorageId && getStoredListView( columnsStorageId )?.density ) || null
@@ -267,11 +358,143 @@ const ListDataViews = ( {
 		]
 	);
 
+	const isWaiting = isLoading || ! hasLoaded;
+	useRowMotion( rowsRef, data, getItemId, isWaiting );
+
+	useEffect( () => {
+		if ( isLoading ) {
+			return;
+		}
+		setHasLoaded( true );
+		settledRowCount.current = data.length;
+		if ( data.length ) {
+			lastRowCount.current = data.length;
+		}
+	}, [ data, isLoading ] );
+
+	// The titles carry the identifier of their field, to know which column a click sorts.
+	const fieldsWithMarker = useMemo(
+		() =>
+			( fields || [] ).map( ( field ) => ( {
+				...field,
+				header: (
+					<span data-bbpa-field={ field.id }>
+						{ field.header || field.label || field.id }
+					</span>
+				),
+			} ) ),
+		[ fields ]
+	);
+	const getSortedField = ( event ) => {
+		const button = event.target.closest?.( '.dataviews-view-table-header-button' );
+		const fieldId = button
+			?.querySelector( '[data-bbpa-field]' )
+			?.getAttribute( 'data-bbpa-field' );
+		const field = fieldId && ( fields || [] ).find( ( item ) => item.id === fieldId );
+
+		return field && field.enableSorting !== false ? field : null;
+	};
+	// The menu of the column opens on press: the press is kept from it, the click sorts.
+	const holdMenu = ( event ) => {
+		if ( event.button === 0 && getSortedField( event ) ) {
+			event.stopPropagation();
+		}
+	};
+	const sortOnClick = ( event ) => {
+		const field = getSortedField( event );
+		if ( ! field ) {
+			return;
+		}
+		event.preventDefault();
+		event.stopPropagation();
+		handleChangeView( {
+			...viewWithDensity,
+			sort: getNextSort( viewWithDensity, field ),
+		} );
+	};
+
+	// While a new answer loads, DataViews keeps the rows of the previous one.
+	const hasRows =
+		hasLoaded &&
+		( data.length > 0 || ( isLoading && settledRowCount.current > 0 ) );
+	const searchText = search ? String( view?.search || '' ).trim() : '';
+	const hasFilters = ( view?.filters || [] ).some( isFilterSet );
+	const isNarrowed = searchText !== '' || hasFilters;
+	const renderEmptyMessage = () => {
+		if ( ! isNarrowed ) {
+			return empty;
+		}
+
+		return (
+			<>
+				<p className="bbpa-list-ghost__title">
+					{ searchText
+						? sprintf(
+								/* translators: %s: Searched text. */
+								__( 'Nothing for “%s”', 'bimbeau-privacy-analytics' ),
+								searchText
+						  )
+						: __( 'Nothing with these filters', 'bimbeau-privacy-analytics' ) }
+				</p>
+				<Button
+					variant="secondary"
+					onClick={ () =>
+						handleChangeView( {
+							...viewWithDensity,
+							search: '',
+							filters: [],
+							page: 1,
+						} )
+					}
+				>
+					{ hasFilters
+						? __( 'Clear the filters', 'bimbeau-privacy-analytics' )
+						: __( 'Clear the search', 'bimbeau-privacy-analytics' ) }
+				</Button>
+			</>
+		);
+	};
+	const renderGhost = () => {
+		// An error is told above the list: no row is expected.
+		if ( notice && ! isWaiting ) {
+			return null;
+		}
+
+		return (
+			<div className={ `bbpa-list-ghost${ isWaiting ? '' : ' bbpa-list-ghost--empty' }` }>
+				<GhostTable
+					columns={ getTableColumns( viewWithDensity, fields ) }
+					rowCount={
+						isWaiting
+							? Math.min( view?.perPage || GHOST_ROWS, GHOST_ROWS )
+							: Math.max( 5, Math.min( lastRowCount.current, GHOST_ROWS ) )
+					}
+					density={ density }
+					hasSecondLine={ Boolean(
+						viewWithDensity.descriptionField &&
+							viewWithDensity.showDescription !== false
+					) }
+					isWaiting={ isWaiting }
+				/>
+				{ isWaiting ? (
+					<p className="screen-reader-text" role="status">
+						{ __( 'Loading…', 'bimbeau-privacy-analytics' ) }
+					</p>
+				) : (
+					<div className="bbpa-list-ghost__message" role="status">
+						{ renderEmptyMessage() }
+					</div>
+				) }
+			</div>
+		);
+	};
+
 	// The parts of the default DataViews layout in the same toolbar for every list: the title (when
 	// the list heads its card), then the search, the filters, the view options and `header`.
 	return (
 		<DataViews
 			{ ...props }
+			fields={ fieldsWithMarker }
 			view={ viewWithDensity }
 			onChangeView={ handleChangeView }
 		>
@@ -300,7 +523,20 @@ const ListDataViews = ( {
 			{ controls ? (
 				<DataViews.FiltersToggled className="dataviews-filters__container" />
 			) : null }
-			<DataViews.Layout />
+			{ hasRows ? (
+				// The titles are buttons already: the wrapper only listens to them first.
+				<div
+					ref={ rowsRef }
+					className="bbpa-list-rows"
+					onPointerDownCapture={ holdMenu }
+					onMouseDownCapture={ holdMenu }
+					onClickCapture={ sortOnClick }
+				>
+					<DataViews.Layout />
+				</div>
+			) : (
+				renderGhost()
+			) }
 			{ controls ? <DataViews.Footer /> : null }
 		</DataViews>
 	);

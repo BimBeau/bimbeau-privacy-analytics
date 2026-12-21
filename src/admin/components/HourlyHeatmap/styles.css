@@ -209,3 +209,89 @@
     width: 80px;
   }
 }
+
+/*
+ * Totals at the edges: a bar per hour above the grid, a bar per day beside it. The hour and the day
+ * of the cell under the pointer light up.
+ */
+.bbpa-hourly-heatmap__cell {
+  transition: background-color var(--bbpa-duration-morph) var(--bbpa-ease);
+}
+
+.bbpa-hourly-heatmap__hour-total {
+  height: 40px;
+  padding: 0;
+  vertical-align: bottom;
+}
+
+.bbpa-hourly-heatmap__hour-total > span {
+  display: block;
+  height: 40px;
+  border-radius: 2px 2px 0 0;
+  background: #c3cdf6;
+  transform: scaleY(var(--bbpa-share, 0));
+  transform-origin: 0 100%;
+  transition:
+    transform calc(var(--bbpa-duration-morph) + var(--bbpa-order, 0) * 14ms) var(--bbpa-ease),
+    background-color var(--bbpa-duration-fast);
+}
+
+.bbpa-hourly-heatmap__day-total {
+  width: 104px;
+  padding: 0 0 0 10px;
+}
+
+.bbpa-hourly-heatmap__day-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bbpa-hourly-heatmap__day-bar > span:first-child {
+  flex: 1;
+  height: 10px;
+  border-radius: 0 3px 3px 0;
+  background: #c3cdf6;
+  transform: scaleX(var(--bbpa-share, 0));
+  transform-origin: 0 0;
+  transition:
+    transform calc(var(--bbpa-duration-morph) + var(--bbpa-order, 0) * 40ms) var(--bbpa-ease),
+    background-color var(--bbpa-duration-fast);
+}
+
+.bbpa-hourly-heatmap__day-bar > span:last-child {
+  min-width: 34px;
+  color: var(--bbpa-text-muted);
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bbpa-hourly-heatmap__hour-total > .is-active,
+.bbpa-hourly-heatmap__day-bar.is-active > span:first-child {
+  background: var(--color-3);
+}
+
+.bbpa-hourly-heatmap__day-bar.is-active > span:last-child {
+  color: #1d2327;
+  font-weight: 600;
+}
+
+@media (max-width: 782px) {
+  .bbpa-hourly-heatmap__day-total {
+    width: 44px;
+    padding-left: 6px;
+  }
+
+  .bbpa-hourly-heatmap__day-bar > span:last-child {
+    display: none;
+  }
+}
+
+/* The bars start one after the other: without motion they take their size at once. */
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-hourly-heatmap__hour-total > span,
+  .bbpa-hourly-heatmap__day-bar > span:first-child {
+    transition: none;
+  }
+}

@@ -1719,6 +1719,7 @@ function bbpa_build_admin_localized_payload(
         'roles' => bbpa_get_roles_for_admin(),
         'panels' => $panels,
         'availablePanels' => $available_panels ?: $panels,
+        'accessiblePanels' => bbpa_get_accessible_panel_names($panels),
         'restSources' => bbpa_get_rest_sources(),
         'features' => bbpa_features(),
         'currentPanel' => sanitize_key($current_panel),

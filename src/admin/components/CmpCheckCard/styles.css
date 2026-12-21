@@ -50,9 +50,23 @@
 }
 
 .bbpa-admin-app .bbpa-cmp-check__loading {
-  display: flex;
-  justify-content: center;
-  padding: 12px 0;
+  display: grid;
+  gap: 14px;
+}
+
+/* Verdict, checks and chart: the result fills their place. */
+.bbpa-admin-app .bbpa-cmp-check__loading span {
+  height: 68px;
+  border-radius: 6px;
+  background: #f3f4f5;
+}
+
+.bbpa-admin-app .bbpa-cmp-check__loading span:nth-child(2) {
+  height: 98px;
+}
+
+.bbpa-admin-app .bbpa-cmp-check__loading span:nth-child(3) {
+  height: 200px;
 }
 
 .bbpa-admin-app .bbpa-cmp-check__error {

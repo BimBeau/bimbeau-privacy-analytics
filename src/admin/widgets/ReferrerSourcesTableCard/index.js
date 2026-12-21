@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import ListDataViews, {
 	getInitialListColumns,
 	getInitialListView,
@@ -13,12 +13,16 @@ import ReferrerLabel from '../../components/ReferrerLabel';
 import { normalizeReferrerHost, useReferrerFavicons } from '../../components/ReferrerLabel/faviconCache';
 import ReportExportAction from '../../components/ReportExportAction';
 import MetricTrend from '../../components/MetricTrend';
+import usePairedRequests from '../../hooks/usePairedRequests';
 import { DATAVIEWS_PER_PAGE_SIZES } from '../../lib/dataviewsConfig';
 import { getPreviousRange } from '../../lib/date';
 import { getChannelLabel } from '../../lib/channelLabels';
 import { formatNumber } from '../../lib/formatters';
 import { registerDataViewsTranslations } from '../../lib/dataviewsTranslations';
 import { CHANNEL_FILTER_ELEMENTS, getViewFilterValue } from '../../lib/listFilters';
+import { useRequestedListSearch } from '../../lib/listSearch';
+import { isPhoneViewport } from '../../lib/viewport';
+import { getReferrerSourceKey, getReferrerSourceLabel } from '../../lib/referrerSources';
 
 /**
  * Visits of a referrer-source row. `hits` holds page views; it is only used for payloads
@@ -28,8 +32,6 @@ const getRowVisits = ( item ) =>
 	item?.visits !== undefined && item?.visits !== null
 		? Number( item.visits )
 		: Number( item?.hits || 0 );
-
-const getComparisonKey = ( domain, category ) => `${ domain || '' }::${ category || '' }`;
 
 // DataViews field id => `orderby` of /referrer-sources.
 const SORT_KEYS = {
@@ -62,6 +64,10 @@ const DEFAULT_VIEW = {
 	layout: { styles: { visits: { align: 'end' }, change: { align: 'end' } } },
 };
 
+// On a phone the visits come next to the site, before its channel: the rest is reached by scrolling.
+const getDefaultFields = () =>
+	isPhoneViewport() ? [ 'referrer', 'visits', 'change', 'channel' ] : DEFAULT_VIEW.fields;
+
 /**
  * Referring sites list (referrer, channel, visits with the trend against the previous period),
  * rendered with the WordPress DataViews component.
@@ -73,13 +79,15 @@ const DEFAULT_VIEW = {
 const ReferrerSourcesTableCard = ( { range, requestParams = {} } ) => {
 	registerDataViewsTranslations();
 
+	const requestedSearch = useRequestedListSearch();
 	const [ view, setView ] = useState( () => ( {
 		...getInitialListView( 'referrer_sources', DEFAULT_VIEW, {
 			perPageSizes: DATAVIEWS_PER_PAGE_SIZES,
 		} ),
+		search: requestedSearch,
 		fields: getInitialListColumns(
 			'referrer_sources',
-			DEFAULT_VIEW.fields,
+			getDefaultFields(),
 			DEFAULT_VIEW.fields.map( ( id ) => ( { id } ) )
 		),
 	} ) );
@@ -98,27 +106,39 @@ const ReferrerSourcesTableCard = ( { range, requestParams = {} } ) => {
 		...filterParams,
 		search,
 	};
-	const { data, isLoading, error } = useAdminEndpoint(
+	const currentRequest = useAdminEndpoint(
 		'/referrer-sources',
 		{ ...listParams, page: view.page, per_page: view.perPage },
-		{ namespace: ADMIN_CONFIG?.settings?.restNamespace }
+		{
+			namespace: ADMIN_CONFIG?.settings?.restNamespace,
+			keepPreviousData: true,
+		}
 	);
 	const comparisonRange = useMemo( () => getPreviousRange( range ), [ range ] );
-	const { data: comparisonData, isLoading: isComparisonLoading } =
-		useAdminEndpoint(
-			'/referrer-sources',
-			{
-				...comparisonRange,
-				...requestParams,
-				page: 1,
-				per_page: 100,
-				orderby: 'visits',
-				order: 'desc',
-				...filterParams,
-				search,
-			},
-			{ namespace: ADMIN_CONFIG?.settings?.restNamespace }
-		);
+	const comparisonRequest = useAdminEndpoint(
+		'/referrer-sources',
+		{
+			...comparisonRange,
+			...requestParams,
+			page: 1,
+			per_page: 100,
+			orderby: 'visits',
+			order: 'desc',
+			...filterParams,
+			search,
+		},
+		{
+			namespace: ADMIN_CONFIG?.settings?.restNamespace,
+			keepPreviousData: true,
+		}
+	);
+	const { error } = currentRequest;
+	const {
+		data,
+		previousData: comparisonData,
+		isLoading,
+		isPreviousLoading: isComparisonLoading,
+	} = usePairedRequests( currentRequest, comparisonRequest );
 
 	const items = useMemo( () => data?.items || [], [ data ] );
 	const faviconsEnabled = Boolean( ADMIN_CONFIG?.settings?.referrer_favicons_enabled );
@@ -138,23 +158,10 @@ const ReferrerSourcesTableCard = ( { range, requestParams = {} } ) => {
 		}
 	}, [ isLoading, error, totalPages, view.page ] );
 
-	const directLabel = __( 'Direct', 'bimbeau-privacy-analytics' );
 	const rows = items.map( ( item, index ) => {
-		const categoryFallback = item.referrer_domain
-			? __( 'Referrer', 'bimbeau-privacy-analytics' )
-			: directLabel;
-		const sourceCategory = item.source_category || categoryFallback;
-		const category = getChannelLabel( sourceCategory );
-		const referrer =
-			item.referrer_domain ||
-			( category === directLabel
-				? directLabel
-				: sprintf(
-						// The browser or app sent no referring site: name the channel the visit was attributed to.
-						/* translators: %s: acquisition channel, such as Paid search. */
-						__( '%s (site not shared)', 'bimbeau-privacy-analytics' ),
-						category
-				  ) );
+		const referrer = getReferrerSourceLabel( item );
+		// Without a stored channel, a referring site is a referral and the rest direct visits.
+		const sourceCategory = item.source_category || ( item.referrer_domain ? 'Referrer' : 'Direct' );
 
 		return {
 			id: `${ referrer }-${ sourceCategory }-${ index }`,
@@ -163,9 +170,9 @@ const ReferrerSourcesTableCard = ( { range, requestParams = {} } ) => {
 			favicon:
 				item.favicon ||
 				favicons.get( normalizeReferrerHost( item.referrer_domain || '' ) ),
-			category,
+			category: getChannelLabel( sourceCategory ),
 			visits: getRowVisits( item ),
-			comparisonKey: getComparisonKey( item.referrer_domain, sourceCategory ),
+			comparisonKey: getReferrerSourceKey( item ),
 		};
 	} );
 
@@ -173,7 +180,7 @@ const ReferrerSourcesTableCard = ( { range, requestParams = {} } ) => {
 		const values = new Map();
 		( comparisonData?.items || [] ).forEach( ( item ) => {
 			values.set(
-				getComparisonKey( item?.referrer_domain, item?.source_category ),
+				getReferrerSourceKey( item ),
 				getRowVisits( item )
 			);
 		} );
@@ -268,7 +275,6 @@ const ReferrerSourcesTableCard = ( { range, requestParams = {} } ) => {
 		>
 			<div className="bbpa-report-dataview bbpa-report-dataview--referrers">
 				<ListDataViews
-					title={ __( 'Referring sites', 'bimbeau-privacy-analytics' ) }
 					notice={
 						error ? (
 							<DataState

@@ -101,35 +101,10 @@
   }
 }
 
-.bbpa-admin-app .bbpa-admin-app__realtime-button-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bbpa-admin-app .bbpa-admin-app__realtime-button-skeleton {
-  width: 64px;
-  height: 12px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.35);
-}
-
-.bbpa-admin-app .bbpa-admin-app__realtime-button-icon {
-  flex-shrink: 0;
-  fill: none;
-}
-
-
 /* Hand-written WordPress badges: centre the label whatever the version of the wp-components stylesheet
    (without align-items the text stretches to the 24px badge height and sits at its top). */
 .bbpa-admin-app .components-badge {
   align-items: center;
-}
-
-.bbpa-admin-app .bbpa-admin-app__realtime-count-badge.components-badge {
-  margin-left: 2px;
-  min-width: 1.8em;
-  justify-content: center;
 }
 
 .bbpa-admin-app .bbpa-admin-app__heading {
@@ -169,15 +144,11 @@
 }
 
 .bbpa-admin-app .bbpa-admin-app__version {
-  color: #757575;
+  color: var(--bbpa-text-muted);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.4;
   text-transform: uppercase;
-}
-
-.bbpa-admin-app .bbpa-admin-app__footer {
-  display: none;
 }
 
 /*
@@ -523,45 +494,6 @@
   white-space: nowrap;
 }
 
-
-.bbpa-admin-app .components-snackbar.bbpa-settings-toast {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  left: auto;
-  bottom: auto;
-  z-index: 100000;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 280px;
-  max-width: min(420px, calc(100vw - 32px));
-  border-radius: 8px;
-  color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  animation: lsFadeInTop 220ms ease-out both;
-}
-
-.bbpa-admin-app .components-snackbar.bbpa-settings-toast--success {
-  background: #15803d;
-}
-
-.bbpa-admin-app .components-snackbar.bbpa-settings-toast--error {
-  background: #b91c1c;
-}
-
-.bbpa-admin-app .bbpa-settings-toast__icon {
-  display: inline-flex;
-  margin-right: 4px;
-  font-weight: 700;
-  line-height: 1;
-  font-size: 15px;
-}
-
-.bbpa-admin-app .bbpa-settings-toast__message {
-  line-height: 1.4;
-}
-
 @keyframes lsFadeInTop {
   from {
     opacity: 0;
@@ -591,7 +523,6 @@
 }
 
 .bbpa-admin-app .bbpa-overview,
-.bbpa-admin-app .bbpa-overview__grid,
 .bbpa-admin-app .bbpa-settings-form {
   display: grid;
   gap: var(--bbpa-gap-lg);
@@ -605,7 +536,7 @@
 }
 
 .bbpa-admin-app .components-card__body {
-  padding: 16px;
+  padding: 16px var(--bbpa-card-inset);
 }
 
 .bbpa-admin-app .components-card,
@@ -620,35 +551,7 @@
   }
 }
 
-.bbpa-admin-app .bbpa-overview__summary-card {
-  height: 100%;
-}
-
 /* Odd number of KPIs on two columns: the first one (Visitors) takes the whole row. */
-@media (max-width: 600px) {
-  .bbpa-admin-app .bbpa-overview__summary > .bbpa-overview__summary-card:first-child:nth-last-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-.bbpa-admin-app .bbpa-overview__summary-card--interactive {
-  cursor: pointer;
-}
-
-.bbpa-admin-app .bbpa-overview__summary-card--interactive:focus-visible {
-  outline: 2px solid var(--wp-admin-theme-color, var(--color-3));
-  outline-offset: 2px;
-}
-
-.bbpa-admin-app .bbpa-overview__summary-card--status .components-card__body {
-  height: 100%;
-  display: flex;
-  align-items: center;
-}
-
-.bbpa-admin-app .bbpa-settings-roles__title {
-  margin-bottom: var(--bbpa-gap-sm);
-}
 
 .bbpa-admin-app .bbpa-settings-section__title {
   margin: 0 0 var(--bbpa-gap-sm);
@@ -657,26 +560,6 @@
   font-weight: 600;
   line-height: 1.4;
 }
-
-.bbpa-admin-app .bbpa-settings-section__title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bbpa-gap-sm);
-  margin-bottom: var(--bbpa-gap-sm);
-}
-
-.bbpa-admin-app .bbpa-settings-section__subtitle {
-  margin: 0;
-  font-weight: 600;
-}
-
-.bbpa-admin-app .bbpa-geoip-settings,
-.bbpa-admin-app .bbpa-geoip-settings__block { display: grid; gap: var(--bbpa-gap-sm); min-width: 0; }
-.bbpa-admin-app .bbpa-geoip-settings { gap: var(--bbpa-gap-lg); }
-.bbpa-admin-app .bbpa-geoip-settings__block h3,
-.bbpa-admin-app .bbpa-geoip-settings__block p { margin-block: 0; }
-.bbpa-admin-app .bbpa-geoip-settings__conditional-help { color: #50575e; }
 .bbpa-admin-app .bbpa-geoip-status { display: grid; gap: 0; margin: 0; }
 .bbpa-admin-app .bbpa-geoip-status > div { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr); gap: var(--bbpa-gap-sm); padding-block: var(--bbpa-gap-sm); border-bottom: 1px solid #dcdcde; }
 .bbpa-admin-app .bbpa-geoip-status dt { font-weight: 600; }
@@ -693,11 +576,6 @@
 
 
 
-.bbpa-admin-app .bbpa-general-settings {
-  display: grid;
-  gap: var(--bbpa-gap-md);
-}
-
 .bbpa-admin-app .bbpa-general-settings__card .components-card__header {
   border-bottom: 1px solid #e2e4e7;
 }
@@ -707,15 +585,10 @@
   color: #50575e;
 }
 
-.bbpa-admin-app .bbpa-general-settings__panel-grid,
-.bbpa-admin-app .bbpa-general-settings__access-grid {
+.bbpa-admin-app .bbpa-general-settings__panel-grid {
   display: grid;
   gap: var(--bbpa-gap-sm);
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-.bbpa-admin-app .bbpa-general-settings__access-notice.components-notice {
-  margin-top: var(--bbpa-gap-sm);
 }
 
 .bbpa-admin-app .bbpa-general-settings__panel-row .components-base-control,
@@ -723,82 +596,15 @@
   margin-bottom: 0;
 }
 
-.bbpa-admin-app .bbpa-general-settings__role-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--bbpa-gap-sm);
-}
-
-.bbpa-admin-app .bbpa-general-settings__status-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* WordPress Badge look: square corners, sentence case. */
-  min-height: 24px;
-  padding: 2px 8px;
-  border-radius: 2px;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 20px;
-  background: #f0f0f1;
-  color: #1d2327;
-}
-
-.bbpa-admin-app .bbpa-general-settings__status-pill--visible {
-  background: #e9f6ec;
-  color: #1f5c2f;
-}
-
-.bbpa-admin-app .bbpa-general-settings__status-pill--hidden {
-  background: #f0f0f1;
-  color: #1d2327;
-}
-.bbpa-admin-app .bbpa-general-settings__access-title {
-  margin: 0 0 4px;
-}
-
 .bbpa-admin-app .bbpa-settings-roles__list {
   display: grid;
   gap: var(--bbpa-gap-sm);
-}
-
-
-
-.bbpa-admin-app .bbpa-settings-plugin-identity-card__header h3,
-.bbpa-admin-app .bbpa-settings-events-card__header h3,
-.bbpa-admin-app .bbpa-settings-privacy-card__header h3 {
-  margin: 0;
 }
 
 .bbpa-admin-app .bbpa-settings-section__title-icon-wrap {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.bbpa-admin-app .bbpa-settings-privacy-card .components-notice {
-  margin: 12px 0;
-}
-
-.bbpa-admin-app .bbpa-settings-advanced-consent-note {
-  border: 1px solid #dcdcde;
-  border-radius: 6px;
-  padding: 12px;
-  margin-bottom: var(--bbpa-gap-md);
-}
-
-.bbpa-admin-app .bbpa-settings-advanced-consent-note p {
-  margin: 6px 0 0;
-}
-
-
-.bbpa-admin-app .bbpa-settings-privacy__advanced-toggle {
-  margin-top: 10px;
-}
-.bbpa-admin-app .bbpa-settings-privacy__grid {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 6px 18px;
 }
 
 .bbpa-admin-app .bbpa-settings-data-feature-grid {
@@ -826,56 +632,6 @@
   color: #1d2327;
 }
 
-@media (max-width: 1080px) {
-  .bbpa-admin-app .bbpa-settings-data-feature-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-}
-
-@media (max-width: 600px) {
-  .bbpa-admin-app .bbpa-settings-data-feature-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-.bbpa-admin-app .bbpa-settings-privacy__toggle {
-  margin-top: var(--bbpa-gap-md);
-  padding-top: var(--bbpa-gap-sm);
-  border-top: 1px solid #dcdcde;
-}
-.bbpa-admin-app .bbpa-settings-privacy__list,
-.bbpa-admin-app .bbpa-settings-privacy__warnings {
-  display: grid;
-  gap: var(--bbpa-gap-sm);
-  margin: 0;
-  padding-left: 20px;
-  list-style: disc;
-}
-
-.bbpa-admin-app .bbpa-privacy-status-dashboard,
-.bbpa-admin-app .bbpa-privacy-checklist-card {
-  margin-bottom: var(--bbpa-gap-md);
-}
-
-.bbpa-admin-app .bbpa-privacy-status-dashboard__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bbpa-gap-sm);
-  width: 100%;
-}
-
-.bbpa-admin-app .bbpa-privacy-status-dashboard__heading h4 {
-  margin: 0;
-}
-
-.bbpa-admin-app .bbpa-privacy-status-dashboard__mode-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--bbpa-gap-sm);
-  margin-bottom: var(--bbpa-gap-md);
-}
-
 .bbpa-admin-app .bbpa-privacy-pill {
   display: inline-flex;
   align-items: center;
@@ -884,67 +640,6 @@
   background: #e2e4e7;
   font-size: 12px;
   font-weight: 600;
-}
-
-.bbpa-admin-app .bbpa-privacy-pill--mode {
-  background: #f6f7f7;
-  color: #50575e;
-}
-
-.bbpa-admin-app .bbpa-privacy-pill--active-mode {
-  background: #f0f0f1;
-  color: #1e1e1e;
-}
-
-.bbpa-admin-app .bbpa-privacy-pill--ok {
-  background: #e9f6ec;
-  color: #1f5c2f;
-}
-
-
-.bbpa-admin-app .bbpa-privacy-pill--success {
-  background: #e9f6ec;
-  color: #1f5c2f;
-}
-
-.bbpa-admin-app .bbpa-privacy-pill--warning {
-  background: #fff2e0;
-  color: #8a4b00;
-}
-.bbpa-admin-app .bbpa-privacy-pill--muted {
-  background: #f6f7f7;
-  color: #646970;
-}
-
-.bbpa-admin-app .bbpa-privacy-diagnostics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--bbpa-gap-sm);
-  margin-bottom: var(--bbpa-gap-md);
-}
-
-.bbpa-admin-app .bbpa-privacy-diagnostics-grid__item {
-  padding: var(--bbpa-gap-sm);
-  border: 1px solid #dcdcde;
-  border-radius: 4px;
-  background: #fff;
-}
-
-.bbpa-admin-app .bbpa-privacy-diagnostics-grid__item strong {
-  display: block;
-  margin-bottom: var(--bbpa-gap-xs);
-}
-
-.bbpa-admin-app .bbpa-privacy-mode-banner {
-  margin-bottom: var(--bbpa-gap-md);
-}
-
-.bbpa-admin-app .bbpa-privacy-mode-banner--green {
-  border-left: 4px solid #22713b;
-}
-
-.bbpa-admin-app .bbpa-privacy-mode-banner--orange {
-  border-left: 4px solid #b26200;
 }
 
 .bbpa-admin-app .bbpa-settings-modal__actions {
@@ -979,38 +674,11 @@
   min-height: 36px;
 }
 
-.bbpa-admin-app .bbpa-settings-logs {
-  display: grid;
-  gap: var(--bbpa-gap-md);
-}
-
-.bbpa-admin-app .bbpa-settings-logs__table td,
-.bbpa-admin-app .bbpa-settings-logs__table th {
-  vertical-align: top;
-  word-break: break-word;
-}
-
-.bbpa-admin-app .bbpa-overview__grid {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-}
-
-
-@media (max-width: 1200px) {
-}
-
 @media (max-width: 782px) {
 
 .bbpa-admin-app .bbpa-admin-app__brand-logo {
 	margin-bottom: 5px;
 }
-}
-.bbpa-kpi-card__body {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto;
-  column-gap: var(--bbpa-gap-md);
-  row-gap: var(--bbpa-gap-xs);
-  line-height: normal;
 }
 
 .bbpa-kpi-card__icon {
@@ -1024,27 +692,12 @@
   justify-self: end;
 }
 
-.bbpa-kpi-card__content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bbpa-gap-xs);
-  grid-column: 1 / -1;
-  grid-row: 1 / span 2;
-}
-
 .bbpa-kpi-card__label {
   margin: 0;
   color: var(--color-2);
   display: inline-flex;
   align-items: center;
   gap: var(--bbpa-gap-xs);
-}
-
-.bbpa-kpi-card__tooltip-button.components-button {
-  min-width: auto;
-  padding: 0;
-  height: auto;
-  line-height: 1;
 }
 
 .bbpa-kpi-card__value {
@@ -1054,31 +707,10 @@
   margin: 0;
 }
 
-.bbpa-kpi-card__value-row {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--bbpa-gap-sm);
-  flex-wrap: wrap;
-}
-
 
 .bbpa-kpi-card__body--empty .bbpa-kpi-card__label,
 .bbpa-kpi-card__body--empty .bbpa-kpi-card__value {
   color: var(--color-2);
-}
-
-.bbpa-kpi-card__body--loading {
-  align-items: center;
-}
-
-.bbpa-kpi-card__label--loading {
-  color: var(--color-2);
-  margin: 0;
-}
-
-.bbpa-kpi-card__label--loading .components-spinner {
-  margin: 0;
 }
 
 .bbpa-kpi-card__value-skeleton {
@@ -1159,16 +791,14 @@
   line-height: 0;
 }
 
-.components-button .bbpa-report-export-action__icon,
-.components-popover .bbpa-report-export-action__control-icon {
+.components-button .bbpa-report-export-action__icon {
   fill: none;
   stroke: currentColor;
   width: 16px;
   height: 16px;
 }
 
-.components-button .bbpa-report-export-action__icon path,
-.components-popover .bbpa-report-export-action__control-icon path {
+.components-button .bbpa-report-export-action__icon path {
   fill: none;
   stroke: currentColor;
 }
@@ -1261,31 +891,8 @@
 }
 
 
-.bbpa-report-export-action__menu,
 .bbpa-report-export-action__upgrade-menu {
   min-width: 180px;
-}
-
-.bbpa-report-export-action__menu {
-  width: max-content;
-  display: grid;
-  gap: var(--bbpa-gap-xs);
-  padding: var(--bbpa-gap-sm);
-}
-
-.bbpa-report-export-action__summary {
-  max-width: 240px;
-  margin: 0;
-  color: var(--bbpa-color-text-muted);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.bbpa-report-export-action__control.components-button {
-  justify-content: flex-start;
-  width: 100%;
-  /* "Export as CSV" and the other formats stay on one line: the menu takes their width. */
-  white-space: nowrap;
 }
 
 .bbpa-report-export-action__upgrade-link {
@@ -1349,8 +956,7 @@
 
 .bbpa-pages-tabs,
 .bbpa-geolocation-tabs,
-.bbpa-visitors-tabs,
-.bbpa-settings-tabs {
+.bbpa-visitors-tabs {
   display: flex;
   flex-direction: column;
   gap: var(--bbpa-gap-lg);
@@ -1371,16 +977,14 @@
 
 .bbpa-pages-tabs .components-tab-panel__tabs,
 .bbpa-geolocation-tabs .components-tab-panel__tabs,
-.bbpa-visitors-tabs .components-tab-panel__tabs,
-.bbpa-settings-tabs .components-tab-panel__tabs {
+.bbpa-visitors-tabs .components-tab-panel__tabs {
   border-bottom: 0;
   max-width: 100%;
 }
 
 .bbpa-pages-tabs .components-tab-panel__tabs .components-button.is-active,
 .bbpa-geolocation-tabs .components-tab-panel__tabs .components-button.is-active,
-.bbpa-visitors-tabs .components-tab-panel__tabs .components-button.is-active,
-.bbpa-settings-tabs .components-tab-panel__tabs .components-button.is-active {
+.bbpa-visitors-tabs .components-tab-panel__tabs .components-button.is-active {
   box-shadow: inset 0 -2px 0 var(--wp-admin-theme-color);
   color: var(--color-1);
 }
@@ -1388,8 +992,7 @@
 @media (max-width: 782px) {
   .bbpa-pages-tabs .components-tab-panel__tabs,
   .bbpa-geolocation-tabs .components-tab-panel__tabs,
-  .bbpa-visitors-tabs .components-tab-panel__tabs,
-  .bbpa-settings-tabs .components-tab-panel__tabs {
+  .bbpa-visitors-tabs .components-tab-panel__tabs {
     display: flex;
     flex-wrap: nowrap;
     gap: var(--bbpa-gap-sm);
@@ -1402,8 +1005,7 @@
 
   .bbpa-pages-tabs .components-tab-panel__tabs .components-button,
   .bbpa-geolocation-tabs .components-tab-panel__tabs .components-button,
-  .bbpa-visitors-tabs .components-tab-panel__tabs .components-button,
-  .bbpa-settings-tabs .components-tab-panel__tabs .components-button {
+  .bbpa-visitors-tabs .components-tab-panel__tabs .components-button {
     flex: 0 0 auto;
     scroll-snap-align: start;
     white-space: nowrap;
@@ -1639,6 +1241,11 @@ ul.striped > :nth-child(odd) {
 
 .bbpa-world-map-card .components-card__body {
   padding: 0;
+}
+
+/* Alone in the card, a failure keeps the margins of the other cards. */
+.bbpa-world-map-card .components-card__body > .components-notice:only-child {
+  margin: 16px var(--bbpa-card-inset);
 }
 
 .bbpa-geo-countries-status {
@@ -1963,9 +1570,6 @@ ul.striped > :nth-child(odd) {
 
 .bbpa-report-table__trend--neutral {
   color: var(--color-11);
-}
-
-@media (max-width: 782px) {
 }
 
 .bbpa-admin-app .bbpa-label--unavailable,

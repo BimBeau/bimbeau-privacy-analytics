@@ -29,6 +29,8 @@ const ReportPanel = ( {
 		<div className="bbpa-report-panel">
 			<ReportTableCard
 				title={ title }
+				// The only list of the screen, which has its name.
+				hasTitle={ false }
 				labelHeader={ labelHeader }
 				range={ range }
 				endpoint={ endpoint }

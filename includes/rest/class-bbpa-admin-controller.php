@@ -13,6 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 class BBPA_Admin_Controller extends WP_REST_Controller {
     /** Maximum number of items in the recent activity feed of the real-time panel. */
     private const REALTIME_ACTIVITY_LIMIT = 20;
+    // Bars of the live counter: the last thirty minutes, five minutes per bar.
+    private const RECENT_PAGE_VIEWS_STEP_SECONDS = 300;
+    private const RECENT_PAGE_VIEWS_STEPS = 6;
 
     private ?BBPA_Analytics_Repository $analytics_repository = null;
 
@@ -716,6 +719,7 @@ class BBPA_Admin_Controller extends WP_REST_Controller {
         }
 
         $active_visitors_total = $this->count_active_visitors_from_realtime_source($realtime_visitors, $window_start, $now);
+        $recent_page_views = $this->count_recent_page_views($realtime_visitors, $hits, $window_start, $now);
 
 
         if (!$has_enriched_granularity) {
@@ -983,6 +987,7 @@ class BBPA_Admin_Controller extends WP_REST_Controller {
                     'windowSeconds' => $window_seconds,
                     'activeVisitors' => $active_visitors_total,
                     'activeVisitorsTotal' => $active_visitors_total,
+                    'recentPageViews' => $recent_page_views,
                     'generatedAt' => $now,
                     'privacyMode' => 'unknown',
                     'countries' => $countries,
@@ -1377,6 +1382,7 @@ class BBPA_Admin_Controller extends WP_REST_Controller {
                 'countries' => $countries,
                 'visits' => $visits,
                 'activity' => $activity,
+                'recentPageViews' => $recent_page_views,
                 'generatedAt' => $now,
                 'privacyMode' => 'unknown',
                 'dataScope' => $essential_only_mode ? 'essential_only' : 'standard',
@@ -1384,6 +1390,40 @@ class BBPA_Admin_Controller extends WP_REST_Controller {
             200,
             true
         );
+    }
+
+    /**
+     * Count the page views of the last thirty minutes, for the live counter of the header.
+     *
+     * One value per five minutes, oldest first; the last one is the period in progress. The trackers round hit times
+     * down to five minutes, so a finer step would only show empty bars. Totals only: no page and no visitor.
+     *
+     * @param array<int, mixed> $realtime_rows Realtime log rows of the visit window, bots excluded.
+     * @param array<int, mixed> $raw_rows      Raw log rows of the visit window, bots excluded.
+     * @return array<int, int>
+     */
+    private function count_recent_page_views(array $realtime_rows, array $raw_rows, int $window_start, int $now): array {
+        $step = self::RECENT_PAGE_VIEWS_STEP_SECONDS;
+        $first_bucket = intdiv($now, $step) - self::RECENT_PAGE_VIEWS_STEPS + 1;
+        $since = max(0, $first_bucket * $step);
+
+        // A site can use a visit window shorter than thirty minutes: read the missing rows.
+        if ($since < $window_start) {
+            $realtime_rows = $this->exclude_bot_realtime_rows($this->get_realtime_visitor_rows_in_window($since, $now));
+            $raw_rows = $this->exclude_bot_realtime_rows(bbpa_get_raw_log_rows($since));
+        }
+
+        $page_views = $this->collect_realtime_page_views($realtime_rows, $since, $now);
+        if ($page_views === []) {
+            $page_views = $this->collect_realtime_page_views($raw_rows, $since, $now);
+        }
+
+        $counts = array_fill(0, self::RECENT_PAGE_VIEWS_STEPS, 0);
+        foreach ($page_views as $page_view) {
+            $counts[intdiv((int) $page_view['timestamp'], $step) - $first_bucket]++;
+        }
+
+        return $counts;
     }
 
     /**

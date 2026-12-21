@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.91.0
+Stable tag: 8.92.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,11 +249,33 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.91.0 =
-Settings > Alerts: receive an email when the visits of a day drop, when 404 errors peak, or when no page view is recorded any more. Choose the problems to report, the drop that triggers the alert and up to 10 recipients, and send a test email. Available in the Pro edition, off by default.
+= 8.92.0 =
+New dashboard layout: the figures share one band, the chart takes two thirds of the width next to the referring sites, and the page views by day and hour come with their totals.
 
 == Changelog ==
 
-= 8.91.0 =
-* [Added] Settings > Alerts: receive an email when the visits of a day drop, when 404 errors peak, or when no page view is recorded any more. Choose the problems to report, the drop that triggers the alert and up to 10 recipients, and send a test email. Available in the Pro edition, off by default.
-* [Added] Each problem is reported once, until the figures are back to normal.
+= 8.92.0 =
+* [Feature] New dashboard layout: the figures share one band, the chart takes two thirds of the width next to the referring sites, and the page views by day and hour come with their totals.
+* [Feature] Search everything from the header or with Ctrl+K (Cmd+K on a Mac): pages, sources, countries, reports and settings. Each list keeps its own search.
+* [Feature] Real-time counter in the header, with the visits of the last thirty minutes.
+* [Feature] New period panel: the range shows on the calendar while you choose it, with the dates of every shortcut. On phones it opens as a sheet from the bottom of the screen.
+* [Feature] Drag across the chart of the dashboard to zoom in on a few days.
+* [Feature] Settings: one save button that says how many changes are waiting, saves with Ctrl+S and warns you before you leave; a search that takes you to the right setting; email summaries and alerts have their own sections.
+* [Feature] First setup is now a checklist on the dashboard: every answer applies at once, and the full assistant stays available.
+* [Feature] Acquisition: the details of a channel open beside the table instead of below it.
+* [Feature] Geolocation: one list beside the map, linked to it. Point a country in one to find it in the other, choose it to move the map there.
+* [Feature] Events: click an event card to filter the log, click again to remove the filter.
+* [Feature] Funnels: each step shows what the previous one lost, the largest loss stands out, and the steps are reordered by dragging them or with the arrow keys.
+* [Feature] Exports: choose the columns, check the first rows, then download, in a single panel.
+* [Improvement] Each figure is said once: titles, notes and introductions that repeated the screen they sit on are gone, and Real-time is a single card.
+* [Improvement] Changing the period no longer empties the screen: the figures roll, the curve changes shape, and the lists keep their columns while they load.
+* [Improvement] Softer cards, one alignment for all their contents, and the same animations everywhere. Animations stay off when your system asks for reduced motion.
+* [Improvement] Phones and tablets: header, lists, funnels, settings and panels reworked so that nothing is cut or shifted.
+* [Improvement] Sort a list by clicking a column name, click again to reverse the order.
+* [Improvement] The dashboard widget of WordPress and the standalone app follow the new design, and the app changes section without reloading.
+* [Fix] The "Visits" column of the referring sites on the dashboard counted page views in the free edition. It now counts visits, so the figures go down: the traffic itself did not change.
+* [Fix] The referring sites of the dashboard and of the email summary now have the same names and the same visits as the Referring sites report. A visit from an email is no longer shown as a direct one there.
+* [Fix] No more percentage of change when the previous period is empty.
+* [Fix] The map stays centered and keeps its height when you resize the window or turn your phone.
+* [Fix] Devices, funnels, page details and e-commerce say so when the figures cannot be read, instead of showing zeros.
+* [Fix] Country flags, country tooltips showing 0 visitors, and labels cut in German, Dutch, Greek and in Safari.

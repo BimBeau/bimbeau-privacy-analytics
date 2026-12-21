@@ -1,1037 +1,447 @@
-import { useCallback, useMemo, useState } from '@wordpress/element';
-import { Button, Flex, FlexItem } from '@wordpress/components';
+import { useCallback, useMemo, useRef, useState } from '@wordpress/element';
+import { Button } from '@wordpress/components';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import useAdminEndpoint from '../../api/useAdminEndpoint';
-import ChartFrame from '../../components/ChartFrame';
-import DataState from '../../components/DataState';
 import BpaCard from '../../components/BpaCard';
-import {
-	LINE_CHART_HEIGHT,
-	LINE_CHART_PADDING,
-	LINE_CHART_WIDTH,
-	buildLineChartData,
-} from '../../charts/lineChart';
+import DataState from '../../components/DataState';
+import SeriesChart from '../../components/SeriesChart';
+import SeriesLegend from '../../components/SeriesChart/SeriesLegend';
+import TooltipRow from '../../components/SeriesChart/TooltipRow';
+import useBucketFormatter from '../../hooks/useBucketFormatter';
 import {
 	getPreviousRange,
 	isSingleDayRange,
 	toHourlyRange,
 } from '../../lib/date';
-import { parseTimeBucketDate } from '../../lib/timeBuckets';
-import { ADMIN_CONFIG } from '../../constants';
+import { formatNumber } from '../../lib/formatters';
 
+const PAGE_VIEWS = {
+	key: 'pageViews',
+	label: __( 'Page views', 'bimbeau-privacy-analytics' ),
+	count: ( value ) =>
+		/* translators: %s: page views count. */
+		_n(
+			'%s page view',
+			'%s page views',
+			value,
+			'bimbeau-privacy-analytics'
+		),
+};
+const VISITORS = {
+	key: 'visitors',
+	label: __( 'Visitors', 'bimbeau-privacy-analytics' ),
+	count: ( value ) =>
+		/* translators: %s: visitors count. */
+		_n( '%s visitor', '%s visitors', value, 'bimbeau-privacy-analytics' ),
+};
+
+/*
+ * `current` is the strong curve, `secondary` the one beside it. The previous period is a single
+ * grey line that follows the first curve still shown.
+ */
 const metricConfig = {
 	overview: {
-		key: 'pageViews',
-		secondaryKey: 'visitors',
-		previousKey: 'pageViews',
-		previousSecondaryKey: 'visitors',
-		label: __( 'Page views', 'bimbeau-privacy-analytics' ),
-		secondaryLabel: __( 'Visitors', 'bimbeau-privacy-analytics' ),
-		previousLabel: __( 'Previous page views', 'bimbeau-privacy-analytics' ),
-		previousSecondaryLabel: __( 'Previous visitors', 'bimbeau-privacy-analytics' ),
-		previousLabelMobile: __( 'Prev. page views', 'bimbeau-privacy-analytics' ),
-		previousSecondaryLabelMobile: __( 'Prev. visitors', 'bimbeau-privacy-analytics' ),
-		title: __( 'Daily page views and visitors', 'bimbeau-privacy-analytics' ),
+		current: PAGE_VIEWS,
+		secondary: VISITORS,
+		title: __(
+			'Daily page views and visitors',
+			'bimbeau-privacy-analytics'
+		),
 		ariaLabel: __(
 			'Daily page views and visitors line chart',
 			'bimbeau-privacy-analytics'
 		),
-		comparePreviousRange: true,
-		supportsOverviewComparison: true,
 	},
 	pageViews: {
-		key: 'pageViews',
-		label: __( 'Page views', 'bimbeau-privacy-analytics' ),
-		previousLabel: __( 'Previous page views', 'bimbeau-privacy-analytics' ),
-		previousLabelMobile: __( 'Prev. page views', 'bimbeau-privacy-analytics' ),
+		current: PAGE_VIEWS,
 		title: __( 'Daily page views', 'bimbeau-privacy-analytics' ),
-		ariaLabel: __( 'Daily page views line chart', 'bimbeau-privacy-analytics' ),
-		tooltipLabel: ( value ) =>
-			sprintf(
-				/* translators: %s: page views count. */
-				_n(
-					'%s page view',
-					'%s page views',
-					value,
-					'bimbeau-privacy-analytics'
-				),
-				new Intl.NumberFormat().format( value )
-			),
+		ariaLabel: __(
+			'Daily page views line chart',
+			'bimbeau-privacy-analytics'
+		),
 	},
 	visits: {
-		key: 'visits',
-		label: __( 'Visitors', 'bimbeau-privacy-analytics' ),
-		previousLabel: __( 'Previous visitors', 'bimbeau-privacy-analytics' ),
-		previousLabelMobile: __( 'Prev. visitors', 'bimbeau-privacy-analytics' ),
+		current: { ...VISITORS, key: 'visits' },
 		title: __( 'Daily visitors', 'bimbeau-privacy-analytics' ),
-		ariaLabel: __( 'Daily visitors line chart', 'bimbeau-privacy-analytics' ),
-		tooltipLabel: ( value ) =>
-			sprintf(
-				/* translators: %s: visitors count. */
-				_n(
-					'%s visitor',
-					'%s visitors',
-					value,
-					'bimbeau-privacy-analytics'
-				),
-				new Intl.NumberFormat().format( value )
-			),
-		comparePreviousRange: true,
+		ariaLabel: __(
+			'Daily visitors line chart',
+			'bimbeau-privacy-analytics'
+		),
 	},
 };
 
-/**
- * Series of the chart in legend order: the key used to hide it, its label and its swatch.
- *
- * @param {Object} config Metric configuration.
- * @return {Array<Object>} Series.
- */
-const getLegendSeries = ( config ) =>
-	[
-		{ key: 'current', label: config.label, swatch: '' },
-		config.supportsOverviewComparison && {
-			key: 'secondary',
-			label: config.secondaryLabel,
-			swatch: 'bbpa-timeseries__legend-swatch--visits',
-		},
-		{
-			key: 'previous',
-			label: config.previousLabel,
-			mobileLabel: config.previousLabelMobile,
-			swatch: 'bbpa-timeseries__legend-swatch--previous',
-		},
-		config.supportsOverviewComparison && {
-			key: 'previousSecondary',
-			label: config.previousSecondaryLabel,
-			mobileLabel: config.previousSecondaryLabelMobile,
-			swatch: 'bbpa-timeseries__legend-swatch--previous bbpa-timeseries__legend-swatch--previous-visits',
-		},
-	].filter( Boolean );
-
-const TimeseriesChart = ( { range, metric = 'pageViews' } ) => {
-	const config = metricConfig[ metric ] ?? metricConfig.pageViews;
-	const legendSeries = useMemo( () => getLegendSeries( config ), [ config ] );
-	const [ hiddenSeries, setHiddenSeries ] = useState( [] );
-	const visibleSeries = legendSeries
-		.map( ( { key } ) => key )
-		.filter( ( key ) => ! hiddenSeries.includes( key ) );
-	const isSeriesVisible = ( key ) => visibleSeries.includes( key );
-	const toggleSeries = ( key ) => {
-		// The last drawn series stays: an empty chart would tell nothing.
-		if ( visibleSeries.length === 1 && isSeriesVisible( key ) ) {
-			return;
-		}
-
-		setActivePoint( null );
-		setHiddenSeries( ( previous ) =>
-			previous.includes( key )
-				? previous.filter( ( item ) => item !== key )
-				: [ ...previous, key ]
-		);
-	};
-	const comparePreviousRange = config.comparePreviousRange !== false;
-	const isOverviewComparison = Boolean( config.supportsOverviewComparison );
-	const isSingleDaySelection = useMemo(
-		() => isSingleDayRange( range ),
-		[ range ]
+const getValues = ( items, key, length = items.length ) =>
+	Array.from(
+		{ length },
+		( _, index ) => Number( items[ index ]?.[ key ] ) || 0
 	);
-	const endpoint = isSingleDaySelection
+
+const sum = ( values ) => values.reduce( ( total, value ) => total + value, 0 );
+
+/**
+ * Curves of the period, with the previous one in the background.
+ *
+ * Dragging along the curve isolates a few days: their total shows during the gesture, then the
+ * chart zooms on them. The selection can be applied to the whole page.
+ *
+ * @param {Object}        props               Component props.
+ * @param {Object}        props.range         Date range ({ start, end }).
+ * @param {string}        props.metric        Key of `metricConfig`.
+ * @param {Function|null} props.onRangeSelect Applies a period to the page ({ type, start, end }).
+ */
+const TimeseriesChart = ( {
+	range,
+	metric = 'pageViews',
+	onRangeSelect = null,
+} ) => {
+	const config = metricConfig[ metric ] ?? metricConfig.pageViews;
+	const [ hiddenSeries, setHiddenSeries ] = useState( [] );
+	const [ selection, setSelection ] = useState( null );
+	const isSingleDay = useMemo( () => isSingleDayRange( range ), [ range ] );
+	const endpoint = isSingleDay
 		? '/admin/timeseries/hour'
 		: '/admin/timeseries/day';
-	const requestRange = useMemo(
-		() => ( isSingleDaySelection ? toHourlyRange( range ) : range ),
-		[ isSingleDaySelection, range ]
-	);
 	const previousRange = useMemo( () => getPreviousRange( range ), [ range ] );
+	const requestRange = useMemo(
+		() => ( isSingleDay ? toHourlyRange( range ) : range ),
+		[ isSingleDay, range ]
+	);
 	const previousRequestRange = useMemo(
-		() =>
-			isSingleDaySelection
-				? toHourlyRange( previousRange )
-				: previousRange,
-		[ isSingleDaySelection, previousRange ]
+		() => ( isSingleDay ? toHourlyRange( previousRange ) : previousRange ),
+		[ isSingleDay, previousRange ]
 	);
-	const {
-		data: currentData,
-		isLoading: isCurrentLoading,
-		error: currentError,
-	} = useAdminEndpoint( endpoint, requestRange );
-	const {
-		data: previousData,
-		isLoading: isPreviousLoading,
-		error: previousError,
-	} = useAdminEndpoint( endpoint, previousRequestRange, {
-		enabled: comparePreviousRange && Boolean( previousRange ),
+	const current = useAdminEndpoint( endpoint, requestRange, {
+		keepPreviousData: true,
 	} );
-	const items = currentData?.items ?? [];
-	const previousItems = previousData?.items ?? [];
-	const currentSeries = useMemo(
-		() =>
-			items.map( ( item ) => ( {
-				bucket: item.bucket,
-				value: item[ config.key ] ?? 0,
-			} ) ),
-		[ items, config.key ]
-	);
-	const previousSeries = useMemo( () => {
-		if ( isOverviewComparison ) {
-			return [];
-		}
+	const previous = useAdminEndpoint( endpoint, previousRequestRange, {
+		keepPreviousData: true,
+		enabled: Boolean( previousRange ),
+	} );
+	const isLoading = current.isLoading || previous.isLoading;
+	const error = current.error || previous.error;
 
-		if ( ! comparePreviousRange && config.secondaryKey ) {
-			return items.map( ( item ) => ( {
-				bucket: item.bucket,
-				value: item[ config.secondaryKey ] ?? 0,
-			} ) );
-		}
-
-		const previousValues = previousItems.map(
-			( item ) => item[ config.key ] ?? 0
-		);
-		return items.map( ( item, index ) => ( {
-			bucket: item.bucket,
-			value: previousValues[ index ] ?? 0,
-		} ) );
-	}, [
-		items,
-		previousItems,
-		config.key,
-		config.secondaryKey,
-		comparePreviousRange,
-		isOverviewComparison,
-	] );
-
-	const overviewSeries = useMemo( () => {
-		if ( ! isOverviewComparison ) {
-			return null;
-		}
-
-		const pageViewsCurrent = items.map( ( item ) => ( {
-			bucket: item.bucket,
-			value: item[ config.key ] ?? 0,
-		} ) );
-		const visitorsCurrent = items.map( ( item ) => ( {
-			bucket: item.bucket,
-			value: item[ config.secondaryKey ] ?? 0,
-		} ) );
-
-		const pageViewsPreviousValues = previousItems.map(
-			( item ) => item[ config.previousKey ] ?? 0
-		);
-		const visitorsPreviousValues = previousItems.map(
-			( item ) => item[ config.previousSecondaryKey ] ?? 0
-		);
-
-		const pageViewsPrevious = items.map( ( item, index ) => ( {
-			bucket: item.bucket,
-			value: pageViewsPreviousValues[ index ] ?? 0,
-		} ) );
-		const visitorsPrevious = items.map( ( item, index ) => ( {
-			bucket: item.bucket,
-			value: visitorsPreviousValues[ index ] ?? 0,
-		} ) );
-
-		return {
-			pageViewsCurrent,
-			pageViewsPrevious,
-			visitorsCurrent,
-			visitorsPrevious,
+	// Both periods change together: while one of them loads, the chart keeps the last pair.
+	const loadedRef = useRef( null );
+	if (
+		! isLoading &&
+		! error &&
+		current.data &&
+		( loadedRef.current?.data !== current.data ||
+			loadedRef.current?.previousData !== previous.data )
+	) {
+		loadedRef.current = {
+			data: current.data,
+			previousData: previous.data,
+			items: current.data.items ?? [],
+			previousItems: previous.data?.items ?? [],
+			isSingleDay,
+			period: `${ range.start }/${ range.end }`,
 		};
-	}, [
-		isOverviewComparison,
-		items,
-		previousItems,
-		config.key,
-		config.secondaryKey,
-		config.previousKey,
-		config.previousSecondaryKey,
-	] );
-	const [ chartWidth, setChartWidth ] = useState( LINE_CHART_WIDTH );
-	const hasHiddenSeries = hiddenSeries.length > 0;
-	// Scale of the series still drawn, once the user hid one from the legend.
-	const visibleMaxValue = useMemo( () => {
-		if ( ! hasHiddenSeries ) {
-			return null;
-		}
+	}
+	const loaded = loadedRef.current;
+	// A zoom belongs to the period it was drawn on.
+	const zoom = selection && selection.period === loaded?.period ? selection : null;
 
-		const valuesBySeries = overviewSeries
-			? {
-					current: overviewSeries.pageViewsCurrent,
-					secondary: overviewSeries.visitorsCurrent,
-					previous: overviewSeries.pageViewsPrevious,
-					previousSecondary: overviewSeries.visitorsPrevious,
-			  }
-			: { current: currentSeries, previous: previousSeries };
+	const allItems = loaded?.items ?? [];
+	const isWaiting = ! loaded;
+	const isHourly = loaded ? loaded.isSingleDay : isSingleDay;
+	const items = useMemo( () => {
+		const from = zoom?.from ?? 0;
 
-		return Math.max(
-			0,
-			...Object.entries( valuesBySeries )
-				.filter( ( [ key ] ) => ! hiddenSeries.includes( key ) )
-				.flatMap( ( [ , series ] ) => series.map( ( item ) => item.value ) )
+		return allItems.slice( from, ( zoom?.to ?? allItems.length ) + 1 );
+	}, [ allItems, zoom ] );
+	const previousItems = useMemo( () => {
+		const from = zoom?.from ?? 0;
+
+		return ( loaded?.previousItems ?? [] ).slice(
+			from,
+			from + items.length
 		);
-	}, [ currentSeries, hasHiddenSeries, hiddenSeries, overviewSeries, previousSeries ] );
-	const chartMaxValue = useMemo( () => {
-		if ( isOverviewComparison && overviewSeries ) {
-			return Math.max(
-				0,
-				...overviewSeries.pageViewsCurrent.map(
-					( item ) => item.value
+	}, [ items.length, loaded, zoom ] );
+
+	const legend = [
+		{ key: 'current', label: config.current.label },
+		config.secondary && { key: 'secondary', label: config.secondary.label },
+		{
+			key: 'previous',
+			label: __( 'Previous period', 'bimbeau-privacy-analytics' ),
+		},
+	].filter( Boolean );
+	const isShown = ( key ) => ! hiddenSeries.includes( key );
+	const anchorMetric =
+		isShown( 'current' ) || ! config.secondary
+			? config.current
+			: config.secondary;
+	const isSecondaryAnchor = anchorMetric === config.secondary;
+	const isPreviousShown = isShown( 'previous' );
+
+	const series = useMemo( () => {
+		const isVisible = ( key ) => ! hiddenSeries.includes( key );
+
+		return [
+			{
+				key: 'previous',
+				className: 'bbpa-timeseries__line--previous',
+				values: getValues(
+					previousItems,
+					anchorMetric.key,
+					items.length
 				),
-				...overviewSeries.pageViewsPrevious.map(
-					( item ) => item.value
-				),
-				...overviewSeries.visitorsCurrent.map( ( item ) => item.value ),
-				...overviewSeries.visitorsPrevious.map( ( item ) => item.value )
-			);
-		}
-
-		if ( ! comparePreviousRange && config.secondaryKey ) {
-			return Math.max(
-				0,
-				...items.map( ( item ) => item.pageViews ?? 0 ),
-				...items.map( ( item ) => item.visits ?? 0 ),
-				...previousItems.map( ( item ) => item.pageViews ?? 0 ),
-				...previousItems.map( ( item ) => item.visits ?? 0 )
-			);
-		}
-
-		return null;
-	}, [
-		items,
-		previousItems,
-		comparePreviousRange,
-		config.secondaryKey,
-		isOverviewComparison,
-		overviewSeries,
-	] );
-	const chartData = useMemo(
-		() =>
-			buildLineChartData( currentSeries, previousSeries, chartWidth, {
-				maxValue: chartMaxValue,
-				fixedMaxValue: visibleMaxValue,
-			} ),
-		[ currentSeries, previousSeries, chartWidth, chartMaxValue, visibleMaxValue ]
-	);
-	const pageViewsOverviewChartData = useMemo( () => {
-		if ( ! overviewSeries ) {
-			return null;
-		}
-
-		return buildLineChartData(
-			overviewSeries.pageViewsCurrent,
-			overviewSeries.pageViewsPrevious,
-			chartWidth,
-			{ maxValue: chartMaxValue, fixedMaxValue: visibleMaxValue }
-		);
-	}, [ overviewSeries, chartWidth, chartMaxValue, visibleMaxValue ] );
-	const visitorsOverviewChartData = useMemo( () => {
-		if ( ! overviewSeries ) {
-			return null;
-		}
-
-		return buildLineChartData(
-			overviewSeries.visitorsCurrent,
-			overviewSeries.visitorsPrevious,
-			chartWidth,
-			{ maxValue: chartMaxValue, fixedMaxValue: visibleMaxValue }
-		);
-	}, [ overviewSeries, chartWidth, chartMaxValue, visibleMaxValue ] );
-	const baseChartData =
-		isOverviewComparison && pageViewsOverviewChartData
-			? pageViewsOverviewChartData
-			: chartData;
-	// The hover point and its tooltip follow the first series still drawn.
-	const anchorSeries = visibleSeries[ 0 ];
-	const primaryChartData = useMemo( () => {
-		const anchorPoints = {
-			secondary: visitorsOverviewChartData?.currentPoints,
-			previous: baseChartData.previousPoints,
-			previousSecondary: visitorsOverviewChartData?.previousPoints,
-		}[ anchorSeries ];
-
-		if ( ! anchorPoints ) {
-			return baseChartData;
-		}
-
-		return {
-			...baseChartData,
-			currentPoints: baseChartData.currentPoints.map( ( point, index ) => ( {
-				...point,
-				y: anchorPoints[ index ]?.y ?? point.y,
-			} ) ),
-		};
-	}, [ anchorSeries, baseChartData, visitorsOverviewChartData ] );
-	const [ activePoint, setActivePoint ] = useState( null );
-	// ResizeObserver updates width without changing the fixed 240px height.
-	const handleChartResize = useCallback( ( { width } ) => {
-		const nextWidth = Math.max(
-			Math.round( width ),
-			LINE_CHART_PADDING * 2 + 1
-		);
-		setChartWidth( ( prev ) => ( prev === nextWidth ? prev : nextWidth ) );
-	}, [] );
-
-	const siteLocale = useMemo( () => {
-		const configuredLocale = ADMIN_CONFIG?.settings?.locale || '';
-		const htmlLang = document?.documentElement?.lang || '';
-		const normalizedLocale = String( configuredLocale || htmlLang )
-			.trim()
-			.replace( /_/g, '-' );
-
-		return normalizedLocale || undefined;
-	}, [] );
-	const axisDateFormatter = useMemo(
-		() =>
-			new Intl.DateTimeFormat( siteLocale, {
-				day: '2-digit',
-				month: 'short',
-			} ),
-		[ siteLocale ]
-	);
-	const axisHourFormatter = useMemo(
-		() =>
-			new Intl.DateTimeFormat( siteLocale, {
-				hour: '2-digit',
-				minute: '2-digit',
-				hour12: false,
-			} ),
-		[ siteLocale ]
-	);
-	const tooltipDateFormatter = useMemo(
-		() =>
-			new Intl.DateTimeFormat( siteLocale, {
-				day: '2-digit',
-				month: '2-digit',
-				year: '2-digit',
-			} ),
-		[ siteLocale ]
-	);
-	const numberFormatter = useMemo( () => new Intl.NumberFormat(), [] );
-	const parseBucketDate = useCallback(
-		( value ) => parseTimeBucketDate( value ),
-		[]
+				isDashed: true,
+				isVisible: isVisible( 'previous' ),
+			},
+			config.secondary && {
+				key: 'secondary',
+				className: 'bbpa-timeseries__line--secondary',
+				values: getValues( items, config.secondary.key ),
+				isVisible: isVisible( 'secondary' ),
+			},
+			{
+				key: 'current',
+				className: 'bbpa-timeseries__line--current',
+				values: getValues( items, config.current.key ),
+				isMain: true,
+				isVisible: isVisible( 'current' ),
+			},
+		].filter( Boolean );
+	}, [ anchorMetric, config, hiddenSeries, items, previousItems ] );
+	const labels = useMemo(
+		() => items.map( ( item ) => item.bucket ),
+		[ items ]
 	);
 
-	const formatAxisLabel = useCallback(
-		( value ) => {
-			const date = parseBucketDate( value );
-			if ( ! date ) {
-				return value;
+	const formatBucket = useBucketFormatter( isHourly );
+
+	const getSummary = useCallback(
+		( index ) => {
+			const item = items[ index ];
+			const previousItem = previousItems[ index ];
+			const date = formatBucket( item?.bucket, true );
+			const read = ( source, key ) =>
+				formatNumber( Number( source?.[ key ] ) || 0 );
+
+			if ( config.secondary ) {
+				return sprintf(
+					/* translators: 1: formatted date, 2: current page views count, 3: current visitors count, 4: previous page views count, 5: previous visitors count */
+					__(
+						'%1$s: Page views %2$s, Visitors %3$s, Previous page views %4$s, Previous visitors %5$s',
+						'bimbeau-privacy-analytics'
+					),
+					date,
+					read( item, config.current.key ),
+					read( item, config.secondary.key ),
+					read( previousItem, config.current.key ),
+					read( previousItem, config.secondary.key )
+				);
 			}
 
-			return isSingleDaySelection
-				? axisHourFormatter.format( date )
-				: axisDateFormatter.format( date );
-		},
-		[
-			axisDateFormatter,
-			axisHourFormatter,
-			isSingleDaySelection,
-			parseBucketDate,
-		]
-	);
+			const describe = ( source ) => {
+				const value = Number( source?.[ config.current.key ] ) || 0;
 
-	const formatYAxisValue = useCallback(
-		( value ) => numberFormatter.format( value ),
-		[ numberFormatter ]
-	);
-
-	const formatTooltipDate = useCallback(
-		( value ) => {
-			const date = parseBucketDate( value );
-			if ( ! date ) {
-				return value;
-			}
-
-			if ( isSingleDaySelection ) {
-				return `${ tooltipDateFormatter.format(
-					date
-				) } ${ axisHourFormatter.format( date ) }`;
-			}
-
-			return tooltipDateFormatter.format( date );
-		},
-		[
-			axisHourFormatter,
-			isSingleDaySelection,
-			parseBucketDate,
-			tooltipDateFormatter,
-		]
-	);
-
-	const formatMetricLabel = useCallback(
-		( value ) => {
-			const formattedValue = numberFormatter.format( value );
-
-			return config.key === 'visits'
-				? sprintf(
-						/* translators: %s: visitors count. */
-						_n(
-							'%s visitor',
-							'%s visitors',
-							value,
-							'bimbeau-privacy-analytics'
-						),
-						formattedValue
-				  )
-				: sprintf(
-						/* translators: %s: page views count. */
-						_n(
-							'%s page view',
-							'%s page views',
-							value,
-							'bimbeau-privacy-analytics'
-						),
-						formattedValue
-				  );
-		},
-		[ config.key, numberFormatter ]
-	);
-	const resolveOverviewActivePoint = useCallback(
-		( point ) => {
-			if ( ! isOverviewComparison || ! visitorsOverviewChartData ) {
-				return point;
-			}
-
-			const visitorsPoint =
-				visitorsOverviewChartData.currentPoints.find(
-					( candidate ) => candidate.label === point.label
-				) ?? point;
-
-			return {
-				...point,
-				visitorsCurrentValue: visitorsPoint.currentValue,
-				visitorsPreviousValue: visitorsPoint.previousValue,
+				return sprintf(
+					config.current.count( value ),
+					formatNumber( value )
+				);
 			};
+
+			return sprintf(
+				/* translators: 1: formatted date, 2: current metric count, 3: previous metric count */
+				__(
+					'%1$s: Current %2$s, Previous %3$s',
+					'bimbeau-privacy-analytics'
+				),
+				date,
+				describe( item ),
+				describe( previousItem )
+			);
 		},
-		[ isOverviewComparison, visitorsOverviewChartData ]
+		[ config, formatBucket, items, previousItems ]
 	);
 
-	const pointSummaries = useMemo(
-		() =>
-			new Map(
-				primaryChartData.currentPoints.map( ( point ) => {
-					const visitorsPoint =
-						visitorsOverviewChartData?.currentPoints.find(
-							( candidate ) => candidate.label === point.label
-						);
+	const renderTooltip = ( index ) => {
+		const read = ( source, key ) => Number( source[ index ]?.[ key ] ) || 0;
+		const previousBucket = previousItems[ index ]?.bucket;
+		const hasPrevious = isPreviousShown && Boolean( previousBucket );
 
-					if ( isOverviewComparison ) {
-						return [
-							point.label,
+		return (
+			<>
+				<div className="bbpa-timeseries__tooltip-date">
+					{ formatBucket( items[ index ]?.bucket, true ) }
+				</div>
+				{ isShown( 'current' ) ? (
+					<TooltipRow
+						series="current"
+						label={ config.current.label }
+						value={ read( items, config.current.key ) }
+						previous={
+							hasPrevious
+								? read( previousItems, config.current.key )
+								: null
+						}
+					/>
+				) : null }
+				{ config.secondary && isShown( 'secondary' ) ? (
+					<TooltipRow
+						series="secondary"
+						label={ config.secondary.label }
+						value={ read( items, config.secondary.key ) }
+						previous={
+							hasPrevious
+								? read( previousItems, config.secondary.key )
+								: null
+						}
+					/>
+				) : null }
+				{ hasPrevious ? (
+					<div className="bbpa-timeseries__tooltip-previous">
+						{ sprintf(
+							/* translators: 1: date of the previous period, 2: "214 page views". */
+							__(
+								'%1$s: %2$s',
+								'bimbeau-privacy-analytics'
+							),
+							formatBucket( previousBucket, true ),
 							sprintf(
-								/* translators: 1: formatted date, 2: current page views count, 3: current visitors count, 4: previous page views count, 5: previous visitors count */
-								__(
-									'%1$s: Page views %2$s, Visitors %3$s, Previous page views %4$s, Previous visitors %5$s',
-									'bimbeau-privacy-analytics'
+								anchorMetric.count(
+									read( previousItems, anchorMetric.key )
 								),
-								formatTooltipDate( point.label ),
-								numberFormatter.format( point.currentValue ),
-								numberFormatter.format(
-									visitorsPoint?.currentValue ?? 0
-								),
-								numberFormatter.format( point.previousValue ),
-								numberFormatter.format(
-									visitorsPoint?.previousValue ?? 0
+								formatNumber(
+									read( previousItems, anchorMetric.key )
 								)
-							),
-						];
-					}
-
-					if ( comparePreviousRange ) {
-						return [
-							point.label,
-							sprintf(
-								/* translators: 1: formatted date, 2: current metric count, 3: previous metric count */
-								__(
-									'%1$s: Current %2$s, Previous %3$s',
-									'bimbeau-privacy-analytics'
-								),
-								formatTooltipDate( point.label ),
-								formatMetricLabel( point.currentValue ),
-								formatMetricLabel( point.previousValue )
-							),
-						];
-					}
-
-					return [
-						point.label,
-						sprintf(
-							/* translators: 1: formatted date, 2: page view count, 3: visitor count */
-							__( '%1$s: %2$s, %3$s', 'bimbeau-privacy-analytics' ),
-							formatTooltipDate( point.label ),
-							sprintf(
-								/* translators: 1: page view count */
-								__( 'Page views: %1$s', 'bimbeau-privacy-analytics' ),
-								numberFormatter.format( point.currentValue )
-							),
-							sprintf(
-								/* translators: 1: visitor count */
-								__( 'Visitors: %1$s', 'bimbeau-privacy-analytics' ),
-								numberFormatter.format( point.previousValue )
 							)
-						),
-					];
-				} )
-			),
-		[
-			primaryChartData.currentPoints,
-			isOverviewComparison,
-			comparePreviousRange,
-			formatMetricLabel,
-			formatTooltipDate,
-			numberFormatter,
-			visitorsOverviewChartData,
-		]
-	);
+						) }
+					</div>
+				) : null }
+			</>
+		);
+	};
 
-	const handleChartMouseMove = useCallback(
-		( event ) => {
-			if ( ! primaryChartData.currentPoints.length ) {
-				return;
-			}
+	const renderSelection = ( { from, to } ) => {
+		const total = sum(
+			getValues( items, anchorMetric.key ).slice( from, to + 1 )
+		);
+		const count = to - from + 1;
 
-			const bounds = event.currentTarget.getBoundingClientRect();
-			if ( ! bounds.width ) {
-				return;
-			}
+		return (
+			<>
+				<strong>
+					{ sprintf(
+						anchorMetric.count( total ),
+						formatNumber( total )
+					) }
+				</strong>
+				{ ', ' }
+				{ sprintf(
+					isHourly
+						? /* translators: %s: number of hours. */
+						  _n(
+								'%s hour',
+								'%s hours',
+								count,
+								'bimbeau-privacy-analytics'
+						  )
+						: /* translators: %s: number of days. */
+						  _n(
+								'%s day',
+								'%s days',
+								count,
+								'bimbeau-privacy-analytics'
+						  ),
+					formatNumber( count )
+				) }
+			</>
+		);
+	};
 
-			const relativeX =
-				( ( event.clientX - bounds.left ) / bounds.width ) *
-				primaryChartData.width;
-
-			const clampedX = Math.min(
-				primaryChartData.width - primaryChartData.padding,
-				Math.max( primaryChartData.padding, relativeX )
-			);
-			const pointSpan =
-				primaryChartData.currentPoints[
-					primaryChartData.currentPoints.length - 1
-				].x - primaryChartData.currentPoints[ 0 ].x;
-			const step =
-				primaryChartData.currentPoints.length > 1
-					? pointSpan / ( primaryChartData.currentPoints.length - 1 )
-					: 0;
-			const index =
-				step > 0
-					? Math.round(
-							( clampedX -
-								primaryChartData.currentPoints[ 0 ].x ) /
-								step
-					  )
-					: 0;
-			const closestPoint =
-				primaryChartData.currentPoints[
-					Math.min(
-						primaryChartData.currentPoints.length - 1,
-						Math.max( 0, index )
-					)
-				] ?? primaryChartData.currentPoints[ 0 ];
-			const resolvedPoint = resolveOverviewActivePoint( closestPoint );
-
-			setActivePoint( ( previous ) =>
-				previous?.label === resolvedPoint.label
-					? previous
-					: resolvedPoint
-			);
-		},
-		[
-			primaryChartData.currentPoints,
-			primaryChartData.padding,
-			primaryChartData.width,
-			resolveOverviewActivePoint,
-		]
-	);
-
-	const chartTooltip = activePoint ? (
-		<>
-			<div className="bbpa-timeseries__tooltip-date">
-				{ formatTooltipDate( activePoint.label ) }
-			</div>
-			{ isOverviewComparison && (
-				<>
-					{ isSeriesVisible( 'current' ) && (
-						<div className="bbpa-timeseries__tooltip-metric">
-							<span className="bbpa-timeseries__tooltip-bullet bbpa-timeseries__tooltip-bullet--pageviews-current" />
-							{ sprintf(
-								/* translators: 1: page view count */
-								__( 'Page views: %1$s', 'bimbeau-privacy-analytics' ),
-								numberFormatter.format( activePoint.currentValue )
-							) }
-						</div>
+	const zoomActions = zoom ? (
+		<div className="bbpa-timeseries__zoom bbpa-rise">
+			{ onRangeSelect && ! isHourly ? (
+				<Button
+					size="small"
+					variant="secondary"
+					onClick={ () =>
+						onRangeSelect( {
+							type: 'custom',
+							start: items[ 0 ].bucket,
+							end: items[ items.length - 1 ].bucket,
+						} )
+					}
+				>
+					{ __(
+						'Apply to the whole page',
+						'bimbeau-privacy-analytics'
 					) }
-					{ isSeriesVisible( 'secondary' ) && (
-						<div className="bbpa-timeseries__tooltip-metric">
-							<span className="bbpa-timeseries__tooltip-bullet bbpa-timeseries__tooltip-bullet--visits-current" />
-							{ sprintf(
-								/* translators: 1: visitor count */
-								__( 'Visitors: %1$s', 'bimbeau-privacy-analytics' ),
-								numberFormatter.format(
-									activePoint.visitorsCurrentValue ?? 0
-								)
-							) }
-						</div>
-					) }
-					{ isSeriesVisible( 'previous' ) && (
-						<div className="bbpa-timeseries__tooltip-metric">
-							<span className="bbpa-timeseries__tooltip-bullet bbpa-timeseries__tooltip-bullet--pageviews-previous" />
-							{ sprintf(
-								/* translators: 1: previous page view count */
-								__( 'Previous page views: %1$s', 'bimbeau-privacy-analytics' ),
-								numberFormatter.format( activePoint.previousValue )
-							) }
-						</div>
-					) }
-					{ isSeriesVisible( 'previousSecondary' ) && (
-						<div className="bbpa-timeseries__tooltip-metric">
-							<span className="bbpa-timeseries__tooltip-bullet bbpa-timeseries__tooltip-bullet--visits-previous" />
-							{ sprintf(
-								/* translators: 1: previous visitor count */
-								__( 'Previous visitors: %1$s', 'bimbeau-privacy-analytics' ),
-								numberFormatter.format(
-									activePoint.visitorsPreviousValue ?? 0
-								)
-							) }
-						</div>
-					) }
-				</>
-			) }
-			{ ! isOverviewComparison && (
-				<>
-					{ isSeriesVisible( 'current' ) && (
-						<div className="bbpa-timeseries__tooltip-metric">
-							{ comparePreviousRange
-								? sprintf(
-										/* translators: 1: current metric count */
-										__( 'Current: %1$s', 'bimbeau-privacy-analytics' ),
-										formatMetricLabel(
-											activePoint.currentValue
-										)
-								  )
-								: sprintf(
-										/* translators: 1: page view count */
-										__( 'Page views: %1$s', 'bimbeau-privacy-analytics' ),
-										numberFormatter.format(
-											activePoint.currentValue
-										)
-								  ) }
-						</div>
-					) }
-					{ isSeriesVisible( 'previous' ) && (
-						<div className="bbpa-timeseries__tooltip-metric">
-							{ comparePreviousRange
-								? sprintf(
-										/* translators: 1: previous metric count */
-										__( 'Previous: %1$s', 'bimbeau-privacy-analytics' ),
-										formatMetricLabel(
-											activePoint.previousValue
-										)
-								  )
-								: sprintf(
-										/* translators: 1: visitor count */
-										__( 'Visitors: %1$s', 'bimbeau-privacy-analytics' ),
-										numberFormatter.format(
-											activePoint.previousValue
-										)
-								  ) }
-						</div>
-					) }
-				</>
-			) }
-		</>
+				</Button>
+			) : null }
+			<Button
+				size="small"
+				variant="tertiary"
+				onClick={ () => setSelection( null ) }
+			>
+				{ __( 'Whole period', 'bimbeau-privacy-analytics' ) }
+			</Button>
+		</div>
 	) : null;
-	const isLoading =
-		isCurrentLoading || ( comparePreviousRange && isPreviousLoading );
-	const error =
-		currentError || ( comparePreviousRange ? previousError : null );
-	const currentGradientId = `bbpa-timeseries-gradient-${ config.key }`;
+
+	const isEmpty = Boolean( loaded ) && allItems.length === 0;
 
 	return (
-		<BpaCard title={ config.title }>
-			<DataState
-				isLoading={ isLoading }
-				error={ error }
-				isEmpty={ ! isLoading && ! error && items.length === 0 }
-				emptyLabel={ __(
-					'No data available for this period.',
-					'bimbeau-privacy-analytics'
-				) }
-				loadingLabel={ __( 'Loading chart…', 'bimbeau-privacy-analytics' ) }
-			/>
-			{ ! isLoading && ! error && items.length > 0 && (
+		<BpaCard
+			className="bbpa-timeseries-card"
+			title={ config.title }
+			headerActions={ zoomActions }
+		>
+			{ error || isEmpty ? (
+				<DataState
+					isLoading={ false }
+					error={ error }
+					isEmpty={ ! error }
+					emptyLabel={ __(
+						'No data available for this period.',
+						'bimbeau-privacy-analytics'
+					) }
+				/>
+			) : (
 				<div
-					className={ `bbpa-timeseries bbpa-timeseries--${ config.key }${
-						! comparePreviousRange && config.secondaryKey
-							? ' bbpa-timeseries--dual-metric'
-							: ''
+					className={ `bbpa-timeseries bbpa-timeseries--${ metric }${
+						isSecondaryAnchor ? ' is-secondary-anchor' : ''
+					} bbpa-refreshing${
+						isLoading && loaded ? ' is-refreshing' : ''
 					}` }
+					aria-busy={ isLoading }
 				>
-					<Flex
-						className="bbpa-timeseries__legend"
-						align="center"
-						justify="flex-start"
-						wrap
-					>
-						{ legendSeries.map( ( series ) => (
-							<FlexItem key={ series.key }>
-								<Button
-									className="bbpa-timeseries__legend-item bbpa-timeseries__legend-toggle"
-									size="small"
-									aria-pressed={ isSeriesVisible( series.key ) }
-									onClick={ () => toggleSeries( series.key ) }
-								>
-									<span
-										className={ `bbpa-timeseries__legend-swatch ${ series.swatch }`.trim() }
-										aria-hidden="true"
-									/>
-									{ series.mobileLabel ? (
-										<span className="bbpa-timeseries__legend-text">
-											<span className="bbpa-timeseries__legend-text-desktop">
-												{ series.label }
-											</span>
-											<span className="bbpa-timeseries__legend-text-mobile">
-												{ series.mobileLabel }
-											</span>
-										</span>
-									) : (
-										series.label
-									) }
-								</Button>
-							</FlexItem>
-						) ) }
-					</Flex>
-					<ChartFrame
-						height={ LINE_CHART_HEIGHT }
+					<SeriesLegend
+						items={ legend }
+						hidden={ hiddenSeries }
+						onChange={ setHiddenSeries }
+					/>
+					<SeriesChart
 						ariaLabel={ config.ariaLabel }
-						onResize={ handleChartResize }
-					>
-						<div
-							className="bbpa-timeseries__chart"
-							onMouseLeave={ () => setActivePoint( null ) }
-						>
-							<svg
-								viewBox={ `0 0 ${ primaryChartData.width } ${ primaryChartData.height }` }
-								width="100%"
-								height="100%"
-								preserveAspectRatio="xMidYMid meet"
-								className="bbpa-timeseries__svg"
-								role="img"
-								aria-label={ config.ariaLabel }
-								onMouseMove={ handleChartMouseMove }
-							>
-								<defs>
-									<linearGradient
-										id={ currentGradientId }
-										x1="0"
-										y1="0"
-										x2="0"
-										y2="1"
-									>
-										<stop
-											offset="0%"
-											stopColor="var(--bbpa-timeseries-line-color)"
-											stopOpacity="var(--bbpa-timeseries-gradient-opacity, 0.35)"
-										/>
-										<stop
-											offset="100%"
-											stopColor="var(--bbpa-timeseries-line-color)"
-											stopOpacity="0"
-										/>
-									</linearGradient>
-								</defs>
-								<rect
-									x="0"
-									y="0"
-									width={ primaryChartData.width }
-									height={ primaryChartData.height }
-									className="bbpa-timeseries__bg"
-								/>
-								{ primaryChartData.yTicks.map( ( tick ) => (
-									<g
-										key={ `tick-${ tick.value }-${ tick.y }` }
-									>
-										<line
-											x1={ primaryChartData.padding }
-											y1={ tick.y }
-											x2={
-												primaryChartData.width -
-												primaryChartData.padding
-											}
-											y2={ tick.y }
-											className="bbpa-timeseries__grid-line"
-										/>
-										<text
-											x={ primaryChartData.padding - 8 }
-											y={ tick.y + 4 }
-											textAnchor="end"
-											className="bbpa-timeseries__axis-label bbpa-timeseries__axis-label--y"
-										>
-											{ formatYAxisValue( tick.value ) }
-										</text>
-									</g>
-								) ) }
-								<line
-									x1={ primaryChartData.padding }
-									y1={ primaryChartData.padding }
-									x2={ primaryChartData.padding }
-									y2={
-										primaryChartData.height -
-										primaryChartData.padding
-									}
-									className="bbpa-timeseries__axis"
-								/>
-								<line
-									x1={ primaryChartData.padding }
-									y1={
-										primaryChartData.height -
-										primaryChartData.padding
-									}
-									x2={
-										primaryChartData.width -
-										primaryChartData.padding
-									}
-									y2={
-										primaryChartData.height -
-										primaryChartData.padding
-									}
-									className="bbpa-timeseries__axis"
-								/>
-								{ activePoint && (
-									<line
-										x1={ activePoint.x }
-										y1={ primaryChartData.padding }
-										x2={ activePoint.x }
-										y2={
-											primaryChartData.height -
-											primaryChartData.padding
-										}
-										className="bbpa-timeseries__hover-line"
-									/>
-								) }
-								{ isSeriesVisible( 'current' ) && (
-									<>
-										<path
-											d={ primaryChartData.currentAreaPath }
-											className="bbpa-timeseries__area bbpa-timeseries__area--current"
-											fill={ `url(#${ currentGradientId })` }
-										/>
-										<path
-											d={ primaryChartData.currentLinePath }
-											className="bbpa-timeseries__line bbpa-timeseries__line--current"
-										/>
-									</>
-								) }
-								{ isSeriesVisible( 'secondary' ) &&
-									visitorsOverviewChartData && (
-										<path
-											d={
-												visitorsOverviewChartData.currentLinePath
-											}
-											className="bbpa-timeseries__line bbpa-timeseries__line--visits-current"
-										/>
-									) }
-								{ isSeriesVisible( 'previous' ) && (
-									<path
-										d={ primaryChartData.previousLinePath }
-										className="bbpa-timeseries__line bbpa-timeseries__line--previous"
-									/>
-								) }
-								{ isSeriesVisible( 'previousSecondary' ) &&
-									visitorsOverviewChartData && (
-										<path
-											d={
-												visitorsOverviewChartData.previousLinePath
-											}
-											className="bbpa-timeseries__line bbpa-timeseries__line--previous bbpa-timeseries__line--visits-previous"
-										/>
-									) }
-								{ primaryChartData.xLabels.map( ( label ) => (
-									<text
-										key={ `label-${ label.label }` }
-										x={ label.x }
-										y={
-											primaryChartData.height -
-											primaryChartData.padding +
-											18
-										}
-										textAnchor="middle"
-										className="bbpa-timeseries__axis-label"
-									>
-										{ formatAxisLabel( label.label ) }
-									</text>
-								) ) }
-								{ primaryChartData.currentPoints.map(
-									( point ) => (
-										<circle
-											key={ `${ point.label }-${ point.currentValue }` }
-											cx={ point.x }
-											cy={ point.y }
-											r="4"
-											className={ `bbpa-timeseries__point${
-												activePoint?.label ===
-												point.label
-													? ' is-active'
-													: ''
-											}${
-												anchorSeries === 'secondary' ||
-												anchorSeries === 'previousSecondary'
-													? ' bbpa-timeseries__point--secondary'
-													: ''
-											}` }
-											onMouseEnter={ () =>
-												setActivePoint(
-													resolveOverviewActivePoint(
-														point
-													)
-												)
-											}
-											onFocus={ () =>
-												setActivePoint(
-													resolveOverviewActivePoint(
-														point
-													)
-												)
-											}
-											onBlur={ () =>
-												setActivePoint( null )
-											}
-											tabIndex="0"
-											aria-label={ pointSummaries.get(
-												point.label
-											) }
-										>
-											<title>
-												{ pointSummaries.get(
-													point.label
-												) }
-											</title>
-										</circle>
-									)
-								) }
-							</svg>
-							{ activePoint && (
-								<div
-									key={ `${ activePoint.label }-${ activePoint.currentValue }` }
-									className="bbpa-timeseries__tooltip"
-									role="status"
-									style={ {
-										left: `${
-											( activePoint.x /
-												primaryChartData.width ) *
-											100
-										}%`,
-										top: `calc(${
-											( activePoint.y /
-												primaryChartData.height ) *
-											100
-										}% - 3px)`,
-									} }
-								>
-									{ chartTooltip }
-								</div>
+						series={ series }
+						labels={ labels }
+						isWaiting={ isWaiting }
+						formatLabel={ formatBucket }
+						formatValue={ formatNumber }
+						getSummary={ getSummary }
+						renderTooltip={ renderTooltip }
+						renderSelection={ renderSelection }
+						onSelect={ ( { from, to } ) =>
+							setSelection( {
+								period: loaded.period,
+								from: ( zoom?.from ?? 0 ) + from,
+								to: ( zoom?.from ?? 0 ) + to,
+							} )
+						}
+					/>
+					{ isWaiting ? (
+						<span className="screen-reader-text" role="status">
+							{ __(
+								'Loading chart…',
+								'bimbeau-privacy-analytics'
 							) }
-						</div>
-					</ChartFrame>
+						</span>
+					) : null }
 				</div>
 			) }
 		</BpaCard>

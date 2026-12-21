@@ -21,6 +21,9 @@ const LABELLED_HOUR_STEP = 3;
 const MIN_ACTIVE_SHADE = 0.15;
 const ROOT_CLASS_NAME = "bbpa-hourly-heatmap";
 
+const sumValues = (values) =>
+  values.reduce((total, value) => total + value, 0);
+
 const resolveCanvasColor = (color) => {
   if (typeof document === "undefined" || !document.body) {
     return color;
@@ -68,6 +71,8 @@ const resolveHeatmapThemeColor = () => {
  * @param {string}  props.tooltipClassName        Class added to the tooltip.
  * @param {string}  props.unavailableLabel        Notice shown without hourly data.
  * @param {boolean} props.useShortDayLabels       Use short weekday names on every screen.
+ * @param {boolean} props.withTotals              Show a bar per hour above the grid and a bar per day beside it.
+ * @param {boolean} props.isLoading               Draw the empty grid while the first data loads.
  * @return {Element} Heatmap.
  */
 const HourlyHeatmap = ({
@@ -82,6 +87,8 @@ const HourlyHeatmap = ({
   tooltipClassName = "bbpa-hourly-heatmap__tooltip",
   unavailableLabel,
   useShortDayLabels = false,
+  withTotals = false,
+  isLoading = false,
 }) => {
   const numberFormatter = useMemo(() => new Intl.NumberFormat(), []);
   const [heatmapThemeColor, setHeatmapThemeColor] = useState(
@@ -101,6 +108,22 @@ const HourlyHeatmap = ({
     [items],
   );
   const peak = useMemo(() => getHourlyHeatmapPeak(data, days), [data, days]);
+  const totals = useMemo(() => {
+    const read = (row, dayIndex) => Number(row.data[dayIndex]?.y) || 0;
+    const byHour = data.map((row) =>
+      sumValues(days.map((_, dayIndex) => read(row, dayIndex))),
+    );
+    const byDay = days.map((_, dayIndex) =>
+      sumValues(data.map((row) => read(row, dayIndex))),
+    );
+
+    return {
+      byHour,
+      byDay,
+      maxHour: Math.max(1, ...byHour),
+      maxDay: Math.max(1, ...byDay),
+    };
+  }, [data, days]);
   const visibleDayLabels =
     useShortDayLabels || isMobileViewport ? dayShortLabels : dayLabels;
   const heatmapColorInterpolator = useMemo(
@@ -169,7 +192,7 @@ const HourlyHeatmap = ({
     };
   }, []);
 
-  if (!hourlyAvailable) {
+  if (!isLoading && !hourlyAvailable) {
     return (
       <Notice status="info" isDismissible={false}>
         {unavailableLabel ||
@@ -178,7 +201,7 @@ const HourlyHeatmap = ({
     );
   }
 
-  if (!data.length || !days.length) {
+  if (!isLoading && (!data.length || !days.length)) {
     return (
       <Notice status="info" isDismissible={false}>
         {emptyDataLabel ||
@@ -228,6 +251,7 @@ const HourlyHeatmap = ({
           ROOT_CLASS_NAME,
           className === ROOT_CLASS_NAME ? "" : className,
           visibleDayLabels === dayShortLabels ? "" : "has-long-day-labels",
+          withTotals ? "has-totals" : "",
         ]
           .filter(Boolean)
           .join(" ")
@@ -240,6 +264,24 @@ const HourlyHeatmap = ({
           onMouseLeave={() => setActiveCell(null)}
         >
           <thead>
+            {withTotals ? (
+              // The totals per hour are bars only: the grid below gives the figures.
+              <tr aria-hidden="true">
+                <td className="bbpa-hourly-heatmap__corner" />
+                {totals.byHour.map((value, hour) => (
+                  <td key={hour} className="bbpa-hourly-heatmap__hour-total">
+                    <span
+                      className={activeCell?.hour === hour ? "is-active" : ""}
+                      style={{
+                        "--bbpa-share": value / totals.maxHour,
+                        "--bbpa-order": hour,
+                      }}
+                    />
+                  </td>
+                ))}
+                <td className="bbpa-hourly-heatmap__day-total" />
+              </tr>
+            ) : null}
             <tr>
               <td className="bbpa-hourly-heatmap__corner" />
               {HOURLY_HEATMAP_HOURS.map((hour) => {
@@ -267,6 +309,13 @@ const HourlyHeatmap = ({
                   </th>
                 );
               })}
+              {withTotals ? (
+                <th scope="col" className="bbpa-hourly-heatmap__day-total">
+                  <span className="screen-reader-text">
+                    {__("Total", "bimbeau-privacy-analytics")}
+                  </span>
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
@@ -299,6 +348,28 @@ const HourlyHeatmap = ({
                     </td>
                   );
                 })}
+                {withTotals ? (
+                  <td className="bbpa-hourly-heatmap__day-total">
+                    <span
+                      className={`bbpa-hourly-heatmap__day-bar${
+                        activeCell?.day === day ? " is-active" : ""
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          "--bbpa-share": totals.byDay[dayIndex] / totals.maxDay,
+                          "--bbpa-order": dayIndex,
+                        }}
+                      />
+                      <span>
+                        {isLoading
+                          ? ""
+                          : numberFormatter.format(totals.byDay[dayIndex])}
+                      </span>
+                    </span>
+                  </td>
+                ) : null}
               </tr>
             ))}
           </tbody>

@@ -148,10 +148,10 @@
   }
 }
 
-/* Map with a side column in the same card (Geolocation ranking). */
+/* Map with the list of its places in the same card (Geolocation). */
 .bbpa-world-map__with-aside {
   display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(460px, 44%);
   align-items: stretch;
   min-width: 0;
 }
@@ -162,11 +162,27 @@
 
 .bbpa-world-map__aside {
   min-width: 0;
-  padding: var(--bbpa-gap-md) var(--bbpa-gap-lg);
   border-left: 1px solid #e0e0e0;
 }
 
-@media (max-width: 960px) {
+/*
+ * The map is as tall as the list. It is laid over its column: in the flow, its drawing would hold the
+ * column at its previous height when the window gets smaller.
+ */
+@media (min-width: 1181px) {
+  .bbpa-world-map__with-aside > .bbpa-world-map {
+    min-height: 420px;
+  }
+
+  .bbpa-world-map__with-aside .bbpa-world-map__chart {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+}
+
+/* Tablets and phones: the list goes under the map. */
+@media (max-width: 1180px) {
   .bbpa-world-map__with-aside {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -174,5 +190,132 @@
   .bbpa-world-map__aside {
     border-left: 0;
     border-top: 1px solid #e0e0e0;
+  }
+}
+
+/*
+ * Chosen country (Geolocation): the others step back in their own color, the chosen one takes a light
+ * tint with an accent edge so that its cities stay readable on it. Everything moves with the flight.
+ */
+.bbpa-world-map__chart--selectable svg path[fill] {
+  transition: fill-opacity var(--bbpa-duration-morph) var(--bbpa-ease-in-out);
+}
+
+.bbpa-world-map__chart--selectable .bbpa-world-map__legend {
+  transition: opacity var(--bbpa-duration) linear;
+}
+
+.bbpa-world-map__chart--selectable.has-selected-country svg path[fill] {
+  fill-opacity: 0.16;
+}
+
+/* Land without visitors keeps enough gray to draw the coasts. */
+.bbpa-world-map__chart--selectable.has-selected-country svg path[fill="#eeeeee"] {
+  fill-opacity: 0.45;
+}
+
+.bbpa-world-map__chart--selectable.has-selected-country .bbpa-world-map__legend {
+  opacity: 0;
+}
+
+.bbpa-world-map__focus-country,
+.bbpa-world-map__focus-hover {
+  pointer-events: none;
+  stroke-linejoin: round;
+}
+
+.bbpa-world-map__focus-country {
+  fill: var(--bbpa-focus-country-color);
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  transition:
+    fill var(--bbpa-duration-morph) var(--bbpa-ease-in-out),
+    fill-opacity var(--bbpa-duration-morph) var(--bbpa-ease-in-out),
+    stroke var(--bbpa-duration-morph) var(--bbpa-ease-in-out);
+}
+
+.has-selected-country .bbpa-world-map__focus-country:not(.is-selected) {
+  fill-opacity: 0;
+}
+
+.bbpa-world-map__focus-country.is-selected {
+  /* Computed by the map: Chrome animates a fill written with color-mix() through a bright green. */
+  fill: var(--bbpa-focus-country-tint);
+  stroke: var(--color-3);
+  animation: bbpa-focus-country var(--bbpa-duration-morph) var(--bbpa-ease-in-out);
+}
+
+@keyframes bbpa-focus-country {
+  from {
+    fill: var(--bbpa-focus-country-color);
+    stroke: #ffffff;
+  }
+}
+
+/* The outline makes a small country visible from the whole-world view. */
+.bbpa-world-map__focus-hover {
+  fill: color-mix(in srgb, var(--color-3) 78%, #000);
+  stroke: color-mix(in srgb, var(--color-3) 78%, #000);
+  stroke-width: 2px;
+  animation: bbpa-fade var(--bbpa-duration-fast) linear;
+}
+
+/* Cities of the chosen country: each point grows in place once the map has arrived. */
+.bbpa-world-map__focus-cities {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--bbpa-duration-fast) linear,
+    visibility 0s linear var(--bbpa-duration-fast);
+}
+
+.bbpa-world-map__focus-cities.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+.bbpa-world-map__focus-cities.is-shown :is(.bbpa-world-map__city-marker, .bbpa-world-map__city-cluster) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bbpa-focus-city var(--bbpa-duration) var(--bbpa-ease) backwards;
+}
+
+.bbpa-world-map__focus-cities.is-shown :is(.bbpa-world-map__city-marker, .bbpa-world-map__city-cluster):nth-child(3n + 2) {
+  animation-delay: 60ms;
+}
+
+.bbpa-world-map__focus-cities.is-shown :is(.bbpa-world-map__city-marker, .bbpa-world-map__city-cluster):nth-child(3n) {
+  animation-delay: 120ms;
+}
+
+.bbpa-world-map__focus-cities.is-shown .bbpa-world-map__city-label {
+  animation: bbpa-fade var(--bbpa-duration) linear 160ms backwards;
+}
+
+@keyframes bbpa-focus-city {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.bbpa-world-map__note {
+  position: absolute;
+  right: var(--bbpa-gap-lg);
+  bottom: var(--bbpa-gap-lg);
+  z-index: 2;
+  max-width: 34ch;
+  margin: 0;
+  color: var(--bbpa-text-muted);
+  font-size: 13px;
+  text-align: end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-world-map__focus-country.is-selected,
+  .bbpa-world-map__focus-hover,
+  .bbpa-world-map__focus-cities.is-shown :is(.bbpa-world-map__city-marker, .bbpa-world-map__city-cluster, .bbpa-world-map__city-label) {
+    animation: none;
   }
 }

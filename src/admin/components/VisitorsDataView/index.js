@@ -584,7 +584,7 @@ const VisitorsDataView = ( {
 			page: view.page,
 			per_page: view.perPage,
 		},
-		{ namespace: ADMIN_CONFIG?.settings?.restNamespace }
+		{ namespace: ADMIN_CONFIG?.settings?.restNamespace, keepPreviousData: true }
 	);
 
 	const items = useMemo( () => data?.items || [], [ data ] );

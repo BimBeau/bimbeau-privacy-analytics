@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
-import { Button, Modal, Popover } from '@wordpress/components';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { Button, Popover } from '@wordpress/components';
 import { DayPicker } from 'react-day-picker';
 
+import BottomSheet from '../../components/BottomSheet';
 import FeatureIcon from '../../components/icons/FeatureIcon';
+import useMediaQuery from '../../hooks/useMediaQuery';
 import { PERIOD_PRESET_OPTIONS, RANGE_PRESET_OPTIONS } from '../../constants';
 import {
 	formatDate,
@@ -17,12 +19,13 @@ import {
 	MAX_CUSTOM_RANGE_DAYS,
 	parseDateString,
 } from '../../lib/date';
+import { formatNumber } from '../../lib/formatters';
+import { animateElement, DURATION_MORPH } from '../../lib/motion';
+import { PHONE_QUERY } from '../../lib/viewport';
 
 let periodFilterInstanceCount = 0;
 
 const TABLET_QUERY = '(max-width: 1024px)';
-// Same breakpoint as the WordPress admin mobile layout: below it the panel opens as a bottom sheet.
-const PHONE_QUERY = '(max-width: 782px)';
 
 const CalendarNavIconLeft = ( props ) => (
 	<FeatureIcon name="chevronLeft" size={ 12 } { ...props } />
@@ -32,30 +35,11 @@ const CalendarNavIconRight = ( props ) => (
 	<FeatureIcon name="chevronRight" size={ 12 } { ...props } />
 );
 
-const matchesQuery = ( query ) =>
-	typeof window !== 'undefined' && window.matchMedia
-		? window.matchMedia( query ).matches
-		: false;
+// Periods offered first on phones, in one tap; the others are under "Exact dates".
+const PHONE_PRESETS = [ '7d', '30d', '90d', 'this-month', '12m' ];
 
-const useMediaQuery = ( query ) => {
-	const [ matches, setMatches ] = useState( () => matchesQuery( query ) );
-
-	useEffect( () => {
-		if ( typeof window === 'undefined' || ! window.matchMedia ) {
-			return undefined;
-		}
-
-		const mediaQueryList = window.matchMedia( query );
-		const handleChange = ( event ) => setMatches( event.matches );
-
-		setMatches( mediaQueryList.matches );
-		mediaQueryList.addEventListener( 'change', handleChange );
-
-		return () => mediaQueryList.removeEventListener( 'change', handleChange );
-	}, [ query ] );
-
-	return matches;
-};
+const getDayCount = ( from, to ) =>
+	Math.round( ( to - from ) / ( 24 * 60 * 60 * 1000 ) ) + 1;
 
 const formatRangeLabel = ( range, options ) =>
 	sprintf(
@@ -143,7 +127,14 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 	const [ isOpen, setIsOpen ] = useState( false );
 	const [ draftRange, setDraftRange ] = useState( null );
 	const [ calendarMonth, setCalendarMonth ] = useState( null );
+	// Range shown while the pointer is over a second day or a shortcut, before any click.
+	const [ hoveredDay, setHoveredDay ] = useState( null );
+	const [ hoveredPreset, setHoveredPreset ] = useState( null );
+	const [ isExactDates, setIsExactDates ] = useState( false );
 	const triggerRef = useRef( null );
+	const triggerPresetRef = useRef( null );
+	const panelRef = useRef( null );
+	const shownRange = useRef( null );
 	const presetButtonRefs = useRef( {} );
 	const numberOfMonths = isTabletOrMobileViewport ? 1 : 2;
 	const rangeLabel = formatRangeLabel( range, { shortYear: true } );
@@ -181,27 +172,31 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 				: null,
 		[ range, today ]
 	);
-	const disabledDays = useMemo( () => {
-		const defaultDisabledDays = [
-			{
-				before: minSelectableDate,
-			},
-			{
-				after: today,
-			},
-		];
+	const disabledDays = useMemo(
+		() => [ { before: minSelectableDate }, { after: today } ],
+		[ minSelectableDate, today ]
+	);
+	const previewedRange = useMemo( () => {
+		if ( hoveredPreset ) {
+			const presetRange = getRangeFromSelection( {
+				type: 'preset',
+				preset: hoveredPreset,
+			} );
 
-		if ( ! draftRange?.from || draftRange?.to ) {
-			return defaultDisabledDays;
+			return {
+				from: parseDateString( presetRange.start ),
+				to: parseDateString( presetRange.end ),
+			};
 		}
 
-		return [
-			...defaultDisabledDays,
-			{
-				before: draftRange.from,
-			},
-		];
-	}, [ draftRange, minSelectableDate, today ] );
+		if ( draftRange?.from && ! draftRange.to && hoveredDay ) {
+			return hoveredDay < draftRange.from
+				? { from: hoveredDay, to: draftRange.from }
+				: { from: draftRange.from, to: hoveredDay };
+		}
+
+		return draftRange;
+	}, [ draftRange, hoveredDay, hoveredPreset ] );
 	const isDraftComplete = Boolean(
 		draftRange?.from &&
 			draftRange?.to &&
@@ -210,10 +205,14 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 				formatDate( draftRange.to )
 			)
 	);
-	const draftComparisonRange = isDraftComplete
+	const previewedDays =
+		previewedRange?.from && previewedRange?.to
+			? getDayCount( previewedRange.from, previewedRange.to )
+			: 0;
+	const previewedComparison = previewedDays
 		? getPreviousRange( {
-				start: formatDate( draftRange.from ),
-				end: formatDate( draftRange.to ),
+				start: formatDate( previewedRange.from ),
+				end: formatDate( previewedRange.to ),
 		  } )
 		: null;
 
@@ -236,7 +235,30 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 		}
 
 		setDraftRange( null );
+		setHoveredDay( null );
+		setHoveredPreset( null );
+		setIsExactDates( false );
 	}, [ isOpen, selectedRange ] );
+
+	// The name of the period lights up when it changes, whatever changed it.
+	useEffect( () => {
+		const key = `${ range.start }/${ range.end }`;
+
+		if ( shownRange.current && shownRange.current !== key ) {
+			animateElement(
+				triggerPresetRef.current,
+				[
+					{
+						background: 'var(--wp-admin-theme-color)',
+						color: '#fff',
+					},
+					{},
+				],
+				{ duration: DURATION_MORPH }
+			);
+		}
+		shownRange.current = key;
+	}, [ range.end, range.start ] );
 
 	useEffect( () => {
 		if ( ! isOpen || ! activePreset || isPhoneViewport ) {
@@ -252,7 +274,20 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 	};
 
 	const closePanel = () => {
-		setIsOpen( false );
+		const animation = animateElement(
+			panelRef.current?.closest( '.components-popover__content' ),
+			[
+				{ opacity: 1, transform: 'none' },
+				{ opacity: 0, transform: 'scale(0.98) translateY(-4px)' },
+			],
+			{ duration: 130, easing: 'ease-in', fill: 'forwards' }
+		);
+
+		if ( ! animation ) {
+			setIsOpen( false );
+			return;
+		}
+		animation.onfinish = () => setIsOpen( false );
 	};
 
 	const handlePresetChange = ( preset ) => {
@@ -261,7 +296,7 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 		}
 
 		onChange( { type: 'preset', preset } );
-		setIsOpen( false );
+		closePanel();
 	};
 
 	const handleShift = ( shiftedRange ) => {
@@ -291,14 +326,12 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 			return;
 		}
 
-		if ( day < draftRange.from ) {
-			return;
-		}
-
-		setDraftRange( {
-			from: draftRange.from,
-			to: day,
-		} );
+		// The two days can be chosen in any order.
+		setDraftRange(
+			day < draftRange.from
+				? { from: day, to: draftRange.from }
+				: { from: draftRange.from, to: day }
+		);
 	};
 
 	const handleDateInputChange = ( key, inputValue ) => {
@@ -346,7 +379,7 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 				? { type: 'preset', preset }
 				: { type: 'custom', ...nextSelection }
 		);
-		setIsOpen( false );
+		closePanel();
 	};
 
 	const presetButtons = PRESET_GROUPS.map( ( group ) => (
@@ -371,6 +404,11 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 							key={ option.value }
 							variant="tertiary"
 							onClick={ () => handlePresetChange( option.value ) }
+							onPointerEnter={ ( event ) =>
+								event.pointerType === 'mouse' &&
+								setHoveredPreset( option.value )
+							}
+							onPointerLeave={ () => setHoveredPreset( null ) }
 							className={
 								isActive
 									? 'bbpa-period-filter__preset-link is-active'
@@ -400,16 +438,18 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 	const formatInputDate = ( date ) => ( date ? formatDate( date ) : '' );
 
 	const panel = (
-		<div className="bbpa-period-filter__popover-content">
+		<div ref={ panelRef } className="bbpa-period-filter__popover-content">
 			<div className="bbpa-period-filter__body">
 				<div className="bbpa-period-filter__presets">{ presetButtons }</div>
 				<DayPicker
 					mode="range"
 					numberOfMonths={ numberOfMonths }
-					selected={ draftRange }
+					selected={ previewedRange }
 					month={ calendarMonth || undefined }
 					onMonthChange={ setCalendarMonth }
 					onDayClick={ handleDayClick }
+					onDayMouseEnter={ setHoveredDay }
+					onDayFocus={ setHoveredDay }
 					disabled={ disabledDays }
 					className="bbpa-period-filter__calendar"
 					lang={ adminLocale }
@@ -456,14 +496,17 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 					</span>
 				</div>
 				<p className="bbpa-period-filter__comparison">
-					{ draftComparisonRange
+					{ previewedComparison
 						? sprintf(
-								/* translators: %s: date range of the comparison period. */
-								__(
-									'Compared with %s',
+								/* translators: 1: number of days of the chosen period, 2: date range of the period before it. */
+								_n(
+									'%1$s day, compared with %2$s',
+									'%1$s days, compared with %2$s',
+									previewedDays,
 									'bimbeau-privacy-analytics'
 								),
-								formatRangeLabel( draftComparisonRange )
+								formatNumber( previewedDays ),
+								formatRangeLabel( previewedComparison )
 						  )
 						: __(
 								'Choose the last day of the period.',
@@ -485,6 +528,63 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 			</div>
 		</div>
 	);
+
+	const phonePresets = PERIOD_PRESET_OPTIONS.filter(
+		( { value: preset } ) =>
+			PHONE_PRESETS.includes( preset ) || preset === activePreset
+	);
+	const renderSheet = ( close ) =>
+		isExactDates ? (
+			<div className="bbpa-period-filter__exact">{ panel }</div>
+		) : (
+			<ul className="bbpa-period-filter__choices">
+				{ phonePresets.map( ( option ) => (
+					<li key={ option.value }>
+						<Button
+							className="bbpa-period-filter__choice"
+							aria-pressed={ activePreset === option.value }
+							onClick={ () =>
+								close( () =>
+									onChange( {
+										type: 'preset',
+										preset: option.value,
+									} )
+								)
+							}
+						>
+							<span>{ option.labelLong }</span>
+							<span className="bbpa-period-filter__choice-range">
+								{ formatRangeLabel(
+									getRangeFromSelection( {
+										type: 'preset',
+										preset: option.value,
+									} ),
+									{ shortYear: true }
+								) }
+							</span>
+							<span
+								className="bbpa-period-filter__choice-mark"
+								aria-hidden="true"
+							/>
+						</Button>
+					</li>
+				) ) }
+				<li>
+					<Button
+						className="bbpa-period-filter__choice"
+						onClick={ () => setIsExactDates( true ) }
+					>
+						<span>
+							{ __(
+								'Exact dates and other periods',
+								'bimbeau-privacy-analytics'
+							) }
+						</span>
+						<FeatureIcon name="chevronRight" size={ 18 } />
+					</Button>
+				</li>
+			</ul>
+		);
 
 	return (
 		<div
@@ -512,7 +612,10 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 						aria-expanded={ isOpen }
 						className="bbpa-period-filter__trigger"
 					>
-						<span className="bbpa-period-filter__trigger-preset">
+						<span
+							ref={ triggerPresetRef }
+							className="bbpa-period-filter__trigger-preset"
+						>
 							{ activePresetLabel }
 						</span>
 						<span className="bbpa-period-filter__trigger-dates">
@@ -543,14 +646,13 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 				</div>
 			</div>
 			{ isOpen && isPhoneViewport ? (
-				<Modal
+				<BottomSheet
 					title={ __( 'Period', 'bimbeau-privacy-analytics' ) }
-					onRequestClose={ closePanel }
+					onClose={ () => setIsOpen( false ) }
 					className="bbpa-period-filter__sheet"
-					overlayClassName="bbpa-period-filter__sheet-overlay"
 				>
-					{ panel }
-				</Modal>
+					{ renderSheet }
+				</BottomSheet>
 			) : null }
 			{ isOpen && ! isPhoneViewport ? (
 				<Popover
@@ -558,6 +660,8 @@ const PeriodFilter = ( { value, onChange, isCompact = false } ) => {
 					onClose={ closePanel }
 					placement="bottom-end"
 					focusOnMount={ false }
+					animate={ false }
+					offset={ 6 }
 					className="bbpa-period-filter__popover"
 				>
 					{ panel }

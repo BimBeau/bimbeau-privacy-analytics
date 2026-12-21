@@ -1,0 +1,131 @@
+/* Rows of a list: a white row hides the one it passes over while they change places. */
+.bbpa-list-rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: inherit;
+}
+
+.bbpa-list-rows .dataviews-view-table tbody tr {
+  background-color: #fff;
+}
+
+/* One click on a column title sorts: the arrow turns over when the order is reversed. */
+.dataviews-view-table-header-button > span[aria-hidden="true"] {
+  display: inline-block;
+  animation: bbpa-sort-arrow var(--bbpa-duration) var(--bbpa-ease);
+}
+
+@keyframes bbpa-sort-arrow {
+  from {
+    opacity: 0;
+    transform: rotate(-180deg);
+  }
+}
+
+/* Shape of the list while its rows load, and behind the message of an empty list. */
+.bbpa-list-ghost {
+  position: relative;
+  overflow: hidden;
+}
+
+.bbpa-ghost-table__title {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.bbpa-ghost-table td {
+  line-height: 20px;
+}
+
+.bbpa-ghost-table.dataviews-view-table tbody .dataviews-view-table__cell-content-wrapper {
+  display: grid;
+  align-content: center;
+  text-align: inherit;
+}
+
+
+.bbpa-ghost-table :is(td, th):first-child {
+  width: 100%;
+}
+
+.bbpa-ghost-table .bbpa-ghost-table__bar {
+  display: block;
+  height: 10px;
+  margin: 5px 0;
+  border-radius: 5px;
+  background: #eceef1;
+}
+
+.bbpa-ghost-table .bbpa-ghost-table__bar--second {
+  width: 28%;
+  height: 7px;
+  margin: 14px 0 8px;
+}
+
+/* Rows that load breathe one after the other, from top to bottom. */
+.bbpa-ghost-table.is-waiting .bbpa-ghost-table__bar {
+  animation: bbpa-ghost-breath 1.4s ease-in-out calc(var(--bbpa-order, 0) * 70ms) infinite;
+}
+
+@keyframes bbpa-ghost-breath {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.bbpa-list-ghost--empty .bbpa-ghost-table tbody {
+  opacity: 0.55;
+}
+
+.bbpa-list-ghost__message {
+  position: absolute;
+  inset: 48px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 24px;
+  background: radial-gradient(closest-side, #fff 45%, rgba(255, 255, 255, 0));
+  text-align: center;
+  animation: bbpa-rise calc(var(--bbpa-duration) * 1.4) var(--bbpa-ease) backwards;
+}
+
+.bbpa-list-ghost__message :is(p, .bbpa-report-dataview__empty) {
+  max-width: 44ch;
+  margin: 0;
+  padding: 0;
+  color: #1d2327;
+  font-size: 14px;
+  text-wrap: balance;
+}
+
+.bbpa-list-ghost__message .bbpa-list-ghost__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The name keeps the room it has in the loaded list; the other columns are reached by scrolling. */
+@media (max-width: 782px) {
+  .bbpa-list-ghost {
+    overflow: hidden;
+  }
+
+  .bbpa-ghost-table th:first-child {
+    min-width: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-ghost-table.is-waiting .bbpa-ghost-table__bar,
+  .dataviews-view-table-header-button > span[aria-hidden="true"],
+  .bbpa-list-ghost__message {
+    animation: none;
+  }
+}

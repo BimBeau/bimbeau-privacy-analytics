@@ -1,15 +1,16 @@
-import { Button, Card, CardBody, Spinner } from '@wordpress/components';
+import { Button, Card, CardBody } from '@wordpress/components';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { fetchCmpCheck } from '../../api/cmpCheck';
 import { getAdminLocale } from '../../lib/date';
 import { formatNumber } from '../../lib/formatters';
+import {
+	CMP_CHECK_ALERT_STATUSES,
+	formatShare,
+	getVerdictCopy,
+} from './verdict';
 
-export const CMP_CHECK_ALERT_STATUSES = [
-	'not_blocked',
-	'never_released',
-	'script_missing',
-];
+export { CMP_CHECK_ALERT_STATUSES };
 
 const STATUS_TONES = {
 	ok: 'success',
@@ -19,12 +20,6 @@ const STATUS_TONES = {
 	never_released: 'error',
 	script_missing: 'warning',
 };
-
-const formatShare = ( value ) =>
-	formatNumber( Number( value ) || 0, {
-		style: 'percent',
-		maximumFractionDigits: 0,
-	} );
 
 const getStatusLabel = ( status ) => {
 	switch ( status ) {
@@ -40,93 +35,6 @@ const getStatusLabel = ( status ) => {
 			return __( 'Not started', 'bimbeau-privacy-analytics' );
 		default:
 			return __( 'Collecting data', 'bimbeau-privacy-analytics' );
-	}
-};
-
-const getVerdictCopy = ( verdict ) => {
-	const status = verdict?.status || 'collecting';
-	switch ( status ) {
-		case 'ok':
-			return {
-				title: __(
-					'Your CMP blocks advanced stats until consent',
-					'bimbeau-privacy-analytics'
-				),
-				text: __(
-					'The advanced stats script stays blocked until the visitor accepts statistics cookies, then starts normally. Nothing to do.',
-					'bimbeau-privacy-analytics'
-				),
-			};
-		case 'not_blocked':
-			return {
-				title: __(
-					'Advanced stats start before visitors give consent',
-					'bimbeau-privacy-analytics'
-				),
-				text: __(
-					'No CMP controls the advanced stats script: it runs from the first page, before any choice. Detailed data is then collected without consent.',
-					'bimbeau-privacy-analytics'
-				),
-			};
-		case 'never_released':
-			return {
-				title: __(
-					'Advanced stats never start, even when visitors accept',
-					'bimbeau-privacy-analytics'
-				),
-				text: __(
-					'Your CMP blocks the advanced stats script but never releases it after consent: no advanced data was received over the last 7 days.',
-					'bimbeau-privacy-analytics'
-				),
-			};
-		case 'script_missing':
-			return {
-				title: __(
-					'The advanced stats script is missing from your pages',
-					'bimbeau-privacy-analytics'
-				),
-				text:
-					verdict?.source === 'probe'
-						? __(
-								'Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it.',
-								'bimbeau-privacy-analytics'
-						  )
-						: sprintf(
-								/* translators: %s: share of page views, for example 61%. */
-								__(
-									'Advanced stats are enabled, but the script tag was missing from %s of page views. A cache, optimization or consent plugin removes it instead of holding it until consent.',
-									'bimbeau-privacy-analytics'
-								),
-								formatShare( verdict?.absent_share )
-						  ),
-			};
-		case 'disabled':
-			return {
-				title: __(
-					'Save the settings to start the check',
-					'bimbeau-privacy-analytics'
-				),
-				text: __(
-					'The check starts once advanced stats are enabled and saved.',
-					'bimbeau-privacy-analytics'
-				),
-			};
-		default:
-			return {
-				title: __(
-					'Not enough visits yet',
-					'bimbeau-privacy-analytics'
-				),
-				text: sprintf(
-					/* translators: 1: minimum number of page views, 2: page views counted so far. */
-					__(
-						'The check needs at least %1$s page views over the last 7 days. %2$s counted so far.',
-						'bimbeau-privacy-analytics'
-					),
-					formatNumber( Number( verdict?.minimum_page_views ) || 0 ),
-					formatNumber( Number( verdict?.page_views ) || 0 )
-				),
-			};
 	}
 };
 
@@ -470,7 +378,14 @@ const formatTagAttributes = ( attributes ) =>
 		)
 		.join( ' ' );
 
-const CmpCheckCard = () => {
+/**
+ * Result of the CMP check, with what to do when something is wrong.
+ *
+ * @param {Object} props            Component props.
+ * @param {number} props.refreshKey Changes after each save: the check is read again while the current
+ *                                  result stays on screen.
+ */
+const CmpCheckCard = ( { refreshKey = 0 } ) => {
 	const [ report, setReport ] = useState( null );
 	const [ error, setError ] = useState( null );
 	const [ isLoading, setIsLoading ] = useState( true );
@@ -501,7 +416,7 @@ const CmpCheckCard = () => {
 
 	useEffect( () => {
 		load( false );
-	}, [ load ] );
+	}, [ load, refreshKey ] );
 
 	// The notice of the other screens links here with #bbpa-cmp-check: the card renders after the settings
 	// load, too late for the browser to scroll to it.
@@ -557,8 +472,10 @@ const CmpCheckCard = () => {
 				</p>
 
 				{ isLoading ? (
-					<div className="bbpa-cmp-check__loading">
-						<Spinner />
+					<div className="bbpa-cmp-check__loading" aria-hidden="true">
+						<span />
+						<span />
+						<span />
 					</div>
 				) : null }
 

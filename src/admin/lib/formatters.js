@@ -121,7 +121,8 @@ export const calculateChangePercent = ( current, previous ) => {
 	}
 
 	if ( previous === 0 ) {
-		return current === 0 ? 0 : 100;
+		// A percentage of nothing says nothing.
+		return current === 0 ? 0 : null;
 	}
 
 	return ( ( current - previous ) / previous ) * 100;

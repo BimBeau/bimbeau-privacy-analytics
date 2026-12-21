@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/el
 import { Button } from '@wordpress/components';
 import Notice from './components/BrandNotice';
 import CmpCheckNotice from './components/CmpCheckNotice';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 
 import { ADMIN_CONFIG, isPanelEnabled } from './constants';
 import {
@@ -19,7 +19,7 @@ import useRealtimeSnapshot from './hooks/useRealtimeSnapshot';
 import useSharedRangeSelection from './hooks/useSharedRangePreset';
 import { isAdvancedStatsEnabled } from './lib/adminConstants';
 import { getAdminPanelUrl } from './lib/adminUrls';
-import { formatNumber } from './lib/formatters';
+import { getRangeFromSelection } from './lib/date';
 import { isAdminDebugEnabled } from './lib/runtimeConfig';
 import {
 	createLogger,
@@ -28,14 +28,17 @@ import {
 	setupGlobalErrorHandlers,
 } from './logger';
 import {
+	getAccessiblePanels,
 	getCurrentPanelTitle,
 	getPanelComponent,
 	getVisiblePanels,
 	normalizePanels,
 } from './panels/registry';
-import FeatureIcon from './components/icons/FeatureIcon';
+import GlobalSearch from './components/GlobalSearch';
+import LiveCounter from './components/LiveCounter';
 import PeriodFilter from './widgets/PeriodFilter';
 import SetupWizard from './components/SetupWizard';
+import { SetupChecklistContext } from './components/SetupWizard/SetupChecklist';
 import {
 	consumeSetupWizardCompletedFlash,
 	persistSetupWizardCompletedFlash,
@@ -51,7 +54,9 @@ const HEADING_NOTICE_SELECTOR = [
 // the current activity.
 const PANELS_WITHOUT_PERIOD = [ 'settings', 'realtime' ];
 
-const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderBrand = null, Navigation = null, extensionNotices = null } ) => {
+// `panelVisit` is given by an edition that changes screens without a page load: the screen to show, an
+// id that changes with each visit, and the refs of the title and of the content.
+const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderBrand = null, Navigation = null, extensionNotices = null, panelVisit = null } ) => {
 	const debugEnabled = isAdminDebugEnabled( ADMIN_CONFIG );
 	const logger = useMemo(
 		() => createLogger( { debugEnabled } ),
@@ -61,7 +66,8 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 	const panels = normalizePanels( ADMIN_CONFIG?.panels );
 	const visiblePanels = getVisiblePanels( panels, hasPremiumAccess, appContext );
 	const firstVisiblePanel = visiblePanels[ 0 ]?.name || 'dashboard';
-	const requestedPanel = ADMIN_CONFIG?.currentPanel || firstVisiblePanel;
+	const requestedPanel =
+		panelVisit?.panel || ADMIN_CONFIG?.currentPanel || firstVisiblePanel;
 	const hasRequestedPanel = visiblePanels.some(
 		( panel ) => panel.name === requestedPanel
 	);
@@ -97,41 +103,16 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 		isAdvancedStatsEnabled( ADMIN_CONFIG?.settings ) &&
 		isPanelEnabled( 'realtime' );
 	// The header counter is only polled while its real-time button is shown.
-	const { data: realtimeData, isLoading: isRealtimeLoading } =
-		useRealtimeSnapshot( {
-			enabled: ! isAuthRequired && isRealtimeEnabled,
-			currentPanel,
-		} );
-	const activeRealtimeVisitors = Number( realtimeData?.activeVisitors ?? 0 );
+	const { data: realtimeData } = useRealtimeSnapshot( {
+		enabled: ! isAuthRequired && isRealtimeEnabled,
+		currentPanel,
+	} );
+	const hasPeriod = ! PANELS_WITHOUT_PERIOD.includes( currentPanel );
+	const range = useMemo(
+		() => getRangeFromSelection( rangeSelection ),
+		[ rangeSelection ]
+	);
 	const realtimeUrl = useMemo( () => getAdminPanelUrl( 'realtime' ), [] );
-	const formattedRealtimeVisitors = formatNumber( activeRealtimeVisitors );
-	const realtimeLabel =
-		isRealtimeLoading && ! realtimeData
-			? __( 'Visitors', 'bimbeau-privacy-analytics' )
-			: sprintf(
-					/* translators: %s: active real-time visitor count. */
-					_n(
-						'%s Visitor',
-						'%s Visitors',
-						activeRealtimeVisitors,
-						'bimbeau-privacy-analytics'
-					),
-					formattedRealtimeVisitors
-			  );
-	const isRealtimeSkeletonVisible = isRealtimeLoading && ! realtimeData;
-	// Phones show only the count, so the button carries the full sentence for screen readers.
-	const realtimeAccessibleLabel = isRealtimeSkeletonVisible
-		? __( 'Real-time visitors', 'bimbeau-privacy-analytics' )
-		: sprintf(
-				/* translators: %s: active real-time visitor count. */
-				_n(
-					'%s visitor right now',
-					'%s visitors right now',
-					activeRealtimeVisitors,
-					'bimbeau-privacy-analytics'
-				),
-				formattedRealtimeVisitors
-		  );
 	// The header names the screen being viewed (Dashboard, Pages…), not the plugin.
 	const headerTitle = currentPanelConfig?.title || pluginLabel;
 	const lookupMode =
@@ -143,8 +124,15 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 			} ),
 		[]
 	);
+	// The status below was read when the page loaded: while the setup is being finished, it does not
+	// know the database just downloaded, and the choice has just been made.
+	const isSetupInProgressRef = useRef( false );
+	if ( setupWizard && setupWizard.state?.status !== 'completed' ) {
+		isSetupInProgressRef.current = true;
+	}
 	const shouldShowMissingGeoIpDatabaseNotice =
 		isSetupWizardLoaded &&
+		! isSetupInProgressRef.current &&
 		setupWizard?.state?.status === 'completed' &&
 		lookupMode === 'local_database' &&
 		! isAuthRequired &&
@@ -264,16 +252,14 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 				if ( ! payload?.auto_open_allowed ) {
 					return payload;
 				}
+				// The dashboard lists what is left to decide; the assistant only opens on request.
 				const opened = await fetchAdminJson( '/admin/setup-wizard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( { action: 'mark_auto_opened' } ) } );
-				return { ...payload, state: opened?.state || payload.state, auto_open_allowed: false, shouldOpen: true };
+				return { ...payload, state: opened?.state || payload.state, auto_open_allowed: false };
 			} );
 		}
 		setupWizardRequestRef.current.then( ( payload ) => {
 			if ( ! current ) return;
 			setSetupWizard( payload );
-			if ( payload?.shouldOpen ) {
-				setIsSetupWizardOpen( true );
-			}
 		} ).catch( () => {
 			if ( current ) setSetupWizard( null );
 		} ).finally( () => {
@@ -282,7 +268,20 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 		return () => { current = false; };
 	}, [ isAuthRequired ] );
 
-	const closeSetupWizard = () => setIsSetupWizardOpen( false );
+	const updateSetupWizard = ( changes ) => {
+		// The menu and the live counter follow this setting: they are drawn again with the answer.
+		const advancedStats = changes?.settings?.advanced_stats_enabled;
+		if ( typeof advancedStats === 'boolean' && ADMIN_CONFIG?.settings ) {
+			ADMIN_CONFIG.settings.advanced_stats_enabled = advancedStats;
+		}
+		setSetupWizard( ( current ) => ( { ...current, ...changes } ) );
+	};
+	const closeSetupWizard = ( latest ) => {
+		setIsSetupWizardOpen( false );
+		if ( latest?.state ) {
+			updateSetupWizard( latest );
+		}
+	};
 	// The assistant saves its step and choices on the server while it is open: reload them before
 	// reopening, so it does not restart from the state read when the page loaded.
 	const resumeSetupWizard = async () => {
@@ -458,6 +457,7 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 	if ( ! isAuthRequired ) {
 		panelContent = PanelComponent ? (
 			<PanelComponent
+				key={ panelVisit?.id }
 				panel={ {
 					name: currentPanel,
 					title: panelTitle,
@@ -485,7 +485,10 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 		>
 			<div className="bbpa-admin-app__header">
 				<div className="bbpa-admin-app__heading" ref={ headingRef }>
-					<h1>
+					<h1
+						ref={ panelVisit?.titleRef }
+						tabIndex={ panelVisit ? -1 : undefined }
+					>
 						<a
 							className="bbpa-admin-app__title-link"
 							href={ dashboardUrl }
@@ -493,49 +496,15 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 							{ HeaderBrand ? <HeaderBrand label={ headerTitle } /> : headerTitle }
 						</a>
 					</h1>
-					{ pluginVersion ? (
-						<span className="bbpa-admin-app__version">
-							{ pluginVersionLabel }
-						</span>
-					) : null }
 				</div>
-				{ isRealtimeEnabled ? (
-					<Button
-						variant="primary"
-						className="bbpa-admin-app__realtime-button"
-						href={ realtimeUrl }
-						aria-label={ realtimeAccessibleLabel }
-					>
-						<FeatureIcon
-							name="activity"
-							className="bbpa-admin-app__realtime-button-icon"
-							size={ 20 }
-						/>
-						<span
-							className="bbpa-admin-app__realtime-button-label"
-							aria-hidden="true"
-						>
-							<span>
-								{ isRealtimeSkeletonVisible ? (
-									<span className="bbpa-admin-app__realtime-button-skeleton" />
-								) : null }
-								{ realtimeLabel }
-							</span>
-							<span className="bbpa-admin-app__realtime-button-hint">
-								{ __( 'right now', 'bimbeau-privacy-analytics' ) }
-							</span>
-						</span>
-						<span
-							className="bbpa-admin-app__realtime-button-count"
-							aria-hidden="true"
-						>
-							{ isRealtimeSkeletonVisible
-								? '–'
-								: formattedRealtimeVisitors }
-						</span>
-					</Button>
+				{ ! isAuthRequired ? (
+					<GlobalSearch panels={ getAccessiblePanels( visiblePanels ) } range={ range } />
 				) : null }
-				{ ! PANELS_WITHOUT_PERIOD.includes( currentPanel ) ? <div className="bbpa-admin-app__period-filter">
+				{ /* The Real-time screen already shows its count, on the map. */ }
+				{ isRealtimeEnabled && currentPanel !== 'realtime' ? (
+					<LiveCounter href={ realtimeUrl } snapshot={ realtimeData } />
+				) : null }
+				{ hasPeriod ? <div className="bbpa-admin-app__period-filter">
 					<PeriodFilter
 						value={ rangeSelection }
 						onChange={ setRangeSelection }
@@ -550,7 +519,7 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 				/>
 			) : null }
 			{ extensionNotices }
-			{ isSetupWizardLoaded && setupWizard && setupWizard.state?.status !== 'completed' && ! isSetupWizardOpen ? (
+			{ isSetupWizardLoaded && setupWizard && setupWizard.state?.status !== 'completed' && ! isSetupWizardOpen && currentPanel !== 'dashboard' ? (
 				<Notice status="info" isDismissible={ false }>
 					<strong>{ __( 'Complete the initial configuration', 'bimbeau-privacy-analytics' ) }</strong>
 					<p>{ __( 'Finish configuring tracking, local geolocation, and optional referrer favicons.', 'bimbeau-privacy-analytics' ) }</p>
@@ -590,8 +559,13 @@ const AdminAppCore = ( { appContext = 'admin', hasPremiumAccess = false, HeaderB
 			) : null }
 			<div className="bbpa-admin-app__body">
 				{ Navigation ? <Navigation panels={ visiblePanels } currentPanel={ currentPanel } settings={ ADMIN_CONFIG?.settings } /> : null }
-				<div className="bbpa-admin-app__panel-content">
-					{ panelContent }
+				<div
+					className="bbpa-admin-app__panel-content"
+					ref={ panelVisit?.contentRef }
+				>
+					<SetupChecklistContext.Provider value={ { setup: setupWizard, onChange: updateSetupWizard, onOpenAssistant: resumeSetupWizard, isAssistantOpening: isSetupWizardResuming } }>
+						{ panelContent }
+					</SetupChecklistContext.Provider>
 				</div>
 			</div>
 			{ pluginVersion ? (

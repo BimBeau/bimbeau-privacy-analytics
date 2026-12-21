@@ -12,7 +12,7 @@
 
 .bbpa-visitors-dataview__meta {
   margin: 0;
-  padding: 0 24px 16px;
+  padding: 0 var(--bbpa-card-inset) 16px;
   color: #757575;
   font-size: 13px;
 }
@@ -34,7 +34,7 @@
 
 /* Visitors card: tabs with counts above the list, one card for both lists. */
 .bbpa-visitors-listings-card .bbpa-visitors-tabs .components-tab-panel__tabs {
-  padding: 0 8px;
+  padding: 0 calc(var(--bbpa-card-inset) - 16px);
   border-bottom: 1px solid #f0f0f0;
 }
 

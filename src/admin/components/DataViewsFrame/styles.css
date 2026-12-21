@@ -58,8 +58,8 @@
   display: flex;
 }
 
-/* Link to the full report at the end of the title row of a summary card (dashboard). */
-.bbpa-admin-app .bbpa-dataviews-header .bbpa-dataviews-header__link.components-button.is-link {
+/* Link to the full report at the end of the title row of a summary card (dashboard, shop). */
+.bbpa-admin-app :is(.bbpa-dataviews-header, .bbpa-card__header-actions) .bbpa-dataviews-header__link.components-button.is-link {
   gap: 4px;
   flex: 0 0 auto;
   margin-left: auto;
@@ -71,7 +71,7 @@
   text-decoration: none;
 }
 
-.bbpa-admin-app .bbpa-dataviews-header .bbpa-dataviews-header__link.components-button.is-link:hover {
+.bbpa-admin-app :is(.bbpa-dataviews-header, .bbpa-card__header-actions) .bbpa-dataviews-header__link.components-button.is-link:hover {
   color: var(--wp-admin-theme-color-darker-10, #183ad6);
 }
 
@@ -88,8 +88,21 @@
   margin-right: 4px;
 }
 
+/* Without a title, the search starts the row, as in the lists of WordPress. */
+.bbpa-dataviews-header--untitled .bbpa-dataviews-header__tools {
+  flex: 1 1 100%;
+}
+
+.bbpa-dataviews-header--untitled .bbpa-dataviews-header__tools .dataviews-search {
+  margin-right: auto;
+}
+
+.bbpa-dataviews-header__tools .dataviews-search input {
+  text-overflow: ellipsis;
+}
+
 .dataviews-wrapper > .bbpa-dataviews-header ~ .components-notice {
-  margin: 16px 24px 0;
+  margin: 16px var(--bbpa-card-inset);
 }
 
 /* Totals and notes under a list. */
@@ -97,7 +110,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px 24px;
+  padding: 12px var(--bbpa-card-inset);
   border-top: 1px solid #f0f0f0;
   color: #757575;
   font-size: 13px;
@@ -105,13 +118,6 @@
 
 .bbpa-dataviews__footer p {
   margin: 0;
-}
-
-@media (max-width: 782px) {
-  .bbpa-dataviews__footer {
-    padding-right: 16px;
-    padding-left: 16px;
-  }
 }
 
 /*
@@ -271,4 +277,54 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The list fills its card: its corners, rows and page buttons included, follow the card's. */
+.bbpa-dataviews-card .dataviews-wrapper {
+  border-radius: var(--bbpa-radius-card);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.bbpa-dataviews-card .bbpa-dataviews-header {
+  border-radius: var(--bbpa-radius-card) var(--bbpa-radius-card) 0 0;
+}
+
+/* The toolbar and the outer columns follow the edges of the card. */
+.bbpa-admin-app :is(.dataviews__view-actions, .dataviews-filters__container) {
+  padding-inline: var(--bbpa-card-inset);
+}
+
+.bbpa-admin-app .dataviews-view-table tr :is(td, th):first-child {
+  padding-inline-start: var(--bbpa-card-inset);
+}
+
+.bbpa-admin-app .dataviews-view-table tr :is(td, th):last-child {
+  padding-inline-end: var(--bbpa-card-inset);
+}
+
+/* A column name is a button with its own space around the text. */
+.bbpa-admin-app .dataviews-view-table thead tr th:has(.dataviews-view-table-header-button):first-child {
+  padding-inline-start: calc(var(--bbpa-card-inset) - 9px);
+}
+
+.bbpa-admin-app .dataviews-view-table thead tr th:has(.dataviews-view-table-header-button):last-child {
+  padding-inline-end: calc(var(--bbpa-card-inset) - 9px);
+}
+
+/* Phones: a long name takes two lines rather than pushing its number away. */
+@media (max-width: 782px) {
+  /* Under the title or the tabs, the search takes what the buttons leave: it starts on the edge of the card. */
+  .bbpa-dataviews-header__tools:has(.dataviews-search) {
+    flex: 1 1 100%;
+  }
+
+  .bbpa-dataviews-header__tools .dataviews-search {
+    flex: 1 1 210px;
+  }
+
+  .bbpa-admin-app .bbpa-overview .dataviews-view-table td:first-child .bbpa-page-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

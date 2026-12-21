@@ -96,12 +96,11 @@ msgid "Dashboard"
 msgstr "Tableau de bord"
 
 #: admin/admin.php src/admin/lib/adminConstants.js
-#: src/admin/panels/RealtimePanel.js
 msgid "Real-time"
 msgstr "Temps réel"
 
-#: admin/admin.php src/admin/free-stubs/OverviewPanel.js
-#: src/admin/lib/adminConstants.js src/admin/panels/TopPagesListPanel.js
+#: admin/admin.php src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/free-stubs/OverviewPanel.js src/admin/lib/adminConstants.js
 msgid "Pages"
 msgstr "Pages"
 
@@ -110,8 +109,8 @@ msgid "Acquisition"
 msgstr "Acquisition"
 
 #: admin/admin.php src/admin/components/ChannelDetails/index.js
+#: src/admin/components/GlobalSearch/useSearchResults.js
 #: src/admin/lib/adminConstants.js src/admin/widgets/OverviewKpis/index.js
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
 msgid "Referring sites"
 msgstr "Sites référents"
 
@@ -120,13 +119,12 @@ msgid "Internal searches"
 msgstr "Recherches internes"
 
 #: admin/admin.php src/admin/lib/adminConstants.js
-#: src/admin/panels/SettingsPanel.js
+#: src/admin/lib/settingsIndex.js
 msgid "Geolocation"
 msgstr "Géolocalisation"
 
-#: admin/admin.php admin/dashboard-widget.php src/admin/AdminAppCore.js
-#: src/admin/components/GeoRankingList/index.js src/admin/lib/adminConstants.js
-#: src/admin/panels/GeoCountriesPanel.js src/admin/panels/VisitorsPanel.js
+#: admin/admin.php admin/dashboard-widget.php src/admin/lib/adminConstants.js
+#: src/admin/panels/GeoCountriesPanel.js
 #: src/admin/widgets/OverviewKpis/index.js
 #: src/admin/widgets/TimeseriesChart/index.js
 #: src/admin/widgets/VisitorsTableCard/index.js
@@ -137,8 +135,8 @@ msgstr "Visiteurs"
 msgid "Devices"
 msgstr "Appareils"
 
-#: admin/admin.php src/admin/lib/adminConstants.js
-#: src/admin/panels/SettingsPanel.js
+#: admin/admin.php src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/lib/adminConstants.js src/admin/panels/SettingsPanel.js
 msgid "Settings"
 msgstr "Réglages"
 
@@ -148,11 +146,44 @@ msgstr "Réglages"
 msgid "%s overview"
 msgstr "%s : vue d’ensemble"
 
+#. translators: Date format of the first and last day under a small chart, without the year. See https://www.php.net/manual/datetime.format.php
+#: admin/dashboard-widget.php
+msgid "M j"
+msgstr "j F"
+
+#. translators: 1: highest number of visitors in one day, 2: that day.
+#: admin/dashboard-widget.php
+#, php-format
+msgid "Visitors per day. Highest: %1$s, on %2$s."
+msgstr "Visiteurs par jour. Maximum : %1$s, le %2$s."
+
+#: admin/dashboard-widget.php
+msgid "The same as the previous period"
+msgstr "Comme sur la période précédente"
+
+#. translators: %s: number, the whole is a percentage such as "70.1%".
+#: admin/dashboard-widget.php
+#, php-format
+msgid "%s%%"
+msgstr "%s %%"
+
+#: admin/dashboard-widget.php
+#, php-format
+msgid "<strong>%s more</strong> than the previous period"
+msgstr "<strong>%s de plus</strong> que sur la période précédente"
+
+#: admin/dashboard-widget.php
+#, php-format
+msgid "<strong>%s fewer</strong> than the previous period"
+msgstr "<strong>%s de moins</strong> que sur la période précédente"
+
 #. translators: 1: KPI label, 2: KPI value.
 #. translators: 1: Metric label, 2: Metric value.
 #. translators: 1: Row action label, 2: Row label.
+#. translators: 1: date of the previous period, 2: "214 page views".
 #: admin/dashboard-widget.php src/admin/components/HourlyHeatmap/index.js
 #: src/admin/components/ReportDataView/index.js
+#: src/admin/widgets/TimeseriesChart/index.js
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s : %2$s"
@@ -561,24 +592,6 @@ msgstr "Les identifiants MaxMind sont requis pour activer la géolocalisation IP
 msgid "Statistics"
 msgstr "Statistiques"
 
-#. translators: %s: active real-time visitor count.
-#: src/admin/AdminAppCore.js
-msgid "%s Visitor"
-msgid_plural "%s Visitors"
-msgstr[0] "%s visiteur"
-msgstr[1] "%s visiteurs"
-
-#: src/admin/AdminAppCore.js
-msgid "Real-time visitors"
-msgstr "Visiteurs en temps réel"
-
-#. translators: %s: active real-time visitor count.
-#: src/admin/AdminAppCore.js
-msgid "%s visitor right now"
-msgid_plural "%s visitors right now"
-msgstr[0] "%s visiteur en ce moment"
-msgstr[1] "%s visiteurs en ce moment"
-
 #: src/admin/AdminAppCore.js
 msgid "Initial configuration completed."
 msgstr "Configuration initiale terminée."
@@ -602,10 +615,6 @@ msgstr "Recharger la page"
 #: src/admin/AdminAppCore.js
 msgid "No panel available for this screen."
 msgstr "Aucun panneau disponible pour cet écran."
-
-#: src/admin/AdminAppCore.js
-msgid "right now"
-msgstr "en ce moment"
 
 #: src/admin/AdminAppCore.js
 msgid "Complete the initial configuration"
@@ -733,6 +742,11 @@ msgstr "Marqueurs CMP"
 msgid "Legal caution: technical diagnostics do not establish legal consent."
 msgstr "Attention juridique : les diagnostics techniques ne permettent pas d’établir la validité juridique du consentement."
 
+#: src/admin/components/BottomSheet/index.js
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Close"
+msgstr "Fermer"
+
 #: src/admin/components/ChannelDetails/index.js
 msgid "Search engines"
 msgstr "Moteurs de recherche"
@@ -782,14 +796,6 @@ msgid "Only the referring sites with the most visits are listed."
 msgstr "Seuls les sites référents qui apportent le plus de visites sont listés."
 
 #: src/admin/components/ChannelDetails/index.js
-msgid "Channel details"
-msgstr "Détail du canal"
-
-#: src/admin/components/ChannelDetails/index.js
-msgid "Close channel details"
-msgstr "Fermer le détail du canal"
-
-#: src/admin/components/ChannelDetails/index.js
 msgid "Difference"
 msgstr "Écart"
 
@@ -802,6 +808,10 @@ msgstr "Période précédente : %1$s (%2$s)"
 #: src/admin/components/ChannelDetails/index.js
 msgid "No referring site is sent for these visits: address typed in, bookmark, or link opened from an app, a document or an email without UTM parameters."
 msgstr "Aucun site d’origine n’est transmis pour ces visites : adresse saisie, favori, ou lien ouvert depuis une application, un document ou un e-mail sans paramètres UTM."
+
+#: src/admin/components/ChannelDetails/index.js
+msgid "Close channel details"
+msgstr "Fermer le détail du canal"
 
 #: src/admin/components/CmpCheckCard/index.js
 msgid "Working"
@@ -826,60 +836,6 @@ msgstr "Pas démarrée"
 #: src/admin/components/CmpCheckCard/index.js
 msgid "Collecting data"
 msgstr "Collecte en cours"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Your CMP blocks advanced stats until consent"
-msgstr "Votre CMP bloque les statistiques avancées jusqu’au consentement"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The advanced stats script stays blocked until the visitor accepts statistics cookies, then starts normally. Nothing to do."
-msgstr "Le script des statistiques avancées reste bloqué tant que le visiteur n’a pas accepté les cookies de statistiques, puis il démarre normalement. Rien à faire."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats start before visitors give consent"
-msgstr "Les statistiques avancées démarrent avant le consentement des visiteurs"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "No CMP controls the advanced stats script: it runs from the first page, before any choice. Detailed data is then collected without consent."
-msgstr "Aucune CMP ne contrôle le script des statistiques avancées : il s’exécute dès la première page, avant tout choix. Les données détaillées sont alors collectées sans consentement."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats never start, even when visitors accept"
-msgstr "Les statistiques avancées ne démarrent jamais, même quand les visiteurs acceptent"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Your CMP blocks the advanced stats script but never releases it after consent: no advanced data was received over the last 7 days."
-msgstr "Votre CMP bloque le script des statistiques avancées mais ne le libère jamais après le consentement : aucune donnée avancée n’a été reçue ces 7 derniers jours."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The advanced stats script is missing from your pages"
-msgstr "Le script des statistiques avancées manque dans vos pages"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it."
-msgstr "Les statistiques avancées sont activées, mais la balise du script n’est nulle part dans le HTML de la page d’accueil et aucune CMP susceptible de la retenir n’a été trouvée. Une extension de cache ou d’optimisation la retire."
-
-#. translators: %s: share of page views, for example 61%.
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats are enabled, but the script tag was missing from %s of page views. A cache, optimization or consent plugin removes it instead of holding it until consent."
-msgstr "Les statistiques avancées sont activées, mais la balise du script manquait sur %s des pages vues. Une extension de cache, d’optimisation ou de consentement la retire au lieu de la mettre en attente jusqu’au consentement."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Save the settings to start the check"
-msgstr "Enregistrez les réglages pour lancer la vérification"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The check starts once advanced stats are enabled and saved."
-msgstr "La vérification démarre une fois les statistiques avancées activées et enregistrées."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Not enough visits yet"
-msgstr "Pas encore assez de visites"
-
-#. translators: 1: minimum number of page views, 2: page views counted so far.
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The check needs at least %1$s page views over the last 7 days. %2$s counted so far."
-msgstr "La vérification a besoin d’au moins %1$s pages vues sur les 7 derniers jours. %2$s comptées pour l’instant."
 
 #. translators: %s: list of CMP names.
 #: src/admin/components/CmpCheckCard/index.js
@@ -1029,7 +985,7 @@ msgstr "%1$s : %2$s pages vues, %3$s bloquées, %4$s avec script en cours, %5$s 
 msgid "The CMP check could not be loaded."
 msgstr "La vérification de la CMP n’a pas pu être chargée."
 
-#: src/admin/components/CmpCheckCard/index.js
+#: src/admin/components/CmpCheckCard/index.js src/admin/lib/settingsIndex.js
 msgid "CMP check"
 msgstr "Vérification de la CMP"
 
@@ -1067,6 +1023,60 @@ msgstr "Page d’accueil vérifiée le %s."
 msgid "Check again"
 msgstr "Vérifier à nouveau"
 
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Your CMP blocks advanced stats until consent"
+msgstr "Votre CMP bloque les statistiques avancées jusqu’au consentement"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The advanced stats script stays blocked until the visitor accepts statistics cookies, then starts normally. Nothing to do."
+msgstr "Le script des statistiques avancées reste bloqué tant que le visiteur n’a pas accepté les cookies de statistiques, puis il démarre normalement. Rien à faire."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats start before visitors give consent"
+msgstr "Les statistiques avancées démarrent avant le consentement des visiteurs"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "No CMP controls the advanced stats script: it runs from the first page, before any choice. Detailed data is then collected without consent."
+msgstr "Aucune CMP ne contrôle le script des statistiques avancées : il s’exécute dès la première page, avant tout choix. Les données détaillées sont alors collectées sans consentement."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats never start, even when visitors accept"
+msgstr "Les statistiques avancées ne démarrent jamais, même quand les visiteurs acceptent"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Your CMP blocks the advanced stats script but never releases it after consent: no advanced data was received over the last 7 days."
+msgstr "Votre CMP bloque le script des statistiques avancées mais ne le libère jamais après le consentement : aucune donnée avancée n’a été reçue ces 7 derniers jours."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The advanced stats script is missing from your pages"
+msgstr "Le script des statistiques avancées manque dans vos pages"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it."
+msgstr "Les statistiques avancées sont activées, mais la balise du script n’est nulle part dans le HTML de la page d’accueil et aucune CMP susceptible de la retenir n’a été trouvée. Une extension de cache ou d’optimisation la retire."
+
+#. translators: %s: share of page views, for example 61%.
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats are enabled, but the script tag was missing from %s of page views. A cache, optimization or consent plugin removes it instead of holding it until consent."
+msgstr "Les statistiques avancées sont activées, mais la balise du script manquait sur %s des pages vues. Une extension de cache, d’optimisation ou de consentement la retire au lieu de la mettre en attente jusqu’au consentement."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Save the settings to start the check"
+msgstr "Enregistrez les réglages pour lancer la vérification"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The check starts once advanced stats are enabled and saved."
+msgstr "La vérification démarre une fois les statistiques avancées activées et enregistrées."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Not enough visits yet"
+msgstr "Pas encore assez de visites"
+
+#. translators: 1: minimum number of page views, 2: page views counted so far.
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The check needs at least %1$s page views over the last 7 days. %2$s counted so far."
+msgstr "La vérification a besoin d’au moins %1$s pages vues sur les 7 derniers jours. %2$s comptées pour l’instant."
+
 #: src/admin/components/CmpCheckNotice/index.js
 msgid "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats."
 msgstr "Les statistiques avancées s’exécutent avant le consentement des visiteurs. Bloquez le script dans votre CMP ou désactivez les statistiques avancées."
@@ -1080,6 +1090,7 @@ msgid "The advanced stats script is missing from most pages: advanced stats are 
 msgstr "Le script des statistiques avancées manque dans la plupart des pages : les statistiques avancées sont incomplètes."
 
 #: src/admin/components/CmpCheckNotice/index.js
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
 msgid "Open the CMP check"
 msgstr "Ouvrir la vérification de la CMP"
 
@@ -1091,8 +1102,15 @@ msgstr "Rappel de conformité du consentement"
 msgid "BimBeau Privacy Analytics provides technical diagnostics only. Your CMP remains the source of truth for consent workflows."
 msgstr "BimBeau Privacy Analytics fournit uniquement des diagnostics techniques. Votre CMP reste la source de référence des parcours de consentement."
 
+#. translators: %s: number of countries.
+#: src/admin/components/CountryMap/index.js
+msgid "%s country"
+msgid_plural "%s countries"
+msgstr[0] "%s pays"
+msgstr[1] "%s pays"
+
 #: src/admin/components/DataState/index.js
-#: src/admin/widgets/OverviewKpis/index.js
+#: src/admin/components/ListDataViews/index.js
 msgid "Loading…"
 msgstr "Chargement…"
 
@@ -1116,6 +1134,12 @@ msgstr "Saisir les identifiants MaxMind"
 msgid "Traffic data is pending"
 msgstr "Les données de trafic sont en attente"
 
+#. translators: %s: share of total visitors.
+#: src/admin/components/GeoRankingList/GeoMapSummary.js
+#: src/admin/components/WorldMap/index.js
+msgid "%s of total visitors"
+msgstr "%s du total des visiteurs"
+
 #: src/admin/components/GeoRankingList/GeoMapSummary.js
 #: src/admin/panels/RealtimePanel.js
 msgid "Visitor"
@@ -1123,10 +1147,91 @@ msgid_plural "Visitors"
 msgstr[0] "Visiteur"
 msgstr[1] "Visiteurs"
 
-#: src/admin/components/GeoRankingList/index.js
-#: src/admin/panels/SettingsPanel.js
-msgid "Location"
-msgstr "Localisation"
+#: src/admin/components/GeoRankingList/GeoMapSummary.js
+msgid "Whole world"
+msgstr "Monde entier"
+
+#: src/admin/components/GlobalSearch/index.js
+#: src/admin/components/GlobalSearch/SearchDialog.js
+#: src/admin/components/ReportDataView/index.js
+#: src/admin/lib/dataviewsTranslations.js
+#: src/admin/widgets/ReferrerSourcesTableCard/index.js
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Search all of WordPress"
+msgstr "Rechercher dans tout WordPress"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Page, site, place, report"
+msgstr "Page, site, lieu, rapport"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Esc"
+msgstr "Échap"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+#: src/admin/panels/SearchTermsPanel.js
+msgid "Results"
+msgstr "Résultats"
+
+#. translators: %s: words typed in the search field.
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Nothing for “%s” in this period"
+msgstr "Rien pour « %s » sur cette période"
+
+#. translators: %s: number of results.
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "%s result"
+msgid_plural "%s results"
+msgstr[0] "%s résultat"
+msgstr[1] "%s résultats"
+
+#. translators: %s: page views count.
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+#: src/admin/widgets/DeviceSplit/index.js
+#: src/admin/widgets/TimeseriesChart/index.js
+msgid "%s page view"
+msgid_plural "%s page views"
+msgstr[0] "%s page vue"
+msgstr[1] "%s pages vues"
+
+#. translators: %s: number of visits.
+#: src/admin/components/GlobalSearch/useSearchResults.js
+msgid "%s visit"
+msgid_plural "%s visits"
+msgstr[0] "%s visite"
+msgstr[1] "%s visites"
+
+#. translators: %s: number of visitors.
+#. translators: %s: visitors count.
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/widgets/TimeseriesChart/index.js
+msgid "%s visitor"
+msgid_plural "%s visitors"
+msgstr[0] "%s visiteur"
+msgstr[1] "%s visiteurs"
+
+#: src/admin/components/GlobalSearch/useSearchResults.js
+msgid "Reports"
+msgstr "Rapports"
+
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/panels/GeoCountriesPanel.js
+msgid "Countries"
+msgstr "Pays"
+
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/panels/SearchTermsPanel.js
+msgid "Search terms"
+msgstr "Termes de recherche"
+
+#. translators: %s: name of the metric or setting explained by the help bubble.
+#: src/admin/components/HelpTip/index.js
+msgid "Help: %s"
+msgstr "Aide : %s"
 
 #: src/admin/components/HourlyHeatmap/index.js
 msgid "No hourly details available for this page."
@@ -1136,10 +1241,51 @@ msgstr "Aucun détail horaire disponible pour cette page."
 msgid "Hourly activity heatmap by day and hour"
 msgstr "Carte de chaleur de l’activité horaire par jour et par heure"
 
+#: src/admin/components/HourlyHeatmap/index.js
+msgid "Total"
+msgstr "Total"
+
 #. translators: 1: weekday name, 2: hour such as 13:00, 3: metric label and value such as "Page views: 47".
 #: src/admin/components/HourlyHeatmap/index.js
 msgid "Busiest slot: %1$s, %2$s (%3$s)"
 msgstr "Créneau le plus actif : %1$s, %2$s (%3$s)"
+
+#: src/admin/components/KpiBand/index.js
+msgid "Loading KPIs…"
+msgstr "Chargement des KPI…"
+
+#. translators: %s: Searched text.
+#: src/admin/components/ListDataViews/index.js
+msgid "Nothing for “%s”"
+msgstr "Rien pour « %s »"
+
+#: src/admin/components/ListDataViews/index.js
+msgid "Nothing with these filters"
+msgstr "Rien avec ces filtres"
+
+#: src/admin/components/ListDataViews/index.js
+msgid "Clear the filters"
+msgstr "Effacer les filtres"
+
+#: src/admin/components/ListDataViews/index.js
+#: src/admin/components/SettingsScreen/index.js
+msgid "Clear the search"
+msgstr "Effacer la recherche"
+
+#. translators: %s: active real-time visitor count.
+#: src/admin/components/LiveCounter/index.js
+msgid "%s visitor right now"
+msgid_plural "%s visitors right now"
+msgstr[0] "%s visiteur en ce moment"
+msgstr[1] "%s visiteurs en ce moment"
+
+#: src/admin/components/LiveCounter/index.js
+msgid "Real-time visitors"
+msgstr "Visiteurs en temps réel"
+
+#: src/admin/components/LiveCounter/index.js
+msgid "right now"
+msgstr "en ce moment"
 
 #: src/admin/components/MetricTrend/index.js
 msgid "New"
@@ -1216,7 +1362,7 @@ msgstr "Dernière activité"
 #: src/admin/components/ReferrerLabel/index.js
 #: src/admin/components/VisitorsDataView/index.js
 #: src/admin/free-stubs/OverviewPanel.js src/admin/lib/channelLabels.js
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
+#: src/admin/lib/referrerSources.js
 msgid "Direct"
 msgstr "Accès direct"
 
@@ -1250,16 +1396,6 @@ msgstr "Ouvrir la ligne"
 msgid "Open"
 msgstr "Ouvrir"
 
-#. translators: %s: Day of the previous period.
-#: src/admin/components/ReportDataView/index.js
-msgid "Change compared with %s."
-msgstr "Évolution par rapport au %s."
-
-#. translators: 1: First day of the previous period, 2: Last day of the previous period.
-#: src/admin/components/ReportDataView/index.js
-msgid "Change compared with the period from %1$s to %2$s."
-msgstr "Évolution par rapport à la période du %1$s au %2$s."
-
 #. translators: 1: Smallest value of the main metric in the previous period, 2: Name of the main metric column.
 #: src/admin/components/ReportDataView/index.js
 msgid "Rows compared with fewer than %1$s %2$s are not ranked here."
@@ -1279,54 +1415,109 @@ msgstr "Classement sur les %1$s premières lignes par %2$s."
 msgid "View all"
 msgstr "Tout voir"
 
-#: src/admin/components/ReportDataView/index.js
-#: src/admin/lib/dataviewsTranslations.js
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
-msgid "Search"
-msgstr "Rechercher"
+#: src/admin/components/SeriesChart/SeriesLegend.js
+msgid "Curves shown"
+msgstr "Courbes affichées"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Unable to save this choice. Please try again."
-msgstr "Impossible d’enregistrer ce choix. Réessayez."
+#: src/admin/components/SettingsScreen/index.js
+msgid "Find a setting"
+msgstr "Trouver un réglage"
+
+#. translators: %s: number of settings found by the search.
+#: src/admin/components/SettingsScreen/index.js
+msgid "%s setting found"
+msgid_plural "%s settings found"
+msgstr[0] "%s réglage trouvé"
+msgstr[1] "%s réglages trouvés"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "No setting found"
+msgstr "Aucun réglage trouvé"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "Settings sections"
+msgstr "Sections des réglages"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "Settings section"
+msgstr "Section des réglages"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "Try another word: the search reads the name and the explanation of every setting."
+msgstr "Essayez un autre mot : la recherche lit le nom et l’explication de chaque réglage."
+
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
+msgid "Advanced stats require consent: your site needs a consent banner (CMP)."
+msgstr "Les statistiques avancées nécessitent un consentement : votre site a besoin d’un bandeau de consentement (CMP)."
+
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
+msgid "No consent banner is needed for these statistics: only essential stats run."
+msgstr "Aucun bandeau de consentement n’est nécessaire pour ces statistiques : seules les statistiques essentielles fonctionnent."
+
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
+msgid "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site."
+msgstr "Cette réponse concerne uniquement BimBeau Privacy Analytics et ne constitue pas un avis juridique : les obligations dépendent aussi de votre pays et des autres outils de votre site."
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Role access"
+msgstr "Accès par rôle"
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+#: src/admin/panels/TopPagesListPanel.js
+msgid "Role"
+msgstr "Rôle"
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+msgid "Always allowed: administrators manage the plugin."
+msgstr "Toujours autorisé : les comptes administrateurs gèrent l’extension."
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+msgid "Only administrators can change who opens the Account page."
+msgstr "Seuls les comptes administrateurs peuvent choisir qui ouvre la page Compte."
+
+#. translators: %s: number of settings changed since the last save.
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "%s unsaved change"
+msgid_plural "%s unsaved changes"
+msgstr[0] "%s modification non enregistrée"
+msgstr[1] "%s modifications non enregistrées"
+
+#. translators: %s: time of the last save, for example 14:05.
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Saved at %s"
+msgstr "Enregistré à %s"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Saving…"
+msgstr "Enregistrement…"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Saved"
+msgstr "Enregistré"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Settings saved."
+msgstr "Réglages enregistrés."
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Save settings"
+msgstr "Enregistrer les réglages"
 
 #: src/admin/components/SetupWizard/index.js
 msgid "The GeoIP database could not be validated after download."
 msgstr "La base de données GeoIP n’a pas pu être validée après le téléchargement."
 
 #: src/admin/components/SetupWizard/index.js
-msgid "Unable to download the GeoIP database. Please try again."
-msgstr "Impossible de télécharger la base de données GeoIP. Réessayez."
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Unable to finish configuration. Please try again."
-msgstr "Impossible de terminer la configuration. Réessayez."
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Configure analytics tracking"
-msgstr "Configurer le suivi des statistiques"
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Install the local GeoIP database"
-msgstr "Installer la base de données GeoIP locale"
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Display referrer favicons"
-msgstr "Afficher les favicons des sites référents"
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Your configuration is ready"
-msgstr "Votre configuration est prête"
-
-#. translators: 1: current step number, 2: number of steps.
-#: src/admin/components/SetupWizard/index.js
-msgid "Step %1$d of %2$d"
-msgstr "Étape %1$d sur %2$d"
-
-#: src/admin/components/SetupWizard/index.js
 msgid "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them."
 msgstr "BimBeau Privacy Analytics stocke les statistiques dans votre installation WordPress. Les fonctionnalités externes facultatives restent inactives jusqu’à ce que vous les activiez explicitement."
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Enable advanced statistics"
 msgstr "Activer les statistiques avancées"
 
@@ -1363,14 +1554,75 @@ msgid "This feature is visual only and can be disabled later."
 msgstr "Cette fonctionnalité est uniquement visuelle et peut être désactivée ultérieurement."
 
 #: src/admin/components/SetupWizard/index.js
+msgid "Continue without geolocation?"
+msgstr "Continuer sans géolocalisation ?"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors."
+msgstr "Sans base de données GeoIP locale, BimBeau Privacy Analytics ne pourra pas déterminer l’origine géographique des visiteurs."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available."
+msgstr "Les pages vues, les visites et les sources de trafic continueront d’être mesurées, mais les informations sur les pays, les régions et les villes ne seront pas disponibles."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "You can download the GeoIP database later from the geolocation settings."
+msgstr "Vous pourrez télécharger la base de données GeoIP ultérieurement depuis les réglages de géolocalisation."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Continue without geolocation"
+msgstr "Continuer sans géolocalisation"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Return to the download"
+msgstr "Revenir au téléchargement"
+
+#: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Unable to save this choice. Please try again."
+msgstr "Impossible d’enregistrer ce choix. Réessayez."
+
+#: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Unable to download the GeoIP database. Please try again."
+msgstr "Impossible de télécharger la base de données GeoIP. Réessayez."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Unable to finish configuration. Please try again."
+msgstr "Impossible de terminer la configuration. Réessayez."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Configure analytics tracking"
+msgstr "Configurer le suivi des statistiques"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Install the local GeoIP database"
+msgstr "Installer la base de données GeoIP locale"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Display referrer favicons"
+msgstr "Afficher les favicons des sites référents"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Your configuration is ready"
+msgstr "Votre configuration est prête"
+
+#. translators: 1: current step number, 2: number of steps.
+#: src/admin/components/SetupWizard/index.js
+msgid "Step %1$d of %2$d"
+msgstr "Étape %1$d sur %2$d"
+
+#: src/admin/components/SetupWizard/index.js
 msgid "Advanced statistics:"
 msgstr "Statistiques avancées :"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Enabled"
 msgstr "Activées"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Disabled"
 msgstr "Désactivées"
 
@@ -1379,10 +1631,12 @@ msgid "Local GeoIP database:"
 msgstr "Base de données GeoIP locale :"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Installed"
 msgstr "Installée"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Not installed"
 msgstr "Non installée"
 
@@ -1416,6 +1670,7 @@ msgid "Download the GeoIP database and continue"
 msgstr "Télécharger la base de données GeoIP et continuer"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Continue without local geolocation"
 msgstr "Continuer sans géolocalisation locale"
 
@@ -1435,29 +1690,76 @@ msgstr "Terminer la configuration"
 msgid "Finish later"
 msgstr "Terminer plus tard"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Continue without geolocation?"
-msgstr "Continuer sans géolocalisation ?"
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Count page views"
+msgstr "Compter les pages vues"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors."
-msgstr "Sans base de données GeoIP locale, BimBeau Privacy Analytics ne pourra pas déterminer l’origine géographique des visiteurs."
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Already active, no consent required"
+msgstr "Déjà actif, aucun consentement requis"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available."
-msgstr "Les pages vues, les visites et les sources de trafic continueront d’être mesurées, mais les informations sur les pays, les régions et les villes ne seront pas disponibles."
+#: src/admin/components/SetupWizard/SetupChecklist.js
+#: src/admin/panels/SettingsPanel.js
+msgid "Advanced stats"
+msgstr "Statistiques avancées"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "You can download the GeoIP database later from the geolocation settings."
-msgstr "Vous pourrez télécharger la base de données GeoIP ultérieurement depuis les réglages de géolocalisation."
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Visit path and time spent, after consent"
+msgstr "Parcours de visite et temps passé, après consentement"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Continue without geolocation"
-msgstr "Continuer sans géolocalisation"
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Keep essential statistics only"
+msgstr "Garder uniquement les statistiques essentielles"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Return to the download"
-msgstr "Revenir au téléchargement"
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Visitor map"
+msgstr "Carte des visiteurs"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Visitor countries, from a database kept on your server"
+msgstr "Pays des visiteurs, à partir d’une base gardée sur votre serveur"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Download the GeoIP database"
+msgstr "Télécharger la base de données GeoIP"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Referring site icons"
+msgstr "Icônes des sites référents"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Icons kept on your server"
+msgstr "Icônes gardées sur votre serveur"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Show the icons"
+msgstr "Afficher les icônes"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Continue without the icons"
+msgstr "Continuer sans les icônes"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Everything is ready"
+msgstr "Tout est prêt"
+
+#. translators: 1: number of settled points, 2: number of points.
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "%1$d of %2$d"
+msgstr "%1$d sur %2$d"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Finish the setup"
+msgstr "Terminer la configuration"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Open the assistant"
+msgstr "Ouvrir l’assistant"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Hide this list. The assistant stays available in the settings."
+msgstr "Masquer cette liste. L’assistant reste disponible dans les réglages."
 
 #: src/admin/components/VisitorsDataView/index.js
 #: src/admin/lib/locationLabel.js src/admin/panels/RealtimePanel.js
@@ -1583,6 +1885,11 @@ msgstr[1] "%s villes"
 msgid "%1$s: %2$s visits"
 msgstr "%1$s : %2$s visites"
 
+#. translators: 1: location label, 2: visit count.
+#: src/admin/components/WorldMap/index.js
+msgid "%1$s: %2$s visits (approximate country area)"
+msgstr "%1$s : %2$s visites (zone approximative du pays)"
+
 #: src/admin/components/WorldMap/index.js
 msgid "Zoom in map"
 msgstr "Zoomer sur la carte"
@@ -1595,14 +1902,13 @@ msgstr "Dézoomer sur la carte"
 msgid "Reset map zoom"
 msgstr "Réinitialiser le zoom"
 
-#. translators: 1: location label, 2: visit count.
-#: src/admin/components/WorldMap/index.js
-msgid "%1$s: %2$s visits (approximate country area)"
-msgstr "%1$s : %2$s visites (zone approximative du pays)"
-
 #: src/admin/components/WorldMap/index.js
 msgid "City data is available for the selected period, but none of the cities have usable coordinates yet."
 msgstr "Des données de villes sont disponibles pour la période sélectionnée, mais aucune ville n’a encore de coordonnées exploitables."
+
+#: src/admin/components/WorldMap/index.js
+msgid "World map"
+msgstr "Carte du monde"
 
 #: src/admin/components/WorldMap/index.js
 msgid "No geolocated visits are available. Check your geolocation settings to start collecting city data."
@@ -1617,10 +1923,9 @@ msgstr "Aucune visite géolocalisée n’est disponible. Vérifiez vos réglages
 msgid "%s visitors"
 msgstr "%s visiteurs"
 
-#. translators: %s: share of total visitors.
 #: src/admin/components/WorldMap/index.js
-msgid "%s of total visitors"
-msgstr "%s du total des visiteurs"
+msgid "No visitors"
+msgstr "Aucun visiteur"
 
 #. translators: %s: visit count.
 #: src/admin/components/WorldMap/index.js
@@ -1628,12 +1933,12 @@ msgid "%s visits"
 msgstr "%s visites"
 
 #: src/admin/components/WorldMap/index.js
-msgid "World map"
-msgstr "Carte du monde"
-
-#: src/admin/components/WorldMap/index.js
 msgid "Loading world map"
 msgstr "Chargement de la carte du monde"
+
+#: src/admin/components/WorldMap/index.js
+msgid "This country is too small to be drawn on this map."
+msgstr "Ce pays est trop petit pour être dessiné sur cette carte."
 
 #: src/admin/components/WorldMap/index.js
 #: src/admin/lib/dataviewsTranslations.js
@@ -1648,6 +1953,14 @@ msgstr "Commandes de zoom de la carte"
 msgid "Map legend"
 msgstr "Légende de la carte"
 
+#: src/admin/free-stubs/OverviewPanel.js
+msgid "Top referrers"
+msgstr "Principaux sites référents"
+
+#: src/admin/free-stubs/OverviewPanel.js
+msgid "No referrers available."
+msgstr "Aucun site référent disponible."
+
 #: src/admin/free-stubs/OverviewPanel.js src/admin/panels/TopPagesListPanel.js
 msgid "Url"
 msgstr "URL"
@@ -1661,16 +1974,8 @@ msgid "No popular pages available."
 msgstr "Aucune page populaire disponible."
 
 #: src/admin/free-stubs/OverviewPanel.js
-msgid "Top referrers"
-msgstr "Principaux sites référents"
-
-#: src/admin/free-stubs/OverviewPanel.js
-msgid "No referrers available."
-msgstr "Aucun site référent disponible."
-
-#: src/admin/free-stubs/OverviewPanel.js
-msgid "Hourly heatmap global"
-msgstr "Carte de chaleur horaire globale"
+msgid "Page views by day and hour"
+msgstr "Pages vues par jour et par heure"
 
 #: src/admin/free-stubs/OverviewPanel.js
 msgid "Global hourly heatmap by day and hour"
@@ -2186,6 +2491,247 @@ msgstr "Page d’accueil"
 msgid "Unknown page"
 msgstr "Page inconnue"
 
+#. translators: %s: acquisition channel, such as Paid search.
+#: src/admin/lib/referrerSources.js
+msgid "%s (site not shared)"
+msgstr "%s (site non transmis)"
+
+#: src/admin/lib/settingsIndex.js
+msgid "General"
+msgstr "Général"
+
+#: src/admin/lib/settingsIndex.js
+msgid "Tracking & privacy"
+msgstr "Suivi et confidentialité"
+
+#: src/admin/lib/settingsIndex.js
+msgid "Maintenance"
+msgstr "Maintenance"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Account"
+msgstr "Compte"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Display referring site favicons"
+msgstr "Afficher les favicons des sites référents"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "When disabled, a local generic icon is displayed and no referrer domain is contacted for favicons."
+msgstr "Lorsque cette option est désactivée, une icône générique locale est affichée et aucun domaine référent n’est contacté pour récupérer un favicon."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Configuration assistant"
+msgstr "Assistant de configuration"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Restart the assistant from the first step to review the plugin's main settings. Your current settings are preserved and can be changed during the different steps."
+msgstr "Recommencez l’assistant depuis la première étape pour revoir les principaux réglages de l’extension. Vos réglages actuels sont conservés et peuvent être modifiés au cours des différentes étapes."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Enable advanced stats after consent"
+msgstr "Activer les statistiques avancées après consentement"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Your CMP must block it until Statistics / Analytics consent is given."
+msgstr "Votre CMP doit bloquer ce script jusqu’à l’obtention du consentement Statistiques / Analyse."
+
+#: src/admin/lib/settingsIndex.js
+msgid "Privacy"
+msgstr "Confidentialité"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Essential stats"
+msgstr "Statistiques essentielles"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "CMP setup"
+msgstr "Configuration CMP"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Script ID:"
+msgstr "ID du script :"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "WordPress handle:"
+msgstr "Identifiant WordPress :"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Respect DNT / GPC"
+msgstr "Respecter DNT / GPC"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Stop measurement when the visitor’s browser sends a Do Not Track or Global Privacy Control signal."
+msgstr "Arrêter la mesure lorsque le navigateur du visiteur envoie un signal Do Not Track ou Global Privacy Control."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Visitor activity window"
+msgstr "Fenêtre d’activité des visiteurs"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours)."
+msgstr "Définit pendant combien de temps l’activité d’un même visiteur peut rester regroupée dans un seul enregistrement. Après cette période d’inactivité, BimBeau Privacy Analytics crée un nouvel enregistrement. Plage : de 300 à 86 400 secondes (de 5 minutes à 24 heures)."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Visit measurement"
+msgstr "Mesure des visites"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Clean URL query parameters"
+msgstr "Nettoyer les paramètres de requête des URL"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "URLs & campaigns"
+msgstr "URL et campagnes"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Allowed query parameters"
+msgstr "Paramètres de requête autorisés"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation)."
+msgstr "Liste des clés de requête autorisées, séparées par des virgules (utilisée pour le suivi des URL et l’agrégation UTM)."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Temporary detailed events retention (days)"
+msgstr "Durée de conservation des évènements détaillés temporaires (en jours)"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Used mainly for real-time and diagnostics. Not related to Debug mode."
+msgstr "Utilisés principalement pour le temps réel et les diagnostics. Sans lien avec le mode de débogage."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Data retention"
+msgstr "Conservation des données"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Report details retention"
+msgstr "Durée de conservation des détails des rapports"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details."
+msgstr "Conserve les dimensions détaillées des rapports : pages, sites référents, pays, appareils et détails sur les visiteurs."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Long-term totals retention"
+msgstr "Durée de conservation des totaux à long terme"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire."
+msgstr "Conserve des totaux quotidiens anonymes pour les KPI du tableau de bord et le graphique pages vues/visiteurs après l’expiration des détails."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Automatic cleanup frequency"
+msgstr "Fréquence de nettoyage automatique"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Defines how often WordPress checks for expired analytics data."
+msgstr "Définit la fréquence à laquelle WordPress vérifie si des données de statistiques ont dépassé leur durée de conservation."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Exclusions"
+msgstr "Exclusions"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Select roles to exclude from tracking. Select all roles to ignore all logged-in users."
+msgstr "Sélectionnez les rôles à exclure du suivi. Sélectionnez tous les rôles pour ignorer tous les comptes connectés."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Excluded paths"
+msgstr "Chemins exclus"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Listed pages are no longer counted after you save. Statistics already recorded do not change."
+msgstr "Les pages listées ne sont plus comptées après l’enregistrement. Les statistiques déjà enregistrées ne changent pas."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Debug mode"
+msgstr "Mode de débogage"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Writes detailed diagnostic logs to the console and to wp-content/debug.log when WordPress debug logging is enabled."
+msgstr "Écrit des journaux de diagnostic détaillés dans la console et dans wp-content/debug.log lorsque la journalisation de débogage WordPress est activée."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Geolocation source"
+msgstr "Source de géolocalisation"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "The local database works without external requests during tracking. The MaxMind API requires your credentials."
+msgstr "La base locale fonctionne sans requête externe pendant le suivi. L’API MaxMind nécessite vos identifiants."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "MaxMind API"
+msgstr "API MaxMind"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "MaxMind Account ID"
+msgstr "Identifiant de compte MaxMind (Account ID)"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Numeric Account ID used for MaxMind API requests."
+msgstr "Identifiant de compte numérique (Account ID) utilisé pour les requêtes à l’API MaxMind."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "MaxMind License Key"
+msgstr "Clé de licence MaxMind (License Key)"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "License Key used for MaxMind API requests."
+msgstr "Clé de licence (License Key) utilisée pour les requêtes à l’API MaxMind."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Automatic updates"
+msgstr "Mises à jour automatiques"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "GeoLite local database download frequency."
+msgstr "Fréquence de téléchargement de la base de données GeoLite locale."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Manual update"
+msgstr "Mise à jour manuelle"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Immediately download the latest GeoLite database."
+msgstr "Téléchargez immédiatement la dernière version de la base GeoLite."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "GeoIP database status"
+msgstr "État de la base GeoIP"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Run cleanup now"
+msgstr "Nettoyer maintenant"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Run retention cleanup immediately to remove only data older than the configured retention window."
+msgstr "Exécuter immédiatement le nettoyage des données arrivées à expiration afin de supprimer uniquement celles qui dépassent la durée de conservation configurée."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Cleanup actions"
+msgstr "Actions de nettoyage"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Delete plugin tables on uninstall"
+msgstr "Supprimer les tables de l’extension lors de la désinstallation"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database."
+msgstr "Lorsque cette option est activée, la désinstallation de BimBeau Privacy Analytics supprime de la base de données WordPress toutes les tables de statistiques de l’extension."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Delete all analytics data"
+msgstr "Supprimer toutes les statistiques"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries."
+msgstr "Supprimer toutes les données agrégées des KPI, les données détaillées sur les visiteurs et les entrées des journaux bruts."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Sensitive actions"
+msgstr "Actions sensibles"
+
 #: src/admin/panels/AcquisitionPanel.js
 msgid "Traffic share"
 msgstr "Part du trafic"
@@ -2206,6 +2752,10 @@ msgstr "Aucune donnée de canal d’acquisition n’est disponible pour cette p�
 #: src/admin/panels/AcquisitionPanel.js
 msgid "Total visits: %s"
 msgstr "Total des visites : %s"
+
+#: src/admin/panels/AcquisitionPanel.js
+msgid "Some columns are hidden while the details are open."
+msgstr "Certaines colonnes sont masquées tant que le détail est ouvert."
 
 #: src/admin/panels/AcquisitionPanel.js
 msgid "Select a channel to see where its visits come from."
@@ -2241,21 +2791,6 @@ msgstr "Drapeau de pays inconnu"
 #: src/admin/panels/GeoCountriesPanel.js
 msgid "Flag of %s"
 msgstr "Drapeau de %s"
-
-#. translators: %s: number of countries.
-#: src/admin/panels/GeoCountriesPanel.js
-msgid "%s country"
-msgid_plural "%s countries"
-msgstr[0] "%s pays"
-msgstr[1] "%s pays"
-
-#: src/admin/panels/GeoCountriesPanel.js
-msgid "Top countries"
-msgstr "Principaux pays"
-
-#: src/admin/panels/GeoCountriesPanel.js
-msgid "Countries"
-msgstr "Pays"
 
 #: src/admin/panels/GeoCountriesPanel.js
 msgid "Legacy visits"
@@ -2300,14 +2835,6 @@ msgstr "Aucune visite dans la fenêtre d’activité actuelle."
 #: src/admin/panels/SearchTermsPanel.js
 msgid "Without results"
 msgstr "Sans résultat"
-
-#: src/admin/panels/SearchTermsPanel.js
-msgid "Results"
-msgstr "Résultats"
-
-#: src/admin/panels/SearchTermsPanel.js
-msgid "Search terms"
-msgstr "Termes de recherche"
 
 #: src/admin/panels/SearchTermsPanel.js
 msgid "Search term"
@@ -2386,6 +2913,10 @@ msgid "Interactions"
 msgstr "Interactions"
 
 #: src/admin/panels/SettingsPanel.js
+msgid "Location"
+msgstr "Localisation"
+
+#: src/admin/panels/SettingsPanel.js
 msgid "Data scope list"
 msgstr "Liste des périmètres de données"
 
@@ -2397,10 +2928,6 @@ msgstr "Saisissez des chemins de page comme %s, pas des adresses web complètes.
 #: src/admin/panels/SettingsPanel.js
 msgid "Unable to load the GeoIP database status."
 msgstr "Impossible de charger l’état de la base GeoIP."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Settings saved."
-msgstr "Réglages enregistrés."
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Error while saving."
@@ -2472,36 +2999,12 @@ msgid "Access to the plugin Contact page."
 msgstr "Accès à la page Contact de l’extension."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Account"
-msgstr "Compte"
-
-#: src/admin/panels/SettingsPanel.js
 msgid "Access to the plugin Account page: plan, expiry and renewal."
 msgstr "Accès à la page Compte de l’extension : offre, expiration et renouvellement."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "General"
-msgstr "Général"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Tracking & privacy"
-msgstr "Suivi et confidentialité"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Maintenance"
-msgstr "Maintenance"
-
-#: src/admin/panels/SettingsPanel.js
 msgid "Loading settings…"
 msgstr "Chargement des réglages…"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Role access"
-msgstr "Accès par rôle"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page."
-msgstr "Les comptes administrateurs conservent un accès complet. Sélectionnez les rôles supplémentaires qui peuvent ouvrir les pages de statistiques, les réglages de l’extension, la page Contact ou la page Compte."
 
 #: src/admin/panels/SettingsPanel.js
 msgid "No additional roles available."
@@ -2512,44 +3015,81 @@ msgid "The license key, site keys, billing and invoices stay hidden for these ro
 msgstr "La clé de licence, les clés du site, la facturation et les factures restent masquées pour ces rôles. Seuls les comptes administrateurs peuvent modifier la licence ou l’offre."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Configure the geolocation source and GeoIP database updates."
-msgstr "Configurez la source de géolocalisation et la mise à jour de la base GeoIP."
+msgid "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports."
+msgstr "Autorise BimBeau Privacy Analytics à récupérer les favicons des sites référents, à les valider côté serveur, puis à afficher les copies locales mises en cache dans les rapports."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Geolocation source"
-msgstr "Source de géolocalisation"
+msgid "Restart the assistant"
+msgstr "Recommencer l’assistant"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "No consent required"
+msgstr "Aucun consentement requis"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Limited audience stats only. No ads, no cross-site tracking, no third-party reuse."
+msgstr "Statistiques d’audience limitées. Aucune publicité, aucun suivi intersite et aucune réutilisation par des tiers."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Script:"
+msgstr "Script :"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Requires consent"
+msgstr "Nécessite un consentement"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Adds detailed visit insights after consent."
+msgstr "Ajoute des informations détaillées sur les visites après l’obtention du consentement."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Technical details"
+msgstr "Détails techniques"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Script to block:"
+msgstr "Script à bloquer :"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "What is a CMP?"
+msgstr "Qu’est-ce qu’une CMP ?"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "A CMP manages cookie consent on your website. It shows the cookie banner, stores visitor choices, and allows or blocks analytics scripts based on consent."
+msgstr "Une CMP gère le consentement aux cookies sur votre site. Elle affiche la bannière de consentement, enregistre les choix des visiteurs et autorise ou bloque les scripts de statistiques selon le consentement."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Examples:"
+msgstr "Exemples :"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "In your CMP, block the BimBeau Privacy Analytics advanced stats script until the Statistics or Analytics purpose is accepted."
+msgstr "Dans votre CMP, bloquez le script de statistiques avancées de BimBeau Privacy Analytics jusqu’à ce que la finalité Statistiques ou Analyse soit acceptée."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
+msgstr "Le nettoyage supprime définitivement les détails arrivés à expiration, tandis que les totaux à long terme restent disponibles jusqu’à la fin de leur propre durée de conservation."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "No roles available."
+msgstr "Aucun rôle disponible."
+
+#. translators: 1: example page path, 2: example page path below the first one.
+#: src/admin/panels/SettingsPanel.js
+msgid "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s."
+msgstr "Un chemin de page par ligne, par exemple %1$s. La casse, la barre oblique finale et la chaîne de requête sont ignorées. Aucun caractère générique : %1$s n’exclut pas %2$s."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Debug"
+msgstr "Débogage"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Local GeoLite database — recommended"
 msgstr "Base GeoLite locale — recommandée"
 
 #: src/admin/panels/SettingsPanel.js
-msgid "MaxMind API"
-msgstr "API MaxMind"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "The local database works without external requests during tracking. The MaxMind API requires your credentials."
-msgstr "La base locale fonctionne sans requête externe pendant le suivi. L’API MaxMind nécessite vos identifiants."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "MaxMind Account ID"
-msgstr "Identifiant de compte MaxMind (Account ID)"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Numeric Account ID used for MaxMind API requests."
-msgstr "Identifiant de compte numérique (Account ID) utilisé pour les requêtes à l’API MaxMind."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "MaxMind License Key"
-msgstr "Clé de licence MaxMind (License Key)"
-
-#: src/admin/panels/SettingsPanel.js
 msgid "A license key is saved. Leave this field empty to keep it or enter a new key to replace it."
 msgstr "Une clé de licence est enregistrée. Laissez ce champ vide pour la conserver ou saisissez une nouvelle clé pour la remplacer."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "License Key used for MaxMind API requests."
-msgstr "Clé de licence (License Key) utilisée pour les requêtes à l’API MaxMind."
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Remove the saved license key"
@@ -2560,32 +3100,8 @@ msgid "Test MaxMind connection"
 msgstr "Tester la connexion MaxMind"
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Automatic updates"
-msgstr "Mises à jour automatiques"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "GeoLite local database download frequency."
-msgstr "Fréquence de téléchargement de la base de données GeoLite locale."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "No automatic download will be performed."
-msgstr "Aucun téléchargement automatique ne sera effectué."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Manual update"
-msgstr "Mise à jour manuelle"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Immediately download the latest GeoLite database."
-msgstr "Téléchargez immédiatement la dernière version de la base GeoLite."
-
-#: src/admin/panels/SettingsPanel.js
 msgid "Update now"
 msgstr "Mettre à jour maintenant"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "GeoIP database status"
-msgstr "État de la base GeoIP"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Last updated"
@@ -2598,10 +3114,6 @@ msgstr "Prochaine mise à jour"
 #: src/admin/panels/SettingsPanel.js
 msgid "Size"
 msgstr "Taille"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Technical details"
-msgstr "Détails techniques"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Last attempt"
@@ -2630,307 +3142,6 @@ msgstr "Les téléchargements contactent un service externe et enregistrent la b
 #: src/admin/panels/SettingsPanel.js
 msgid "Activation remains non-blocking when the local database is temporarily unavailable."
 msgstr "L’activation reste non bloquante lorsque la base de données locale est temporairement indisponible."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Privacy"
-msgstr "Confidentialité"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced stats require consent"
-msgstr "Les statistiques avancées nécessitent un consentement"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential stats only"
-msgstr "Statistiques essentielles uniquement"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent."
-msgstr "Les statistiques essentielles fonctionnent sans consentement. Les statistiques avancées fonctionnent uniquement après le consentement Statistiques / Analyse."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential stats"
-msgstr "Statistiques essentielles"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "No consent required"
-msgstr "Aucun consentement requis"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Limited audience stats only. No ads, no cross-site tracking, no third-party reuse."
-msgstr "Statistiques d’audience limitées. Aucune publicité, aucun suivi intersite et aucune réutilisation par des tiers."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential data"
-msgstr "Données essentielles"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Script:"
-msgstr "Script :"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced stats"
-msgstr "Statistiques avancées"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Requires consent"
-msgstr "Nécessite un consentement"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Adds detailed visit insights after consent."
-msgstr "Ajoute des informations détaillées sur les visites après l’obtention du consentement."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Enable advanced stats after consent"
-msgstr "Activer les statistiques avancées après consentement"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Your CMP must block it until Statistics / Analytics consent is given."
-msgstr "Votre CMP doit bloquer ce script jusqu’à l’obtention du consentement Statistiques / Analyse."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced data"
-msgstr "Données avancées"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "CMP setup"
-msgstr "Configuration CMP"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Block the advanced stats script until Statistics / Analytics consent is given."
-msgstr "Bloquer le script de statistiques avancées jusqu’à l’obtention du consentement Statistiques / Analyse."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Script to block:"
-msgstr "Script à bloquer :"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Alternative selectors:"
-msgstr "Sélecteurs alternatifs :"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Script ID:"
-msgstr "ID du script :"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "WordPress handle:"
-msgstr "Identifiant WordPress :"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "What is a CMP?"
-msgstr "Qu’est-ce qu’une CMP ?"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "A CMP manages cookie consent on your website. It shows the cookie banner, stores visitor choices, and allows or blocks analytics scripts based on consent."
-msgstr "Une CMP gère le consentement aux cookies sur votre site. Elle affiche la bannière de consentement, enregistre les choix des visiteurs et autorise ou bloque les scripts de statistiques selon le consentement."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Examples:"
-msgstr "Exemples :"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "In your CMP, block the BimBeau Privacy Analytics advanced stats script until the Statistics or Analytics purpose is accepted."
-msgstr "Dans votre CMP, bloquez le script de statistiques avancées de BimBeau Privacy Analytics jusqu’à ce que la finalité Statistiques ou Analyse soit acceptée."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats."
-msgstr "Les statistiques avancées sont désactivées. BimBeau Privacy Analytics utilisera uniquement les statistiques essentielles."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Respect DNT / GPC"
-msgstr "Respecter DNT / GPC"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Stop measurement when the visitor’s browser sends a Do Not Track or Global Privacy Control signal."
-msgstr "Arrêter la mesure lorsque le navigateur du visiteur envoie un signal Do Not Track ou Global Privacy Control."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Visit measurement"
-msgstr "Mesure des visites"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity."
-msgstr "Définit pendant combien de temps l’activité d’un visiteur peut rester regroupée dans un même enregistrement avant qu’un nouvel enregistrement soit créé après une période d’inactivité."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Visitor activity window"
-msgstr "Fenêtre d’activité des visiteurs"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours)."
-msgstr "Définit pendant combien de temps l’activité d’un même visiteur peut rester regroupée dans un seul enregistrement. Après cette période d’inactivité, BimBeau Privacy Analytics crée un nouvel enregistrement. Plage : de 300 à 86 400 secondes (de 5 minutes à 24 heures)."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "URLs & campaigns"
-msgstr "URL et campagnes"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution."
-msgstr "Contrôlez le nettoyage des URL et conservez uniquement les paramètres de requête de campagne qui doivent rester disponibles pour l’attribution."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Clean URL query parameters"
-msgstr "Nettoyer les paramètres de requête des URL"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Remove query parameters from tracked URLs."
-msgstr "Retirer les paramètres de requête des URL suivies."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Allowed query parameters"
-msgstr "Paramètres de requête autorisés"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation)."
-msgstr "Liste des clés de requête autorisées, séparées par des virgules (utilisée pour le suivi des URL et l’agrégation UTM)."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Data retention"
-msgstr "Conservation des données"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
-msgstr "Choisissez combien de temps conserver les évènements détaillés temporaires, les détails des rapports et les totaux longue durée, puis la fréquence du nettoyage automatique."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Temporary detailed events retention (days)"
-msgstr "Durée de conservation des évènements détaillés temporaires (en jours)"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Used mainly for real-time and diagnostics. Not related to Debug mode."
-msgstr "Utilisés principalement pour le temps réel et les diagnostics. Sans lien avec le mode de débogage."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Report details retention"
-msgstr "Durée de conservation des détails des rapports"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details."
-msgstr "Conserve les dimensions détaillées des rapports : pages, sites référents, pays, appareils et détails sur les visiteurs."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Long-term totals retention"
-msgstr "Durée de conservation des totaux à long terme"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire."
-msgstr "Conserve des totaux quotidiens anonymes pour les KPI du tableau de bord et le graphique pages vues/visiteurs après l’expiration des détails."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
-msgstr "Le nettoyage supprime définitivement les détails arrivés à expiration, tandis que les totaux à long terme restent disponibles jusqu’à la fin de leur propre durée de conservation."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Automatic cleanup frequency"
-msgstr "Fréquence de nettoyage automatique"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Defines how often WordPress checks for expired analytics data."
-msgstr "Définit la fréquence à laquelle WordPress vérifie si des données de statistiques ont dépassé leur durée de conservation."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Exclusions"
-msgstr "Exclusions"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Select roles to exclude from tracking. Select all roles to ignore all logged-in users."
-msgstr "Sélectionnez les rôles à exclure du suivi. Sélectionnez tous les rôles pour ignorer tous les comptes connectés."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "No roles available."
-msgstr "Aucun rôle disponible."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Excluded paths"
-msgstr "Chemins exclus"
-
-#. translators: 1: example page path, 2: example page path below the first one.
-#: src/admin/panels/SettingsPanel.js
-msgid "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s."
-msgstr "Un chemin de page par ligne, par exemple %1$s. La casse, la barre oblique finale et la chaîne de requête sont ignorées. Aucun caractère générique : %1$s n’exclut pas %2$s."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Listed pages are no longer counted after you save. Statistics already recorded do not change."
-msgstr "Les pages listées ne sont plus comptées après l’enregistrement. Les statistiques déjà enregistrées ne changent pas."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Debug"
-msgstr "Débogage"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log."
-msgstr "Activez les informations de diagnostic pour résoudre les problèmes liés aux évènements de suivi, à la détection des visiteurs en temps réel et aux données REST dans la console du navigateur et dans wp-content/debug.log."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Debug mode"
-msgstr "Mode de débogage"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Writes detailed diagnostic logs to the console and to wp-content/debug.log when WordPress debug logging is enabled."
-msgstr "Écrit des journaux de diagnostic détaillés dans la console et dans wp-content/debug.log lorsque la journalisation de débogage WordPress est activée."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Cleanup actions"
-msgstr "Actions de nettoyage"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Run retention cleanup immediately to remove only data older than the configured retention window."
-msgstr "Exécuter immédiatement le nettoyage des données arrivées à expiration afin de supprimer uniquement celles qui dépassent la durée de conservation configurée."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Run cleanup now"
-msgstr "Nettoyer maintenant"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Delete plugin tables on uninstall"
-msgstr "Supprimer les tables de l’extension lors de la désinstallation"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database."
-msgstr "Lorsque cette option est activée, la désinstallation de BimBeau Privacy Analytics supprime de la base de données WordPress toutes les tables de statistiques de l’extension."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Sensitive actions"
-msgstr "Actions sensibles"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries."
-msgstr "Supprimer toutes les données agrégées des KPI, les données détaillées sur les visiteurs et les entrées des journaux bruts."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Delete all analytics data"
-msgstr "Supprimer toutes les statistiques"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Referring site icons"
-msgstr "Icônes des sites référents"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Display referring site favicons"
-msgstr "Afficher les favicons des sites référents"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports."
-msgstr "Autorise BimBeau Privacy Analytics à récupérer les favicons des sites référents, à les valider côté serveur, puis à afficher les copies locales mises en cache dans les rapports."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "When disabled, a local generic icon is displayed and no referrer domain is contacted for favicons."
-msgstr "Lorsque cette option est désactivée, une icône générique locale est affichée et aucun domaine référent n’est contacté pour récupérer un favicon."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Configuration assistant"
-msgstr "Assistant de configuration"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Restart the assistant from the first step to review the plugin's main settings. Your current settings are preserved and can be changed during the different steps."
-msgstr "Recommencez l’assistant depuis la première étape pour revoir les principaux réglages de l’extension. Vos réglages actuels sont conservés et peuvent être modifiés au cours des différentes étapes."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Restart the assistant"
-msgstr "Recommencer l’assistant"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Save settings"
-msgstr "Enregistrer les réglages"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Confirm data purge"
@@ -3007,10 +3218,6 @@ msgstr "Pages vues des adresses qui ne correspondent à aucun article ni aucune 
 #: src/admin/panels/TopPagesListPanel.js
 msgid "Avatar"
 msgstr "Avatar"
-
-#: src/admin/panels/TopPagesListPanel.js
-msgid "Role"
-msgstr "Rôle"
 
 #: src/admin/panels/TopPagesListPanel.js
 msgid "Archives, search, blog home"
@@ -3114,19 +3321,6 @@ msgstr "Période précédente : %s"
 msgid "%s pt"
 msgstr "%s pt"
 
-#. translators: %s: page views count.
-#: src/admin/widgets/AudienceBreakdownCards/index.js
-#: src/admin/widgets/DeviceSplit/index.js
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "%s page view"
-msgid_plural "%s page views"
-msgstr[0] "%s page vue"
-msgstr[1] "%s pages vues"
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "Not identified"
-msgstr "Non identifié"
-
 #. translators: %s: page views with a known value for this card.
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Shares of the %s page views where this detail is known."
@@ -3138,32 +3332,36 @@ msgid "Based on %s tracked page views in the selected range."
 msgstr "D’après %s pages vues suivies sur la période sélectionnée."
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "No audience breakdowns available."
-msgstr "Aucune répartition d’audience disponible."
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "Loading audience breakdowns…"
-msgstr "Chargement des répartitions d’audience…"
+msgid "Not identified"
+msgstr "Non identifié"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Browser usage"
 msgstr "Utilisation des navigateurs"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "No browser usage available."
-msgstr "Aucune donnée d’utilisation des navigateurs disponible."
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Operating systems"
 msgstr "Systèmes d’exploitation"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "No operating system usage available."
-msgstr "Aucune donnée d’utilisation des systèmes d’exploitation disponible."
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Device usage breakdown"
 msgstr "Répartition par appareil"
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "Loading audience breakdowns…"
+msgstr "Chargement des répartitions d’audience…"
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "No audience breakdowns available."
+msgstr "Aucune répartition d’audience disponible."
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "No browser usage available."
+msgstr "Aucune donnée d’utilisation des navigateurs disponible."
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "No operating system usage available."
+msgstr "Aucune donnée d’utilisation des systèmes d’exploitation disponible."
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "No device usage available."
@@ -3188,10 +3386,6 @@ msgstr "Chargement de la répartition des appareils…"
 #: src/admin/widgets/OverviewKpis/index.js
 msgid "No overview metrics available."
 msgstr "Aucun indicateur de synthèse disponible."
-
-#: src/admin/widgets/OverviewKpis/index.js
-msgid "Loading KPIs…"
-msgstr "Chargement des KPI…"
 
 #. translators: %s: number of robots detected in the selected period.
 #: src/admin/widgets/OverviewKpis/index.js
@@ -3252,10 +3446,12 @@ msgstr "Du"
 msgid "To"
 msgstr "Au"
 
-#. translators: %s: date range of the comparison period.
+#. translators: 1: number of days of the chosen period, 2: date range of the period before it.
 #: src/admin/widgets/PeriodFilter/index.js
-msgid "Compared with %s"
-msgstr "Par rapport à %s"
+msgid "%1$s day, compared with %2$s"
+msgid_plural "%1$s days, compared with %2$s"
+msgstr[0] "%1$s jour, comparé à %2$s"
+msgstr[1] "%1$s jours, comparés à %2$s"
 
 #: src/admin/widgets/PeriodFilter/index.js
 msgid "Choose the last day of the period."
@@ -3266,6 +3462,11 @@ msgid "Apply"
 msgstr "Appliquer"
 
 #: src/admin/widgets/PeriodFilter/index.js
+msgid "Exact dates and other periods"
+msgstr "Dates exactes et autres périodes"
+
+#: src/admin/widgets/PeriodFilter/index.js
+#: src/admin/widgets/TimeseriesChart/index.js
 msgid "Previous period"
 msgstr "Période précédente"
 
@@ -3277,11 +3478,6 @@ msgstr "Période suivante"
 msgid "Period"
 msgstr "Période"
 
-#. translators: %s: acquisition channel, such as Paid search.
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
-msgid "%s (site not shared)"
-msgstr "%s (site non transmis)"
-
 #: src/admin/widgets/ReferrerSourcesTableCard/index.js
 msgid "Loading referring sites…"
 msgstr "Chargement des sites référents…"
@@ -3289,22 +3485,6 @@ msgstr "Chargement des sites référents…"
 #: src/admin/widgets/ReferrerSourcesTableCard/index.js
 msgid "No referring site data available."
 msgstr "Aucune donnée de site référent disponible."
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous page views"
-msgstr "Pages vues (période précédente)"
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous visitors"
-msgstr "Visiteurs (période précédente)"
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Prev. page views"
-msgstr "Pages vues (préc.)"
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Prev. visitors"
-msgstr "Visiteurs (préc.)"
 
 #: src/admin/widgets/TimeseriesChart/index.js
 msgid "Daily page views and visitors"
@@ -3330,13 +3510,6 @@ msgstr "Visiteurs par jour"
 msgid "Daily visitors line chart"
 msgstr "Graphique linéaire quotidien des visiteurs"
 
-#. translators: %s: visitors count.
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "%s visitor"
-msgid_plural "%s visitors"
-msgstr[0] "%s visiteur"
-msgstr[1] "%s visiteurs"
-
 #. translators: 1: formatted date, 2: current page views count, 3: current visitors count, 4: previous page views count, 5: previous visitors count
 #: src/admin/widgets/TimeseriesChart/index.js
 msgid "%1$s: Page views %2$s, Visitors %3$s, Previous page views %4$s, Previous visitors %5$s"
@@ -3347,40 +3520,27 @@ msgstr "%1$s : pages vues %2$s, visiteurs %3$s, pages vues (période précéden
 msgid "%1$s: Current %2$s, Previous %3$s"
 msgstr "%1$s : période actuelle %2$s, période précédente %3$s"
 
-#. translators: 1: formatted date, 2: page view count, 3: visitor count
+#. translators: %s: number of hours.
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "%1$s: %2$s, %3$s"
-msgstr "%1$s : %2$s, %3$s"
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s heure"
+msgstr[1] "%s heures"
 
-#. translators: 1: page view count
+#. translators: %s: number of days.
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "Page views: %1$s"
-msgstr "Pages vues : %1$s"
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s jour"
+msgstr[1] "%s jours"
 
-#. translators: 1: visitor count
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "Visitors: %1$s"
-msgstr "Visiteurs : %1$s"
+msgid "Apply to the whole page"
+msgstr "Appliquer à toute la page"
 
-#. translators: 1: previous page view count
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous page views: %1$s"
-msgstr "Pages vues (période précédente) : %1$s"
-
-#. translators: 1: previous visitor count
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous visitors: %1$s"
-msgstr "Visiteurs (période précédente) : %1$s"
-
-#. translators: 1: current metric count
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Current: %1$s"
-msgstr "Période actuelle : %1$s"
-
-#. translators: 1: previous metric count
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous: %1$s"
-msgstr "Période précédente : %1$s"
+msgid "Whole period"
+msgstr "Toute la période"
 
 #: src/admin/widgets/TimeseriesChart/index.js
 msgid "No data available for this period."

@@ -1,0 +1,36 @@
+.bbpa-sliding-tabs {
+	min-width: 0;
+}
+
+.bbpa-sliding-tabs [role="tablist"].has-sliding-indicator {
+	position: relative;
+}
+
+/* One line for the whole row: it slides and stretches to the selected tab. */
+.bbpa-sliding-tabs [role="tablist"].has-sliding-indicator::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 1px;
+	height: 2px;
+	background: var(--wp-admin-theme-color);
+	transform: translateX(var(--bbpa-tab-left, 0)) scaleX(var(--bbpa-tab-width, 0));
+	transform-origin: 0 100%;
+	transition: transform var(--bbpa-duration) var(--bbpa-ease);
+	pointer-events: none;
+}
+
+/* The line replaces the one each selected tab draws under itself. */
+.bbpa-admin-app .bbpa-sliding-tabs .has-sliding-indicator [role="tab"].is-active,
+.bbpa-admin-app .bbpa-sliding-tabs .has-sliding-indicator [role="tab"][aria-selected="true"] {
+	box-shadow: none;
+}
+
+.bbpa-admin-app .bbpa-sliding-tabs .has-sliding-indicator [role="tab"]::after {
+	display: none;
+}
+
+.bbpa-admin-app .bbpa-sliding-tabs [role="tab"] {
+	transition: color var(--bbpa-duration-fast), background-color var(--bbpa-duration-fast);
+}

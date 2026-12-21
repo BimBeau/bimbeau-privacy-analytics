@@ -1,4 +1,3 @@
-import { TabPanel } from '@wordpress/components';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -11,6 +10,7 @@ import useVisitorsHidePrivatePreference from '../hooks/useVisitorsHidePrivatePre
 import { isAdvancedStatsEnabled } from '../lib/adminConstants';
 import { getRangeFromSelection } from '../lib/date';
 import VisitorsTableCard from '../widgets/VisitorsTableCard';
+import SlidingTabPanel from '../components/SlidingTabPanel';
 
 const HUMANS_TAB = 'humans';
 const ROBOTS_TAB = 'robots';
@@ -138,9 +138,8 @@ const VisitorsPanel = ( { rangeSelection } ) => {
 			<BpaCard
 				className="bbpa-visitors-listings-card bbpa-dataviews-card"
 				bodyClassName="bbpa-listing-region bbpa-dataviews"
-				title={ __( 'Visitors', 'bimbeau-privacy-analytics' ) }
 			>
-				<TabPanel
+				<SlidingTabPanel
 					className="bbpa-visitors-tabs"
 					initialTabName={ getInitialTabName() }
 					tabs={ visitorsTabs }
@@ -152,7 +151,7 @@ const VisitorsPanel = ( { rangeSelection } ) => {
 							<HumanVisitorsTab range={ range } />
 						)
 					}
-				</TabPanel>
+				</SlidingTabPanel>
 			</BpaCard>
 		</div>
 	);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Tooltip } from '@wordpress/components';
 import { arrowRight } from '@wordpress/icons';
@@ -24,7 +24,10 @@ import useSharedPageLabelDisplay from '../../hooks/useSharedPageLabelDisplay';
 import { decodeHtmlEntities, formatNumber } from '../../lib/formatters';
 import { DATAVIEWS_PER_PAGE_SIZES } from '../../lib/dataviewsConfig';
 import { getViewFilterValue } from '../../lib/listFilters';
-import { formatDateStringForLocale, getPreviousRange } from '../../lib/date';
+import { useRequestedListSearch } from '../../lib/listSearch';
+import { foldText } from '../../lib/textMatch';
+import { isPhoneViewport } from '../../lib/viewport';
+import { getPreviousRange } from '../../lib/date';
 import { registerDataViewsTranslations } from '../../lib/dataviewsTranslations';
 import {
 	MIN_METRIC_FOR_RANKING,
@@ -34,20 +37,13 @@ import {
 	rankReportItems,
 } from '../../lib/reportRanking';
 
+const getRowId = ( row ) => row.id;
 
 // Rows of a summary card (`viewAllHref`).
 const SUMMARY_ROWS = 10;
 
 // Rows loaded at once when a list searches or ranks in the browser (the API accepts up to 1000).
 const BROWSER_SEARCH_MAX_ITEMS = 1000;
-
-// Case and accent insensitive comparison for browser searches ("etats" finds "États-Unis").
-const normalizeSearchText = ( value ) =>
-	String( value || '' )
-		.normalize( 'NFD' )
-		.replace( /[\u0300-\u036f]/g, '' )
-		.toLowerCase()
-		.trim();
 
 export const LABEL_FIELD = 'label';
 export const PAGE_TITLE_FIELD = 'page_title';
@@ -86,10 +82,9 @@ const HeaderWithHelp = ( { label, helpText } ) => (
 	<Tooltip text={ helpText }>
 		<span className="bbpa-report-table__metric-header">
 			<span>{ label }</span>
-			<span
-				className="dashicons dashicons-editor-help"
-				aria-hidden="true"
-			/>
+			<span className="bbpa-help-tip" aria-hidden="true">
+				?
+			</span>
 		</span>
 	</Tooltip>
 );
@@ -215,15 +210,18 @@ const getVisibleFields = ( {
 	leadingFieldIds = [],
 	extraFieldIds = [],
 	extraMetricValueKey,
+	isPhone = false,
 } ) => [
 	// A page list shows its title and address in the DataViews primary column instead.
 	...( supportsPageLabelToggle ? [] : [ LABEL_FIELD ] ),
-	// Columns about the row itself (its author) come before the numbers.
-	...leadingFieldIds,
+	// Columns about the row itself (its author) come before the numbers. On a phone only one column
+	// fits next to the label: it is the main number, and these ones come last.
+	...( isPhone ? [] : leadingFieldIds ),
 	metricKey,
 	...metricColumnIds,
 	...extraFieldIds,
 	...( extraMetricValueKey ? [ extraMetricValueKey ] : [] ),
+	...( isPhone ? leadingFieldIds : [] ),
 ];
 
 /**
@@ -240,6 +238,7 @@ const getVisibleFields = ( {
  * @param {string[]} options.extraFieldIds           Extra column ids.
  * @param {string}   options.extraMetricValueKey     Extra metric field id, or empty.
  * @param {boolean}  options.hasOpenField            Whether the Open column exists.
+ * @param {boolean}  options.isPhone                 Whether the list is read on a phone.
  * @return {string[]} Visible field ids.
  */
 export const getInitialReportFields = ( {
@@ -251,6 +250,7 @@ export const getInitialReportFields = ( {
 	extraFieldIds = [],
 	extraMetricValueKey,
 	hasOpenField = false,
+	isPhone = false,
 } ) => {
 	const defaultFields = getVisibleFields( {
 		supportsPageLabelToggle,
@@ -259,6 +259,7 @@ export const getInitialReportFields = ( {
 		leadingFieldIds,
 		extraFieldIds,
 		extraMetricValueKey,
+		isPhone,
 	} );
 
 	// Same order and hiding rules as the field definitions of the list.
@@ -274,6 +275,8 @@ export const getInitialReportFields = ( {
 		...( hasOpenField ? [ { id: 'open', enableHiding: false } ] : [] ),
 	] );
 };
+
+const getDefaultItemLabel = ( item ) => item?.label || '';
 
 /**
  * Report list (one label column and one or two metric columns) rendered with the WordPress
@@ -306,6 +309,8 @@ const ReportDataView = ( {
 	// Narrow cards (dashboard): the change stays in the metric cell instead of its own column.
 	inlineMetricChange = false,
 	getComparisonKey,
+	// Raw label of a row: the `label` of the endpoint by default.
+	getItemLabel = getDefaultItemLabel,
 	extraMetricLabel = '',
 	extraMetricHelpText = '',
 	extraMetricValueKey = '',
@@ -366,10 +371,13 @@ const ReportDataView = ( {
 	const resolvedColumnsStorageId =
 		columnsStorageId ||
 		`report_${ String( endpoint || '' ).replace( /^\/+/, '' ) }`;
+	const requestedSearch = useRequestedListSearch(
+		enableSearch && ! viewAllHref
+	);
 	const [ view, setView ] = useState( () => ( {
 		type: 'table',
 		page: 1,
-		search: '',
+		search: requestedSearch,
 		filters: [],
 		// Sort and items per page saved for the list, checked again by `getReportSortParams()`.
 		...getInitialListView(
@@ -390,6 +398,7 @@ const ReportDataView = ( {
 				.map( ( field ) => field.id ),
 			extraMetricValueKey: resolvedExtraMetricKey,
 			hasOpenField: showOpenButton && typeof getRowHref === 'function',
+			isPhone: isPhoneViewport(),
 		} ),
 		// Numbers are aligned to the end, with their header, so that digits line up.
 		layout: {
@@ -462,7 +471,7 @@ const ReportDataView = ( {
 					per_page: BROWSER_SEARCH_MAX_ITEMS,
 			  }
 			: { ...listParams, page: view.page, per_page: view.perPage },
-		{ namespace: ADMIN_CONFIG?.settings?.restNamespace }
+		{ namespace: ADMIN_CONFIG?.settings?.restNamespace, keepPreviousData: true }
 	);
 
 	const comparisonRange = useMemo(
@@ -489,8 +498,20 @@ const ReportDataView = ( {
 			{
 				namespace: ADMIN_CONFIG?.settings?.restNamespace,
 				enabled: showMetricTrend && Boolean( comparisonRange ),
+				keepPreviousData: true,
 			}
 		);
+	// The rows on screen stay until both periods have answered: a new value is never compared with
+	// the previous value of another period. The very first rows do not wait for the comparison.
+	const hasShownRows = useRef( false );
+	useEffect( () => {
+		if ( ! isLoading && data ) {
+			hasShownRows.current = true;
+		}
+	}, [ data, isLoading ] );
+	const isWaiting =
+		isLoading ||
+		( showMetricTrend && isComparisonLoading && hasShownRows.current );
 
 	// Only the first rows of the previous period are loaded: a row missing from them had no value
 	// only when they are the whole previous list; otherwise its previous value is unknown.
@@ -514,7 +535,7 @@ const ReportDataView = ( {
 			const key =
 				typeof getComparisonKey === 'function'
 					? getComparisonKey( item )
-					: item?.label || '';
+					: getItemLabel( item );
 			// An empty label is a real row (Direct in the referrer lists): compare it like the others.
 			if ( typeof key === 'string' ) {
 				values.set( key, Number( item?.[ metricValueKey ] || 0 ) );
@@ -525,6 +546,7 @@ const ReportDataView = ( {
 	}, [
 		comparisonData,
 		getComparisonKey,
+		getItemLabel,
 		isComparisonLoading,
 		metricValueKey,
 		showMetricTrend,
@@ -534,16 +556,16 @@ const ReportDataView = ( {
 		if ( ! isBrowserSearch ) {
 			return null;
 		}
-		const needle = normalizeSearchText( search );
+		const needle = foldText( search );
 		const getDisplayedLabel = ( item ) => {
-			const rawLabel = decodeHtmlEntities( item?.label || '' );
+			const rawLabel = decodeHtmlEntities( getItemLabel( item ) );
 			return formatLabel ? formatLabel( rawLabel, item ) : rawLabel;
 		};
 		const matches = ( data?.items || [] ).filter(
 			( item ) =>
 				browserFilters.every( ( filter ) => filter.matches( item, filter.value ) ) &&
-				[ decodeHtmlEntities( item?.label || '' ), getDisplayedLabel( item ) ].some(
-					( value ) => normalizeSearchText( value ).includes( needle )
+				[ decodeHtmlEntities( getItemLabel( item ) ), getDisplayedLabel( item ) ].some(
+					( value ) => foldText( value ).includes( needle )
 				)
 		);
 		if ( ! sortsByLabelInBrowser ) {
@@ -562,6 +584,7 @@ const ReportDataView = ( {
 		browserFilters,
 		data,
 		formatLabel,
+		getItemLabel,
 		isBrowserSearch,
 		search,
 		sortsByLabelInBrowser,
@@ -588,7 +611,7 @@ const ReportDataView = ( {
 				const key =
 					typeof getComparisonKey === 'function'
 						? getComparisonKey( item )
-						: item?.label || '';
+						: getItemLabel( item );
 				if ( comparisonValuesByKey.has( key ) ) {
 					return comparisonValuesByKey.get( key );
 				}
@@ -622,6 +645,7 @@ const ReportDataView = ( {
 		comparisonValuesByKey,
 		data,
 		getComparisonKey,
+		getItemLabel,
 		isComparisonComplete,
 		isComparisonLoading,
 		metricFallbackValueKey,
@@ -646,28 +670,59 @@ const ReportDataView = ( {
 			false
 		);
 	const favicons = useReferrerFavicons(
-		rawItems.map( ( item ) => item?.label || '' ),
+		rawItems.map( ( item ) => getItemLabel( item ) ),
 		faviconsEnabled,
 		rawItems.map( ( item ) => item?.favicon )
 	);
 
-	const rows = useMemo(
-		() =>
-			rawItems.map( ( item, index ) => {
-				const rawLabel = decodeHtmlEntities( item?.label || '' );
-				const formattedLabel = formatLabel
-					? formatLabel( rawLabel, item )
-					: rawLabel;
+	const rows = useMemo( () => {
+		const labelCounts = new Map();
+		const getPreviousValue = ( item ) => {
+			if ( ! showMetricTrend || isComparisonLoading ) {
+				return undefined;
+			}
+			const key =
+				typeof getComparisonKey === 'function'
+					? getComparisonKey( item )
+					: getItemLabel( item );
+			if ( comparisonValuesByKey.has( key ) ) {
+				return comparisonValuesByKey.get( key );
+			}
 
-				return {
-					id: `${ rawLabel || index }-${ index }`,
-					item,
-					label: formattedLabel || labelFallback,
-					pageTitle: decodeHtmlEntities( item?.page_title || '' ),
-				};
-			} ),
-		[ rawItems, formatLabel, labelFallback ]
-	);
+			return isComparisonComplete ? 0 : null;
+		};
+
+		return rawItems.map( ( item ) => {
+			const rawLabel = decodeHtmlEntities( getItemLabel( item ) );
+			const formattedLabel = formatLabel
+				? formatLabel( rawLabel, item )
+				: rawLabel;
+			// Same identifier wherever the row is ranked, so that it can be followed when it moves.
+			const occurrence = labelCounts.get( rawLabel ) || 0;
+			labelCounts.set( rawLabel, occurrence + 1 );
+
+			return {
+				id: `${ rawLabel || '-' }${ occurrence ? `#${ occurrence }` : '' }`,
+				item,
+				label: formattedLabel || labelFallback,
+				pageTitle: decodeHtmlEntities( item?.page_title || '' ),
+				// A row keeps what it is compared with: while the next period loads, the rows on
+				// screen still show the change and the scale of their own period.
+				previousValue: getPreviousValue( item ),
+				siblings: rawItems,
+			};
+		} );
+	}, [
+		comparisonValuesByKey,
+		formatLabel,
+		getComparisonKey,
+		getItemLabel,
+		isComparisonComplete,
+		isComparisonLoading,
+		labelFallback,
+		rawItems,
+		showMetricTrend,
+	] );
 
 	const seriesMaxValue = useMemo(
 		() =>
@@ -711,7 +766,7 @@ const ReportDataView = ( {
 						row.item,
 						row.item?.favicon ||
 							favicons.get(
-								normalizeReferrerHost( row.item?.label || '' )
+								normalizeReferrerHost( getItemLabel( row.item ) )
 							),
 						fullLabel
 				  )
@@ -802,25 +857,14 @@ const ReportDataView = ( {
 				  0;
 
 		const renderChange = ( row ) => {
-			if ( isComparisonLoading ) {
+			if ( row.previousValue === undefined ) {
 				return null;
-			}
-
-			const comparisonKey =
-				typeof getComparisonKey === 'function'
-					? getComparisonKey( row.item )
-					: row.item?.label || '';
-			let previousValue = null;
-			if ( comparisonValuesByKey.has( comparisonKey ) ) {
-				previousValue = comparisonValuesByKey.get( comparisonKey );
-			} else if ( isComparisonComplete ) {
-				previousValue = 0;
 			}
 
 			return (
 				<MetricTrend
 					value={ getRowMetricValue( row ) }
-					previousValue={ previousValue }
+					previousValue={ row.previousValue }
 				/>
 			);
 		};
@@ -932,7 +976,7 @@ const ReportDataView = ( {
 			getValue: ( { item: row } ) => field.getValue( row.item ),
 			render: ( { item: row } ) =>
 				field.render
-					? field.render( row.item, rawItems )
+					? field.render( row.item, row.siblings )
 					: field.getValue( row.item ),
 			enableHiding: true,
 			enableSorting: Boolean( field.sortable ),
@@ -1027,22 +1071,18 @@ const ReportDataView = ( {
 			...filterOnlyFields,
 		];
 	}, [
-		comparisonValuesByKey,
 		extraFields,
 		filterFields,
 		inlineMetricChange,
-		isComparisonComplete,
-		rawItems,
 		seriesMaxValue,
 		extraMetricHelpText,
 		extraMetricLabel,
 		favicons,
 		formatExtraMetricValue,
 		formatMetricValue,
-		getComparisonKey,
+		getItemLabel,
 		getRowClassName,
 		getRowHref,
-		isComparisonLoading,
 		labelHeader,
 		maxDisplayedLabelCharacters,
 		descriptionField,
@@ -1118,30 +1158,6 @@ const ReportDataView = ( {
 
 		setView( resetsPage ? { ...nextView, page: 1 } : nextView );
 	};
-
-	let comparisonNote = '';
-	if (
-		showMetricTrend &&
-		comparisonRange &&
-		( inlineMetricChange || view.fields.includes( CHANGE_FIELD ) )
-	) {
-		comparisonNote =
-			comparisonRange.start === comparisonRange.end
-				? sprintf(
-						/* translators: %s: Day of the previous period. */
-						__( 'Change compared with %s.', 'bimbeau-privacy-analytics' ),
-						formatDateStringForLocale( comparisonRange.start )
-				  )
-				: sprintf(
-						/* translators: 1: First day of the previous period, 2: Last day of the previous period. */
-						__(
-							'Change compared with the period from %1$s to %2$s.',
-							'bimbeau-privacy-analytics'
-						),
-						formatDateStringForLocale( comparisonRange.start ),
-						formatDateStringForLocale( comparisonRange.end )
-				  );
-	}
 
 	// Ranked columns say what the ranking left out: the rows under the threshold, and the rows
 	// beyond the loaded ones on a list longer than one capped page.
@@ -1236,8 +1252,8 @@ const ReportDataView = ( {
 				columnsStorageId={ resolvedColumnsStorageId }
 				fields={ fields }
 				data={ error ? [] : rows }
-				isLoading={ isLoading }
-				getItemId={ ( row ) => row.id }
+				isLoading={ isWaiting }
+				getItemId={ getRowId }
 				paginationInfo={ { totalItems, totalPages } }
 				defaultLayouts={ { table: {} } }
 				search={ enableSearch }
@@ -1254,11 +1270,11 @@ const ReportDataView = ( {
 					) : null
 				}
 			/>
-			{ footnote || comparisonNote || rankingNotes.length > 0 ? (
+			{ footnote || rankingNotes.length > 0 ? (
 				<p className="bbpa-report-table__footnote bbpa-report-dataview__footnote">
 					<FeatureIcon name="info" size={ 16 } />
 					<span>
-						{ [ footnote, comparisonNote, ...rankingNotes ]
+						{ [ footnote, ...rankingNotes ]
 							.filter( Boolean )
 							.join( ' ' ) }
 					</span>

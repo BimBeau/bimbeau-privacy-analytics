@@ -10,6 +10,9 @@
         "lang": "el_GR",
         "plural-forms": "nplurals=2; plural=(n != 1);"
       },
+      "%1$d of %2$d": [
+        "%1$d από %2$d"
+      ],
       "%1$d of %2$d Item": [
         "%1$d από %2$d στοιχείο",
         "%1$d από %2$d στοιχεία"
@@ -19,6 +22,10 @@
       ],
       "%1$dm %2$ds": [
         "%1$dλ %2$dδ"
+      ],
+      "%1$s day, compared with %2$s": [
+        "%1$s ημέρα, σε σύγκριση με %2$s",
+        "%1$s ημέρες, σε σύγκριση με %2$s"
       ],
       "%1$s – %2$s": [
         "%1$s – %2$s"
@@ -40,9 +47,6 @@
       ],
       "%1$s: %2$s visits (approximate country area)": [
         "%1$s: %2$s επισκέψεις (κατά προσέγγιση περιοχή χώρας)"
-      ],
-      "%1$s: %2$s, %3$s": [
-        "%1$s: %2$s, %3$s"
       ],
       "%1$s: Current %2$s, Previous %3$s": [
         "%1$s: Τρέχον %2$s, Προηγούμενο %3$s"
@@ -67,10 +71,6 @@
       "%s MB": [
         "%s MB"
       ],
-      "%s Visitor": [
-        "%s επισκέπτης",
-        "%s επισκέπτες"
-      ],
       "%s city": [
         "%s πόλη",
         "%s πόλεις"
@@ -78,6 +78,14 @@
       "%s country": [
         "%s χώρα",
         "%s χώρες"
+      ],
+      "%s day": [
+        "%s ημέρα",
+        "%s ημέρες"
+      ],
+      "%s hour": [
+        "%s ώρα",
+        "%s ώρες"
       ],
       "%s item": [
         "%s στοιχείο",
@@ -99,6 +107,22 @@
       ],
       "%s pt": [
         "%s μ."
+      ],
+      "%s result": [
+        "%s αποτέλεσμα",
+        "%s αποτελέσματα"
+      ],
+      "%s setting found": [
+        "Βρέθηκε %s ρύθμιση",
+        "Βρέθηκαν %s ρυθμίσεις"
+      ],
+      "%s unsaved change": [
+        "%s μη αποθηκευμένη αλλαγή",
+        "%s μη αποθηκευμένες αλλαγές"
+      ],
+      "%s visit": [
+        "%s επίσκεψη",
+        "%s επισκέψεις"
       ],
       "%s visitor": [
         "%s επισκέπτης",
@@ -222,12 +246,6 @@
       "Adds detailed visit insights after consent.": [
         "Προσθέτει λεπτομερείς πληροφορίες επισκέψεων μετά τη συναίνεση."
       ],
-      "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page.": [
-        "Οι διαχειριστές διατηρούν πλήρη πρόσβαση. Επιλέξτε επιπλέον ρόλους που μπορούν να ανοίγουν σελίδες αναλυτικών, ρυθμίσεις πρόσθετου, τη σελίδα Επικοινωνίας ή τη σελίδα Λογαριασμού."
-      ],
-      "Advanced data": [
-        "Προηγμένα δεδομένα"
-      ],
       "Advanced statistics add device details, screen resolution, active time, and other enriched information when available.": [
         "Τα προηγμένα στατιστικά στοιχεία προσθέτουν λεπτομέρειες συσκευής, ανάλυση οθόνης, ενεργό χρόνο και άλλες εμπλουτισμένες πληροφορίες όταν είναι διαθέσιμες."
       ],
@@ -236,9 +254,6 @@
       ],
       "Advanced stats": [
         "Προηγμένα στατιστικά"
-      ],
-      "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats.": [
-        "Τα προηγμένα στατιστικά είναι απενεργοποιημένα. Το BimBeau Privacy Analytics θα χρησιμοποιεί μόνο βασικά στατιστικά."
       ],
       "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it.": [
         "Τα προηγμένα στατιστικά είναι ενεργοποιημένα, αλλά η ετικέτα του script δεν υπάρχει πουθενά στο HTML της αρχικής σελίδας και δεν βρέθηκε CMP που θα μπορούσε να την κρατά. Ένα πρόσθετο προσωρινής αποθήκευσης ή βελτιστοποίησης την αφαιρεί."
@@ -252,8 +267,8 @@
       "Advanced stats never start: your CMP does not release the script after consent.": [
         "Τα προηγμένα στατιστικά δεν ξεκινούν ποτέ: το CMP σας δεν απελευθερώνει το script μετά τη συναίνεση."
       ],
-      "Advanced stats require consent": [
-        "Τα προηγμένα στατιστικά απαιτούν συναίνεση"
+      "Advanced stats require consent: your site needs a consent banner (CMP).": [
+        "Τα προηγμένα στατιστικά απαιτούν συναίνεση: ο ιστότοπός σας χρειάζεται banner συναίνεσης (CMP)."
       ],
       "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats.": [
         "Τα προηγμένα στατιστικά εκτελούνται πριν οι επισκέπτες δώσουν συναίνεση. Αποκλείστε το script στο CMP σας ή απενεργοποιήστε τα προηγμένα στατιστικά."
@@ -282,8 +297,11 @@
       "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports.": [
         "Επιτρέψτε στο BimBeau Privacy Analytics να επικοινωνεί με τομείς παραπομπής, να ανακτά επικυρωμένα εικονίδια από την πλευρά του διακομιστή και να προβάλλει αποθηκευμένα τοπικά αντίγραφα σε αναφορές."
       ],
-      "Alternative selectors:": [
-        "Εναλλακτικοί επιλογείς:"
+      "Already active, no consent required": [
+        "Ήδη ενεργό, δεν απαιτείται συναίνεση"
+      ],
+      "Always allowed: administrators manage the plugin.": [
+        "Πάντα επιτρέπεται: οι διαχειριστές διαχειρίζονται το πρόσθετο."
       ],
       "Analytics data purged.": [
         "Τα δεδομένα αναλυτικών εκκαθαρίστηκαν."
@@ -300,6 +318,9 @@
       ],
       "Apply": [
         "Εφαρμογή"
+      ],
+      "Apply to the whole page": [
+        "Εφαρμογή σε όλη τη σελίδα"
       ],
       "Approx. %d km": [
         "Περ. %d χλμ"
@@ -379,9 +400,6 @@
       "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them.": [
         "Το BimBeau Privacy Analytics αποθηκεύει δεδομένα αναλυτικών στοιχείων στην εγκατάσταση του WordPress. Οι προαιρετικές εξωτερικές λειτουργίες παραμένουν ανενεργές μέχρι να τις ενεργοποιήσετε ρητά."
       ],
-      "Block the advanced stats script until Statistics / Analytics consent is given.": [
-        "Αποκλείστε το script προηγμένων στατιστικών μέχρι να δοθεί συναίνεση για Στατιστικά / Αναλυτικά."
-      ],
       "Blocked": [
         "Αποκλείεται"
       ],
@@ -430,26 +448,14 @@
       "Change": [
         "Μεταβολή"
       ],
-      "Change compared with %s.": [
-        "Μεταβολή σε σχέση με %s."
-      ],
-      "Change compared with the period from %1$s to %2$s.": [
-        "Μεταβολή σε σχέση με την περίοδο από %1$s έως %2$s."
-      ],
       "Channel": [
         "Κανάλι"
-      ],
-      "Channel details": [
-        "Λεπτομέρειες καναλιού"
       ],
       "Check again": [
         "Έλεγχος ξανά"
       ],
       "Checks with each page view whether your CMP blocks the advanced stats script before consent and releases it after. Only daily totals are stored.": [
         "Ελέγχει σε κάθε προβολή σελίδας αν το CMP σας αποκλείει το script των προηγμένων στατιστικών πριν τη συναίνεση και το απελευθερώνει μετά. Αποθηκεύονται μόνο ημερήσια σύνολα."
-      ],
-      "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs.": [
-        "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
       ],
       "Choose the last day of the period.": [
         "Επιλέξτε την τελευταία ημέρα της περιόδου."
@@ -469,6 +475,12 @@
       "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends.": [
         "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
       ],
+      "Clear the filters": [
+        "Εκκαθάριση φίλτρων"
+      ],
+      "Clear the search": [
+        "Καθαρισμός αναζήτησης"
+      ],
       "Clear the site cache, then check again.": [
         "Καθαρίστε την προσωρινή μνήμη του ιστότοπου και ελέγξτε ξανά."
       ],
@@ -477,6 +489,9 @@
       ],
       "Clicks <target />": [
         "Κάνει κλικ στο <target />"
+      ],
+      "Close": [
+        "Κλείσιμο"
       ],
       "Close channel details": [
         "Κλείσιμο λεπτομερειών καναλιού"
@@ -489,9 +504,6 @@
       ],
       "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation).": [
         "Λίστα επιτρεπόμενων κλειδιών query χωρισμένη με κόμματα (χρησιμοποιείται για παρακολούθηση URL και συγκέντρωση UTM)."
-      ],
-      "Compared with %s": [
-        "Σε σύγκριση με %s"
       ],
       "Complete the initial configuration": [
         "Ολοκληρώστε την αρχική διαμόρφωση"
@@ -507,9 +519,6 @@
       ],
       "Configure analytics tracking": [
         "Διαμόρφωση παρακολούθησης αναλυτικών στοιχείων"
-      ],
-      "Configure the geolocation source and GeoIP database updates.": [
-        "Αυτόματες ενημερώσεις βάσης GeoIP"
       ],
       "Confirm aggregated data purge": [
         "Επιβεβαίωση εκκαθάρισης συγκεντρωτικών δεδομένων"
@@ -556,8 +565,11 @@
       "Continue without local geolocation": [
         "Συνεχίστε χωρίς τοπική γεωγραφική θέση"
       ],
-      "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution.": [
-        "Ελέγξτε τη συμπεριφορά καθαρισμού URL και κρατήστε μόνο τις παραμέτρους καμπάνιας που πρέπει να παραμένουν διαθέσιμες για απόδοση."
+      "Continue without the icons": [
+        "Συνέχεια χωρίς τα εικονίδια"
+      ],
+      "Count page views": [
+        "Μέτρηση προβολών σελίδας"
       ],
       "Counted when the advanced stats script starts.": [
         "Μετράται όταν ξεκινά το script των προηγμένων στατιστικών."
@@ -574,8 +586,8 @@
       "Current page": [
         "Τρέχουσα σελίδα"
       ],
-      "Current: %1$s": [
-        "Τρέχον: %1$s"
+      "Curves shown": [
+        "Εμφανιζόμενες καμπύλες"
       ],
       "Custom": [
         "Προσαρμοσμένο"
@@ -621,9 +633,6 @@
       ],
       "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours).": [
         "Ορίζει για πόσο χρόνο η δραστηριότητα από τον ίδιο επισκέπτη μπορεί να παραμείνει ομαδοποιημένη σε μία γραμμή επισκέπτη. Μετά από αυτή την περίοδο αδράνειας, το BimBeau Privacy Analytics ξεκινά νέα γραμμή επισκέπτη. Εύρος: 300 έως 86400 δευτερόλεπτα (5 λεπτά έως 24 ώρες)."
-      ],
-      "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity.": [
-        "Ορίζει για πόσο χρόνο η δραστηριότητα ενός επισκέπτη μπορεί να παραμείνει ομαδοποιημένη στην ίδια γραμμή επισκέπτη πριν ξεκινήσει νέα γραμμή μετά από αδράνεια."
       ],
       "Defines how often WordPress checks for expired analytics data.": [
         "Defines how often WordPress checks for expired analytics data."
@@ -691,6 +700,9 @@
       "Display referring site favicons": [
         "Εμφάνιση favicon παραπομπής"
       ],
+      "Download the GeoIP database": [
+        "Λήψη της βάσης δεδομένων GeoIP"
+      ],
       "Download the GeoIP database and continue": [
         "Κατεβάστε τη βάση δεδομένων GeoIP και συνεχίστε"
       ],
@@ -714,9 +726,6 @@
       ],
       "Enable advanced stats after consent": [
         "Ενεργοποίηση προηγμένων στατιστικών μετά τη συναίνεση"
-      ],
-      "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log.": [
-        "Ενεργοποιήστε διαγνωστική έξοδο για αντιμετώπιση προβλημάτων συμβάντων παρακολούθησης, ανίχνευσης επισκεπτών σε πραγματικό χρόνο και payloads REST στην κονσόλα του περιηγητή και στο wp-content/debug.log."
       ],
       "Enable geolocation aggregation": [
         "Ενεργοποίηση συγκέντρωσης γεωεντοπισμού"
@@ -763,17 +772,11 @@
       "Error while saving.": [
         "Σφάλμα κατά την αποθήκευση."
       ],
-      "Essential data": [
-        "Βασικά δεδομένα"
+      "Esc": [
+        "Esc"
       ],
       "Essential stats": [
         "Βασικά στατιστικά"
-      ],
-      "Essential stats only": [
-        "Μόνο βασικά στατιστικά"
-      ],
-      "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent.": [
-        "Τα βασικά στατιστικά λειτουργούν χωρίς συναίνεση. Τα προηγμένα στατιστικά λειτουργούν μόνο μετά από συναίνεση για Στατιστικά / Αναλυτικά."
       ],
       "Essential-only scope: enriched visit details and precise map markers are unavailable.": [
         "Πεδίο μόνο βασικών: οι εμπλουτισμένες λεπτομέρειες επίσκεψης και οι ακριβείς δείκτες χάρτη δεν είναι διαθέσιμα."
@@ -805,6 +808,12 @@
       "Every year": [
         "Κάθε έτος"
       ],
+      "Everything is ready": [
+        "Όλα είναι έτοιμα"
+      ],
+      "Exact dates and other periods": [
+        "Ακριβείς ημερομηνίες και άλλες περίοδοι"
+      ],
       "Examples:": [
         "Παραδείγματα:"
       ],
@@ -832,6 +841,9 @@
       "Filter by: %1$s": [
         "Φιλτράρισμα κατά: %1$s"
       ],
+      "Find a setting": [
+        "Αναζήτηση ρύθμισης"
+      ],
       "Finish configuration": [
         "Ολοκληρώστε τη διαμόρφωση"
       ],
@@ -840,6 +852,9 @@
       ],
       "Finish later": [
         "Τελειώστε αργότερα"
+      ],
+      "Finish the setup": [
+        "Ολοκλήρωση της διαμόρφωσης"
       ],
       "Flag of %s": [
         "Σημαία του/της %s"
@@ -895,8 +910,14 @@
       "Held by the CMP on %s of page views.": [
         "Κρατήθηκε από το CMP στο %s των προβολών σελίδας."
       ],
+      "Help: %s": [
+        "Βοήθεια: %s"
+      ],
       "Hide column": [
         "Απόκρυψη στήλης"
+      ],
+      "Hide this list. The assistant stays available in the settings.": [
+        "Απόκρυψη αυτής της λίστας. Ο βοηθός παραμένει διαθέσιμος στις ρυθμίσεις."
       ],
       "Home page": [
         "Αρχική σελίδα"
@@ -906,9 +927,6 @@
       ],
       "Hourly activity heatmap by day and hour": [
         "Καθολικός ωριαίος heatmap ανά ημέρα και ώρα"
-      ],
-      "Hourly heatmap global": [
-        "Καθολικός ωριαίος heatmap"
       ],
       "Hourly heatmaps are disabled by the bbpa_hourly_aggregation_enabled filter.": [
         "Οι ωριαίοι heatmaps έχουν απενεργοποιηθεί από το φίλτρο bpa_hourly_aggregation_enabled."
@@ -933,6 +951,9 @@
       ],
       "I confirm that I want to purge only data older than the configured retention window.": [
         "Επιβεβαιώνω ότι θέλω να εκκαθαρίσω μόνο δεδομένα παλαιότερα από το ρυθμισμένο παράθυρο διατήρησης."
+      ],
+      "Icons kept on your server": [
+        "Εικονίδια που φυλάσσονται στον διακομιστή σας"
       ],
       "If the site has no CMP, turn off advanced stats: essential stats keep working without consent.": [
         "Αν ο ιστότοπος δεν έχει CMP, απενεργοποιήστε τα προηγμένα στατιστικά: τα βασικά στατιστικά συνεχίζουν να λειτουργούν χωρίς συναίνεση."
@@ -984,6 +1005,9 @@
       ],
       "Its type was changed so that it does not run before consent.": [
         "Ο τύπος του άλλαξε ώστε να μην εκτελείται πριν από τη συναίνεση."
+      ],
+      "Keep essential statistics only": [
+        "Διατήρηση μόνο των βασικών στατιστικών"
       ],
       "Keep report details for %d days": [
         "Keep report details for %d days"
@@ -1207,9 +1231,6 @@
       "No authors available.": [
         "Δεν υπάρχουν διαθέσιμοι συντάκτες."
       ],
-      "No automatic download will be performed.": [
-        "Δεν θα πραγματοποιηθεί αυτόματη λήψη."
-      ],
       "No automatic update scheduled": [
         "Δεν έχει προγραμματιστεί αυτόματη ενημέρωση"
       ],
@@ -1224,6 +1245,9 @@
       ],
       "No categories available.": [
         "Δεν υπάρχουν διαθέσιμες κατηγορίες."
+      ],
+      "No consent banner is needed for these statistics: only essential stats run.": [
+        "Δεν χρειάζεται banner συναίνεσης για αυτά τα στατιστικά: λειτουργούν μόνο τα βασικά στατιστικά."
       ],
       "No consent required": [
         "Δεν απαιτείται συναίνεση"
@@ -1318,6 +1342,9 @@
       "No search terms available.": [
         "Δεν υπάρχουν διαθέσιμοι όροι αναζήτησης."
       ],
+      "No setting found": [
+        "Δεν βρέθηκε ρύθμιση"
+      ],
       "No source was recorded for this channel in this period.": [
         "Δεν καταγράφηκε καμία πηγή για αυτό το κανάλι σε αυτή την περίοδο."
       ],
@@ -1326,6 +1353,9 @@
       ],
       "No visitor with advanced data for this period. Private visitors are hidden.": [
         "Κανένας επισκέπτης με προηγμένα δεδομένα σε αυτήν την περίοδο. Οι ιδιωτικοί επισκέπτες είναι κρυφοί."
+      ],
+      "No visitors": [
+        "Κανένας επισκέπτης"
       ],
       "No visits in the current activity window.": [
         "Δεν υπάρχουν επισκέψεις στο τρέχον παράθυρο δραστηριότητας."
@@ -1357,6 +1387,15 @@
       "Not started": [
         "Δεν έχει ξεκινήσει"
       ],
+      "Nothing for “%s”": [
+        "Τίποτα για «%s»"
+      ],
+      "Nothing for “%s” in this period": [
+        "Τίποτα για «%s» σε αυτήν την περίοδο"
+      ],
+      "Nothing with these filters": [
+        "Τίποτα με αυτά τα φίλτρα"
+      ],
       "Numeric Account ID used for MaxMind API requests.": [
         "Αριθμητικό ID λογαριασμού που χρησιμοποιείται για αιτήματα API MaxMind."
       ],
@@ -1365,6 +1404,9 @@
       ],
       "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s.": [
         "Μία διαδρομή σελίδας ανά γραμμή, για παράδειγμα %1$s. Τα κεφαλαία και πεζά γράμματα, η τελική κάθετος και η συμβολοσειρά query αγνοούνται. Δεν υπάρχουν χαρακτήρες μπαλαντέρ: η %1$s δεν εξαιρεί την %2$s."
+      ],
+      "Only administrators can change who opens the Account page.": [
+        "Μόνο οι διαχειριστές μπορούν να αλλάξουν ποιος ανοίγει τη σελίδα «Λογαριασμός»."
       ],
       "Only the referring sites with the most visits are listed.": [
         "Εμφανίζονται μόνο οι ιστότοποι παραπομπής με τις περισσότερες επισκέψεις."
@@ -1383,6 +1425,9 @@
       ],
       "Open the CMP check": [
         "Άνοιγμα του ελέγχου CMP"
+      ],
+      "Open the assistant": [
+        "Άνοιγμα του βοηθού"
       ],
       "Operating system": [
         "Λειτουργικό σύστημα"
@@ -1417,6 +1462,9 @@
       "Page views": [
         "Προβολές σελίδας"
       ],
+      "Page views by day and hour": [
+        "Προβολές σελίδας ανά ημέρα και ώρα"
+      ],
       "Page views of addresses that do not match a published post or page, such as archives, search results or the blog home page.": [
         "Προβολές σελίδων διευθύνσεων που δεν αντιστοιχούν σε δημοσιευμένο άρθρο ή σελίδα, όπως αρχεία, αποτελέσματα αναζήτησης ή η αρχική σελίδα του ιστολογίου."
       ],
@@ -1429,8 +1477,8 @@
       "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available.": [
         "Οι προβολές σελίδων, οι επισκέψεις και οι πηγές επισκεψιμότητας θα συνεχίσουν να μετρώνται, αλλά οι πληροφορίες χώρας, περιοχής και πόλης δεν θα είναι διαθέσιμες."
       ],
-      "Page views: %1$s": [
-        "Προβολές σελίδας: %1$s"
+      "Page, site, place, report": [
+        "Σελίδα, ιστότοπος, τοποθεσία, αναφορά"
       ],
       "Pages": [
         "Σελίδες"
@@ -1462,23 +1510,11 @@
       "Possible Gutenberg/@wordpress/components mismatch: %s undefined": [
         "Πιθανή ασυμφωνία Gutenberg/@wordpress/components: το %s δεν έχει οριστεί"
       ],
-      "Prev. page views": [
-        "Προηγ. προβολές σελίδας"
-      ],
-      "Prev. visitors": [
-        "Προηγ. επισκέπτες"
-      ],
       "Previous": [
         "Προηγούμενο"
       ],
       "Previous page": [
         "Προηγούμενη σελίδα"
-      ],
-      "Previous page views": [
-        "Προηγούμενες προβολές σελίδας"
-      ],
-      "Previous page views: %1$s": [
-        "Προηγούμενες προβολές σελίδας: %1$s"
       ],
       "Previous period": [
         "Προηγούμενη περίοδος"
@@ -1488,15 +1524,6 @@
       ],
       "Previous period: %s": [
         "Προηγούμενη περίοδος: %s"
-      ],
-      "Previous visitors": [
-        "Προηγούμενοι επισκέπτες"
-      ],
-      "Previous visitors: %1$s": [
-        "Προηγούμενοι επισκέπτες: %1$s"
-      ],
-      "Previous: %1$s": [
-        "Προηγούμενο: %1$s"
       ],
       "Privacy": [
         "Απόρρητο"
@@ -1561,14 +1588,14 @@
       "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries.": [
         "Αφαίρεση όλων των συγκεντρωτικών αναλυτικών KPI, των λεπτομερειών επισκεπτών και των εγγραφών ακατέργαστων logs."
       ],
-      "Remove query parameters from tracked URLs.": [
-        "Αφαίρεση παραμέτρων query από τα παρακολουθούμενα URL."
-      ],
       "Remove the saved license key": [
         "Αφαίρεση του αποθηκευμένου κλειδιού άδειας"
       ],
       "Report details retention": [
         "Διατήρηση λεπτομερειών αναφορών"
+      ],
+      "Reports": [
+        "Αναφορές"
       ],
       "Requires consent": [
         "Απαιτεί συναίνεση"
@@ -1657,11 +1684,23 @@
       "Saturday": [
         "Σάββατο"
       ],
+      "Save": [
+        "Αποθήκευση"
+      ],
       "Save settings": [
         "Αποθήκευση ρυθμίσεων"
       ],
       "Save the settings to start the check": [
         "Αποθηκεύστε τις ρυθμίσεις για να ξεκινήσει ο έλεγχος"
+      ],
+      "Saved": [
+        "Αποθηκεύτηκε"
+      ],
+      "Saved at %s": [
+        "Αποθηκεύτηκε στις %s"
+      ],
+      "Saving…": [
+        "Αποθήκευση…"
       ],
       "Script ID:": [
         "ID script:"
@@ -1683,6 +1722,9 @@
       ],
       "Search": [
         "Αναζήτηση"
+      ],
+      "Search all of WordPress": [
+        "Αναζήτηση σε όλο το WordPress"
       ],
       "Search channels": [
         "Αναζήτηση καναλιών"
@@ -1732,11 +1774,20 @@
       "Settings saved.": [
         "Οι ρυθμίσεις αποθηκεύτηκαν."
       ],
+      "Settings section": [
+        "Ενότητα ρυθμίσεων"
+      ],
+      "Settings sections": [
+        "Ενότητες ρυθμίσεων"
+      ],
       "Share": [
         "Μερίδιο"
       ],
       "Shares of the %s page views where this detail is known.": [
         "Μερίδια επί των %s προβολών σελίδας όπου αυτή η λεπτομέρεια είναι γνωστή."
+      ],
+      "Show the icons": [
+        "Εμφάνιση των εικονιδίων"
       ],
       "Size": [
         "Μέγεθος"
@@ -1749,6 +1800,9 @@
       ],
       "Social networks": [
         "Κοινωνικά δίκτυα"
+      ],
+      "Some columns are hidden while the details are open.": [
+        "Ορισμένες στήλες είναι κρυφές όσο οι λεπτομέρειες είναι ανοιχτές."
       ],
       "Sort ascending": [
         "Αύξουσα ταξινόμηση"
@@ -1867,11 +1921,17 @@
       "This action runs retention cleanup immediately and removes only rows older than the configured window.": [
         "Αυτή η ενέργεια εκτελεί αμέσως εκκαθάριση διατήρησης και αφαιρεί μόνο γραμμές παλαιότερες από το ρυθμισμένο παράθυρο."
       ],
+      "This country is too small to be drawn on this map.": [
+        "Αυτή η χώρα είναι πολύ μικρή για να σχεδιαστεί σε αυτόν τον χάρτη."
+      ],
       "This diagnostic separates script DOM presence, runtime execution, and enriched payload activity. It never proves user consent.": [
         "Αυτός ο διαγνωστικός έλεγχος διαχωρίζει την παρουσία του script στο DOM, την εκτέλεση χρόνου εκτέλεσης και τη δραστηριότητα εμπλουτισμένου payload. Δεν αποδεικνύει ποτέ τη συναίνεση του χρήστη."
       ],
       "This feature is visual only and can be disabled later.": [
         "Αυτή η δυνατότητα είναι μόνο οπτική και μπορεί να απενεργοποιηθεί αργότερα."
+      ],
+      "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site.": [
+        "Αυτό αφορά μόνο το BimBeau Privacy Analytics και δεν αποτελεί νομική συμβουλή: οι απαιτήσεις εξαρτώνται επίσης από τη χώρα σας και από τα άλλα εργαλεία του ιστότοπού σας."
       ],
       "This month": [
         "Αυτός ο μήνας"
@@ -1897,14 +1957,14 @@
       "Top 404s": [
         "Κορυφαία 404"
       ],
-      "Top countries": [
-        "Κορυφαίες χώρες"
-      ],
       "Top pages": [
         "Κορυφαίες σελίδες"
       ],
       "Top referrers": [
         "Κορυφαίοι παραπέμπτες"
+      ],
+      "Total": [
+        "Σύνολο"
       ],
       "Total visits: %s": [
         "%s των συνολικών επισκέψεων"
@@ -1923,6 +1983,9 @@
       ],
       "Triggers <target />": [
         "Ενεργοποιεί <target />"
+      ],
+      "Try another word: the search reads the name and the explanation of every setting.": [
+        "Δοκιμάστε άλλη λέξη: η αναζήτηση διαβάζει το όνομα και την επεξήγηση κάθε ρύθμισης."
       ],
       "Tue": [
         "Τρι"
@@ -2002,6 +2065,9 @@
       "Visit measurement": [
         "Μέτρηση επισκέψεων"
       ],
+      "Visit path and time spent, after consent": [
+        "Διαδρομή επίσκεψης και χρόνος παραμονής, μετά τη συναίνεση"
+      ],
       "Visitor": [
         "Επισκέπτης",
         "Επισκέπτες"
@@ -2011,6 +2077,12 @@
       ],
       "Visitor activity window": [
         "Παράθυρο δραστηριότητας επισκέπτη"
+      ],
+      "Visitor countries, from a database kept on your server": [
+        "Χώρες των επισκεπτών, από βάση δεδομένων στον διακομιστή σας"
+      ],
+      "Visitor map": [
+        "Χάρτης επισκεπτών"
       ],
       "Visitor origin unavailable": [
         "Δεν υπάρχουν διαθέσιμα δεδομένα επισκεπτών."
@@ -2023,9 +2095,6 @@
       ],
       "Visitors correspond to bounded visitor activity rows in the selected period.": [
         "Οι επισκέπτες αντιστοιχούν σε οριοθετημένες γραμμές δραστηριότητας επισκέπτη στην επιλεγμένη περίοδο."
-      ],
-      "Visitors: %1$s": [
-        "Επισκέπτες: %1$s"
       ],
       "Visits": [
         "Επισκέψεις"
@@ -2047,6 +2116,12 @@
       ],
       "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database.": [
         "Όταν είναι ενεργό, η απεγκατάσταση του BimBeau Privacy Analytics διαγράφει όλους τους πίνακες αναλυτικών του plugin από τη βάση δεδομένων WordPress."
+      ],
+      "Whole period": [
+        "Όλη η περίοδος"
+      ],
+      "Whole world": [
+        "Όλος ο κόσμος"
       ],
       "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors.": [
         "Χωρίς τοπική βάση δεδομένων GeoIP, το BimBeau Privacy Analytics δεν θα μπορεί να προσδιορίσει τη γεωγραφική προέλευση των επισκεπτών."

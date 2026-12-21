@@ -6,14 +6,10 @@
   min-height: 0;
 }
 
-/*
- * Pagination of the feed, aligned with the actions instead of the wide padding of a full-page list. Its line is
- * under it, at the bottom of the column, level with the bottom border of the map.
- */
+/* Pagination of the feed, at the bottom of the column and in line with the times of the actions. */
 .bbpa-realtime-timeline .dataviews-footer {
-  padding: var(--bbpa-gap-sm) 0;
+  padding: var(--bbpa-gap-sm) var(--bbpa-card-inset);
   border-top: 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .bbpa-realtime-timeline .dataviews-view-activity__item-content {

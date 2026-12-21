@@ -1,0 +1,66 @@
+.bbpa-rolling-number {
+	position: relative;
+	display: inline-block;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* The text keeps its place and stays selectable; the strips are drawn above it. */
+.bbpa-rolling-number__text {
+	color: transparent;
+}
+
+.bbpa-rolling-number__text::selection {
+	color: transparent;
+	background: rgba(56, 88, 233, 0.25);
+}
+
+.bbpa-rolling-number__digits {
+	position: absolute;
+	inset: 0;
+	display: inline-flex;
+	pointer-events: none;
+}
+
+.bbpa-rolling-number__digit {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	height: 1lh;
+	/* The strip fades at both ends, so a digit slides out instead of being cut. */
+	-webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+	mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.bbpa-rolling-number__digit::before {
+	content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+	display: block;
+	white-space: pre;
+	transform: translateY(calc(var(--bbpa-digit, 0) * -1lh));
+	transition: transform calc(var(--bbpa-duration-morph) + var(--bbpa-order, 0) * 40ms) var(--bbpa-ease);
+}
+
+.bbpa-rolling-number__sign::before {
+	content: attr(data-sign);
+	white-space: pre;
+}
+
+@supports not (height: 1lh) {
+	.bbpa-rolling-number__text {
+		color: inherit;
+	}
+
+	.bbpa-rolling-number__digits {
+		display: none;
+	}
+}
+
+@media (forced-colors: active), print {
+	.bbpa-rolling-number__text {
+		color: inherit;
+	}
+
+	.bbpa-rolling-number__digits {
+		display: none;
+	}
+}

@@ -7,18 +7,13 @@ import {
 } from "@wordpress/element";
 import { __, sprintf } from "@wordpress/i18n";
 import {
-  BaseControl,
   Button,
   Card,
   CardBody,
-  CardHeader,
   CheckboxControl,
   Flex,
-  FlexItem,
   Modal,
-  Snackbar,
   ExternalLink,
-  TabPanel,
   SelectControl,
   TextControl,
   TextareaControl,
@@ -38,7 +33,10 @@ import {
 } from "@wordpress/icons";
 import {
   LuBug,
+  LuChevronRight,
+  LuCircleCheck,
   LuClock,
+  LuCookie,
   LuGauge,
   LuHardDrive,
   LuListFilter,
@@ -47,7 +45,6 @@ import {
   LuBookmark,
   LuClipboardCheck,
   LuRuler,
-  LuShieldCheck,
   LuRoute,
   LuTrash2,
   LuUserCog,
@@ -60,13 +57,24 @@ import useAdminEndpoint, {
 } from "../api/useAdminEndpoint";
 import { fetchGeoIpDatabaseStatus } from "../api/geoipDatabaseStatus";
 import DataState from "../components/DataState";
-import BpaCard from "../components/BpaCard";
 import CmpCheckCard from "../components/CmpCheckCard";
+import Fold from "../components/Fold";
+import SettingsScreen from "../components/SettingsScreen";
+import PrivacyAnswer from "../components/SettingsScreen/PrivacyAnswer";
+import RoleAccessTable from "../components/SettingsScreen/RoleAccessTable";
+import SaveButton from "../components/SettingsScreen/SaveButton";
+import useSettingTarget from "../components/SettingsScreen/useSettingTarget";
+import useUnsavedChanges from "../components/SettingsScreen/useUnsavedChanges";
 
 
 import { ADMIN_CONFIG, DEFAULT_SETTINGS } from "../constants";
 import { getAdminLocale } from "../lib/date";
 import { formatNumber } from "../lib/formatters";
+import {
+  DEFAULT_SETTINGS_SECTION,
+  getSettingsSections,
+  SETTINGS_SECTION_QUERY_ARG,
+} from "../lib/settingsIndex";
 import { isAdminDebugEnabled } from "../lib/runtimeConfig";
 import { createLogger, createTraceId } from "../logger";
 
@@ -190,6 +198,29 @@ const SettingsSectionTitle = ({ icon: IconComponent, children }) => (
       <span>{children}</span>
     </span>
   </h3>
+);
+
+// Place of one setting on the screen: the search and the bbpa_setting address argument show it.
+const Setting = ({ id, className = "", children }) => (
+  <div id={id} className={`bbpa-setting ${className}`.trim()}>
+    {children}
+  </div>
+);
+
+// Details that most people never need, under a button that says what they are.
+const SettingsDisclosure = ({ label, isOpen, onToggle, children }) => (
+  <div className="bbpa-settings-disclosure">
+    <button
+      type="button"
+      className="bbpa-settings-disclosure__button"
+      aria-expanded={isOpen}
+      onClick={onToggle}
+    >
+      <LuChevronRight size={16} aria-hidden="true" />
+      {label}
+    </button>
+    <Fold isOpen={isOpen}>{children}</Fold>
+  </div>
 );
 
 // Labels are translated when rendered (literal strings, so they reach the POT).
@@ -494,14 +525,83 @@ const normalizeSettings = (settings) => ({
   
 });
 
+// Lists of keys: the order in which they were ticked does not matter.
+const UNORDERED_SETTINGS = [
+  "stats_access_roles",
+  "settings_access_roles",
+  "contact_access_roles",
+  "account_access_roles",
+  "excluded_roles",
+  
+];
+
+const isSameSetting = (key, value, otherValue) => {
+  if (UNORDERED_SETTINGS.includes(key)) {
+    return (
+      JSON.stringify([...normalizeArray(value)].sort()) ===
+      JSON.stringify([...normalizeArray(otherValue)].sort())
+    );
+  }
+
+  return JSON.stringify(value) === JSON.stringify(otherValue);
+};
+
+/**
+ * Settings that differ from the saved ones.
+ *
+ * The saved license key and the flag that says it exists are one setting on
+ * screen: removing the key counts once.
+ *
+ * @param {Object}      state      Form state.
+ * @param {Object|null} savedState Form state as last saved, null before it loads.
+ * @return {string[]} Setting keys.
+ */
+export const getChangedSettings = (state, savedState) => {
+  if (!savedState) {
+    return [];
+  }
+
+  const changedKeys = Object.keys(state)
+    .filter((key) => !isSameSetting(key, state[key], savedState[key]))
+    .map((key) =>
+      key === "maxmind_license_key_set" ? "maxmind_license_key" : key,
+    );
+
+  return Array.from(new Set(changedKeys));
+};
+
+// Setting to show when the server or the form refuses a value.
+const INVALID_SETTING_IDS = {
+  maxmind_account_id: "bbpa-setting-maxmind-account",
+  maxmind_license_key: "bbpa-setting-maxmind-key",
+  excluded_paths: "bbpa-setting-excluded-paths",
+};
+
+const getRequestedSection = (sections) => {
+  const requestedSection = new URLSearchParams(
+    window.location.search || "",
+  ).get(SETTINGS_SECTION_QUERY_ARG);
+
+  return sections.some(({ name }) => name === requestedSection)
+    ? requestedSection
+    : DEFAULT_SETTINGS_SECTION;
+};
+
 const SettingsPanel = ({
   onRestartSetupWizard,
   isSetupWizardRestarting = false,
 }) => {
   const { data, isLoading, error } = useAdminEndpoint("/admin/settings");
+  const settingsSections = useMemo(() => getSettingsSections(), []);
+  const [activeTab, setActiveTab] = useState(() =>
+    getRequestedSection(settingsSections),
+  );
   const [formState, setFormState] = useState(() =>
     normalizeSettings(DEFAULT_SETTINGS),
   );
+  // Settings as last read from the server: the difference is what remains to save.
+  const [savedState, setSavedState] = useState(null);
+  const [savedAt, setSavedAt] = useState(null);
   const [adminCacheVersion, setAdminCacheVersion] = useState(
     Number(ADMIN_CONFIG?.settings?.adminCacheVersion || 1),
   );
@@ -510,7 +610,6 @@ const SettingsPanel = ({
   const [isSaving, setIsSaving] = useState(false);
   
   const [saveNotice, setSaveNotice] = useState(null);
-  const [saveToast, setSaveToast] = useState(null);
   const [validationErrors, setValidationErrors] = useState({});
   const [isPurgeOpen, setIsPurgeOpen] = useState(false);
   const [isPurging, setIsPurging] = useState(false);
@@ -533,23 +632,45 @@ const SettingsPanel = ({
       : [],
   );
   const [showCmpHelp, setShowCmpHelp] = useState(false);
+  const cmpCheckStatus = ADMIN_CONFIG?.settings?.cmpCheckStatus || "";
+  // Open until the check has seen the CMP work: these are the values it asks for.
+  const [showCmpDetails, setShowCmpDetails] = useState(cmpCheckStatus !== "ok");
   const formStateRef = useRef(formState);
+  const contentRef = useRef(null);
+  const saveNoticeRef = useRef(null);
 
   useEffect(() => {
     formStateRef.current = formState;
   }, [formState]);
 
+  
+
+  const goToSetting = useSettingTarget({
+    section: activeTab,
+    onSectionChange: setActiveTab,
+    isReady: !isLoading && !error,
+    contentRef,
+  });
+  const changedSettings = useMemo(
+    () => getChangedSettings(formState, savedState),
+    [formState, savedState],
+  );
+
+  // A refused save is read before anything else: the field to correct, or the
+  // message when no field is at fault.
   useEffect(() => {
-    if (!saveToast) {
-      return undefined;
+    if (!saveNotice) {
+      return;
     }
 
-    const timeoutId = window.setTimeout(() => {
-      setSaveToast(null);
-    }, 2800);
+    const invalidSettingId = INVALID_SETTING_IDS[saveNotice.field];
+    if (invalidSettingId) {
+      goToSetting(invalidSettingId, { isInvalid: true });
+    } else {
+      saveNoticeRef.current?.focus();
+    }
+  }, [goToSetting, saveNotice]);
 
-    return () => window.clearTimeout(timeoutId);
-  }, [saveToast]);
   const aggregatedRetentionOptions = useMemo(() => {
     const current = Number.parseInt(
       formState.aggregated_data_retention_days,
@@ -655,6 +776,7 @@ const SettingsPanel = ({
     if (data?.settings) {
       const normalized = normalizeSettings(data.settings);
       setFormState(normalized);
+      setSavedState(normalized);
       setAllowlistInput(normalized.url_query_allowlist.join(", "));
       setExcludedPathsInput(
         formatExcludedPathsInput(normalized.excluded_paths),
@@ -692,31 +814,25 @@ const SettingsPanel = ({
     refreshGeoIpDbStatus({ force: false });
   }, []);
 
-  const persistSettings = async (nextState, options = {}) => {
+  const persistSettings = async (nextState) => {
     const missingRestConfigNotice = getMissingRestConfigNotice();
     if (missingRestConfigNotice) {
       setSaveNotice(missingRestConfigNotice);
-      return { ok: false, message: missingRestConfigNotice.message };
+      return;
     }
 
-    const {
-      skipValidation = false,
-      successMessage = __("Settings saved.", "bimbeau-privacy-analytics"),
-      showToast = true,
-    } = options;
-    if (!skipValidation) {
-      const errors = {
-        ...validateMaxMindFields(nextState, { requireFilled: false }),
-        ...validateExcludedPaths(nextState),
-      };
-      if (Object.keys(errors).length > 0) {
-        setValidationErrors(errors);
-        setSaveNotice({
-          status: "error",
-          message: Object.values(errors).join(" "),
-        });
-        return { ok: false, message: Object.values(errors).join(" ") };
-      }
+    const errors = {
+      ...validateMaxMindFields(nextState, { requireFilled: false }),
+      ...validateExcludedPaths(nextState),
+    };
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
+      setSaveNotice({
+        status: "error",
+        message: Object.values(errors).join(" "),
+        field: Object.keys(errors)[0],
+      });
+      return;
     }
 
     setIsSaving(true);
@@ -768,14 +884,30 @@ const SettingsPanel = ({
 
       if (normalizedPayload?.settings) {
         const normalized = normalizeSettings(normalizedPayload.settings);
+        const nextSavedState = { ...normalized };
         
+        // What was changed while the request was running is kept, and remains
+        // to be saved.
+        const laterState = formStateRef.current;
+        const laterChanges = getChangedSettings(laterState, nextState);
+        if (laterChanges.includes("maxmind_license_key")) {
+          laterChanges.push("maxmind_license_key_set");
+        }
+        laterChanges.forEach((key) => {
+          normalized[key] = laterState[key];
+        });
         setFormState(normalized);
-        setAllowlistInput(normalized.url_query_allowlist.join(", "));
-        // Show the list as the server stored it (normalized, without duplicates).
-        setExcludedPathsInput(
-          formatExcludedPathsInput(normalized.excluded_paths),
-        );
-        window.BBPA_DEBUG = Boolean(normalized.debug_enabled);
+        setSavedState(nextSavedState);
+        if (!laterChanges.includes("url_query_allowlist")) {
+          setAllowlistInput(normalized.url_query_allowlist.join(", "));
+        }
+        if (!laterChanges.includes("excluded_paths")) {
+          // Show the list as the server stored it (normalized, without duplicates).
+          setExcludedPathsInput(
+            formatExcludedPathsInput(normalized.excluded_paths),
+          );
+        }
+        window.BBPA_DEBUG = Boolean(nextSavedState.debug_enabled);
         setValidationErrors({});
         setAdminCacheVersion(nextAdminCacheVersion);
         setAvailableGranularities(
@@ -789,33 +921,19 @@ const SettingsPanel = ({
           status: "error",
           message: partialSaveMessage,
         });
-        setSaveToast({
-          status: "error",
-          message: partialSaveMessage,
-        });
         logger.error("Settings partially saved", {
           action: "settings.save.partial",
           traceId,
           error: partialSaveMessage,
         });
-        return { ok: false, message: partialSaveMessage };
+        return;
       }
 
-      setSaveNotice({
-        status: "success",
-        message: successMessage,
-      });
-      if (showToast) {
-        setSaveToast({
-          status: "success",
-          message: successMessage,
-        });
-      }
+      setSavedAt(Date.now());
       logger.info("Settings saved", {
         action: "settings.save.success",
         traceId,
       });
-      return { ok: true };
     } catch (saveError) {
       const errorMessage =
         saveError.message ||
@@ -823,17 +941,13 @@ const SettingsPanel = ({
       setSaveNotice({
         status: "error",
         message: errorMessage,
-      });
-      setSaveToast({
-        status: "error",
-        message: errorMessage,
+        field: Object.keys(saveError?.data?.field_errors || {})[0],
       });
       logger.error("Settings save error", {
         action: "settings.save.error",
         traceId,
         error: saveError?.message,
       });
-      return { ok: false, message: errorMessage };
     } finally {
       setIsSaving(false);
     }
@@ -844,6 +958,20 @@ const SettingsPanel = ({
   const onSave = async () => {
     await persistSettings(formState);
   };
+
+  const clearFieldError = (key) => {
+    if (validationErrors[key]) {
+      setValidationErrors((prev) => ({ ...prev, [key]: null }));
+      setSaveNotice(null);
+    }
+  };
+
+  let isSaveBlocked = false;
+  
+  useUnsavedChanges({
+    hasChanges: changedSettings.length > 0,
+    onSave: isSaving || isSaveBlocked ? null : onSave,
+  });
 
   const onTestMaxMindConnection = async () => {
     const missingRestConfigNotice = getMissingRestConfigNotice();
@@ -1191,25 +1319,6 @@ const SettingsPanel = ({
   ];
   const postTypes = normalizeArray(ADMIN_CONFIG?.settings?.postTypes);
   
-  const settingsTabs = [
-    {
-      name: "general",
-      title: __("General", "bimbeau-privacy-analytics"),
-    },
-    {
-      name: "tracking",
-      title: __("Tracking & privacy", "bimbeau-privacy-analytics"),
-    },
-    {
-      name: "geolocation",
-      title: __("Geolocation", "bimbeau-privacy-analytics"),
-    },
-    
-    {
-      name: "maintenance",
-      title: __("Maintenance", "bimbeau-privacy-analytics"),
-    },
-  ];
   const isApiLookupMode = formState.geoip_lookup_mode === "maxmind_api";
   
   let eventsPurgeButton = null;
@@ -1217,16 +1326,53 @@ const SettingsPanel = ({
 
   
 
-  const initialSettingsTabName = useMemo(() => {
-    const params = new URLSearchParams(window.location.search || "");
-    const requestedTab = params.get("bbpa_settings_tab") || "general";
-    return settingsTabs.some((tab) => tab.name === requestedTab)
-      ? requestedTab
-      : "general";
-  }, [settingsTabs]);
+  const administratorRole = roles.find((role) => role.key === "administrator");
+  const onRoleAccessChange = (permissionKey, roleKey, isChecked) => {
+    setFormState((prev) => {
+      const nextRoles = new Set(normalizeArray(prev[permissionKey]));
+      if (isChecked) {
+        nextRoles.add(roleKey);
+      } else {
+        nextRoles.delete(roleKey);
+      }
+
+      return { ...prev, [permissionKey]: Array.from(nextRoles) };
+    });
+  };
 
   return (
-    <BpaCard title={__("Settings", "bimbeau-privacy-analytics")}>
+    <SettingsScreen
+      sections={settingsSections}
+      section={activeTab}
+      onSectionChange={setActiveTab}
+      onSelectSetting={goToSetting}
+      contentRef={contentRef}
+      saveButton={
+        <SaveButton
+          changeCount={changedSettings.length}
+          isBlocked={isSaveBlocked}
+          isSaving={isSaving}
+          savedAt={savedAt}
+          onSave={onSave}
+        />
+      }
+      notice={
+        saveNotice ? (
+          <div
+            ref={saveNoticeRef}
+            className="bbpa-settings-notice"
+            tabIndex={-1}
+          >
+            <Notice
+              status={saveNotice.status}
+              onRemove={() => setSaveNotice(null)}
+            >
+              {saveNotice.message}
+            </Notice>
+          </div>
+        ) : null
+      }
+    >
       <DataState
         isLoading={isLoading}
         error={error}
@@ -1236,1390 +1382,1105 @@ const SettingsPanel = ({
         skeletonRows={6}
       />
       {!isLoading && !error && (
-        <TabPanel
-          className="bbpa-settings-tabs"
-          tabs={settingsTabs}
-          initialTabName={initialSettingsTabName}
-        >
-          {(tab) => {
-            const activeTab = tab?.name || "general";
-            return (
-              <div className="bbpa-settings-form">
-                {saveNotice && (
-                  <Notice status={saveNotice.status} isDismissible={false}>
-                    {saveNotice.message}
-                  </Notice>
-                )}
-                {purgeNotice && (
-                  <Notice status={purgeNotice.status} isDismissible={false}>
-                    {purgeNotice.message}
-                  </Notice>
-                )}
-                {activeTab === "general" && (
-                  <div className="bbpa-general-settings">
-                    <Card className="bbpa-general-settings__card">
-                      <CardHeader>
-                        <div>
-                          <SettingsSectionTitle icon={LuUserCog}>
-                            {__("Role access", "bimbeau-privacy-analytics")}
-                          </SettingsSectionTitle>
-                          <p className="bbpa-general-settings__helper">
-                            {__(
-                              "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page.",
-                              "bimbeau-privacy-analytics",
-                            )}
-                          </p>
-                        </div>
-                      </CardHeader>
-                      <CardBody>
-                        {accessRoles.length === 0 && (
-                          <p>
-                            {__(
-                              "No additional roles available.",
-                              "bimbeau-privacy-analytics",
-                            )}
-                          </p>
-                        )}
-                        {accessRoles.length > 0 && (
-                          <div className="bbpa-general-settings__access-grid">
-                            {permissionGroups.map((permission) => (
-                              <Card
-                                key={permission.key}
-                                className="bbpa-general-settings__access-card"
-                              >
-                                <CardHeader>
-                                  <div>
-                                    <h4 className="bbpa-general-settings__access-title">
-                                      {permission.title}
-                                    </h4>
-                                    <p className="bbpa-general-settings__helper">
-                                      {permission.description}
-                                    </p>
-                                  </div>
-                                </CardHeader>
-                                <CardBody>
-                                  <div className="bbpa-settings-roles__list">
-                                    {accessRoles.map((role) => {
-                                      const isAllowed = normalizeArray(
-                                        formState[permission.key],
-                                      ).includes(role.key);
-                                      return (
-                                        <div
-                                          key={`${permission.key}-${role.key}`}
-                                          className="bbpa-general-settings__role-row"
-                                        >
-                                          <CheckboxControl
-                                            label={role.label}
-                                            checked={isAllowed}
-                                            disabled={Boolean(
-                                              permission.isLocked,
-                                            )}
-                                            onChange={(isChecked) => {
-                                              setFormState((prev) => {
-                                                const nextRoles = new Set(
-                                                  normalizeArray(
-                                                    prev[permission.key],
-                                                  ),
-                                                );
-                                                if (isChecked) {
-                                                  nextRoles.add(role.key);
-                                                } else {
-                                                  nextRoles.delete(role.key);
-                                                }
-
-                                                return {
-                                                  ...prev,
-                                                  [permission.key]:
-                                                    Array.from(nextRoles),
-                                                };
-                                              });
-                                            }}
-                                          />
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </CardBody>
-                              </Card>
-                            ))}
-                          </div>
-                        )}
-                        {accessRoles.length > 0 && (
-                          <Notice
-                            status="info"
-                            isDismissible={false}
-                            className="bbpa-general-settings__access-notice"
-                          >
-                            {__(
-                              "The license key, site keys, billing and invoices stay hidden for these roles. Only administrators can change the license or the plan.",
-                              "bimbeau-privacy-analytics",
-                            )}
-                          </Notice>
-                        )}
-                      </CardBody>
-                    </Card>
-                    {}
-                  </div>
-                )}
-
-                {}
-                {activeTab === "geolocation" && (
-                  <Card className="bbpa-settings-section">
-                    <CardBody>
-                      <SettingsSectionTitle icon={LuShieldCheck}>
-                        {__("Geolocation", "bimbeau-privacy-analytics")}
-                      </SettingsSectionTitle>
-                      <p>
-                        {__(
-                          "Configure the geolocation source and GeoIP database updates.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <section
-                        className="bbpa-geoip-settings__block"
-                        aria-labelledby="bbpa-geoip-source-title"
-                      >
-                        <h3 id="bbpa-geoip-source-title">
-                          {__(
-                            "Geolocation source",
-                            "bimbeau-privacy-analytics",
-                          )}
-                        </h3>
-                        <SelectControl
-                          label={__(
-                            "Geolocation source",
-                            "bimbeau-privacy-analytics",
-                          )}
-                          value={
-                            formState.geoip_lookup_mode || "local_database"
-                          }
-                          options={[
-                            {
-                              label: __(
-                                "Local GeoLite database — recommended",
-                                "bimbeau-privacy-analytics",
-                              ),
-                              value: "local_database",
-                            },
-                            {
-                              label: __(
-                                "MaxMind API",
-                                "bimbeau-privacy-analytics",
-                              ),
-                              value: "maxmind_api",
-                            },
-                          ]}
-                          onChange={(value) =>
-                            setFormState((prev) => ({
-                              ...prev,
-                              geoip_lookup_mode: value,
-                            }))
-                          }
-                          help={__(
-                            "The local database works without external requests during tracking. The MaxMind API requires your credentials.",
-                            "bimbeau-privacy-analytics",
-                          )}
-                        />
-                      </section>
-                      {isApiLookupMode && (
-                        <>
-                          <TextControl
-                            label={__(
-                              "MaxMind Account ID",
-                              "bimbeau-privacy-analytics",
-                            )}
-                            type="text"
-                            help={
-                              validationErrors.maxmind_account_id ||
-                              __(
-                                "Numeric Account ID used for MaxMind API requests.",
-                                "bimbeau-privacy-analytics",
-                              )
-                            }
-                            value={formState.maxmind_account_id}
-                            onChange={(value) => {
-                              setFormState((prev) => ({
-                                ...prev,
-                                maxmind_account_id: value,
-                              }));
-                              if (validationErrors.maxmind_account_id) {
-                                setValidationErrors((prev) => ({
-                                  ...prev,
-                                  maxmind_account_id: null,
-                                }));
-                              }
-                            }}
-                            aria-invalid={Boolean(
-                              validationErrors.maxmind_account_id,
-                            )}
-                          />
-                          <TextControl
-                            label={__(
-                              "MaxMind License Key",
-                              "bimbeau-privacy-analytics",
-                            )}
-                            type="password"
-                            autoComplete="new-password"
-                            placeholder={
-                              formState.maxmind_license_key_set
-                                ? "••••••••"
-                                : undefined
-                            }
-                            help={
-                              validationErrors.maxmind_license_key ||
-                              (formState.maxmind_license_key_set
-                                ? __(
-                                    "A license key is saved. Leave this field empty to keep it or enter a new key to replace it.",
-                                    "bimbeau-privacy-analytics",
-                                  )
-                                : __(
-                                    "License Key used for MaxMind API requests.",
-                                    "bimbeau-privacy-analytics",
-                                  ))
-                            }
-                            value={formState.maxmind_license_key}
-                            onChange={(value) => {
-                              setFormState((prev) => ({
-                                ...prev,
-                                maxmind_license_key: value,
-                              }));
-                              if (validationErrors.maxmind_license_key) {
-                                setValidationErrors((prev) => ({
-                                  ...prev,
-                                  maxmind_license_key: null,
-                                }));
-                              }
-                            }}
-                            aria-invalid={Boolean(
-                              validationErrors.maxmind_license_key,
-                            )}
-                          />
-                          {formState.maxmind_license_key_set ? (
-                            <Button
-                              variant="link"
-                              isDestructive
-                              onClick={() =>
-                                setFormState((prev) => ({
-                                  ...prev,
-                                  maxmind_license_key: "",
-                                  maxmind_license_key_set: false,
-                                }))
-                              }
-                            >
-                              {__(
-                                "Remove the saved license key",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </Button>
-                          ) : null}
-                        </>
+        <div className="bbpa-settings-form">
+          {activeTab === "general" && (
+            <>
+              <Card
+                className="bbpa-settings-section"
+                id="bbpa-setting-role-access"
+              >
+                <CardBody>
+                  <SettingsSectionTitle icon={LuUserCog}>
+                    {__("Role access", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  {accessRoles.length === 0 ? (
+                    <p>
+                      {__(
+                        "No additional roles available.",
+                        "bimbeau-privacy-analytics",
                       )}
-                      {maxMindTestNotice && (
-                        <Notice
-                          status={maxMindTestNotice.status}
-                          isDismissible={false}
-                        >
-                          {maxMindTestNotice.message}
-                        </Notice>
-                      )}
-                      {geoIpDbNotice && (
-                        <Notice
-                          status={geoIpDbNotice.status}
-                          isDismissible={false}
-                        >
-                          {geoIpDbNotice.message}
-                        </Notice>
-                      )}
-                      {isApiLookupMode ? (
-                        <Button
-                          variant="secondary"
-                          isBusy={isTestingMaxMind}
-                          onClick={onTestMaxMindConnection}
-                        >
-                          {__(
-                            "Test MaxMind connection",
-                            "bimbeau-privacy-analytics",
-                          )}
-                        </Button>
-                      ) : (
-                        <div className="bbpa-geoip-settings">
-                          <section
-                            className="bbpa-geoip-settings__block"
-                            aria-labelledby="bbpa-geoip-automatic-title"
-                          >
-                            <h3 id="bbpa-geoip-automatic-title">
-                              {__(
-                                "Automatic updates",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </h3>
-                            <SelectControl
-                              label={__(
-                                "Automatic updates",
-                                "bimbeau-privacy-analytics",
-                              )}
-                              value={formState.geoip_update_frequency}
-                              options={GEOIP_UPDATE_FREQUENCY_OPTIONS}
-                              help={__(
-                                "GeoLite local database download frequency.",
-                                "bimbeau-privacy-analytics",
-                              )}
-                              onChange={(value) =>
-                                setFormState((prev) => ({
-                                  ...prev,
-                                  geoip_update_frequency: value,
-                                }))
-                              }
-                            />
-                            {formState.geoip_update_frequency ===
-                              "disabled" && (
-                              <p className="bbpa-geoip-settings__conditional-help">
-                                {__(
-                                  "No automatic download will be performed.",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </p>
-                            )}
-                          </section>
-                          <section
-                            className="bbpa-geoip-settings__block"
-                            aria-labelledby="bbpa-geoip-manual-title"
-                          >
-                            <h3 id="bbpa-geoip-manual-title">
-                              {__("Manual update", "bimbeau-privacy-analytics")}
-                            </h3>
-                            <p>
-                              {__(
-                                "Immediately download the latest GeoLite database.",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </p>
-                            <Button
-                              variant={
-                                geoIpDatabaseMode === "missing"
-                                  ? "primary"
-                                  : "secondary"
-                              }
-                              isBusy={isUpdatingGeoIpDb}
-                              disabled={isUpdatingGeoIpDb}
-                              onClick={onUpdateGeoIpDatabase}
-                            >
-                              {__("Update now", "bimbeau-privacy-analytics")}
-                            </Button>
-                          </section>
-                          <section
-                            className="bbpa-geoip-settings__block"
-                            aria-labelledby="bbpa-geoip-status-title"
-                          >
-                            <h3 id="bbpa-geoip-status-title">
-                              {__(
-                                "GeoIP database status",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </h3>
-                            {geoIpHasError && (
-                              <Notice status="error" isDismissible={false}>
-                                {__(
-                                  "The last GeoIP database update failed.",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </Notice>
-                            )}
-                            <dl className="bbpa-geoip-status">
-                              <div>
-                                <dt>
-                                  {__("Status", "bimbeau-privacy-analytics")}
-                                </dt>
-                                <dd>
-                                  <span
-                                    className={`bbpa-geoip-status__badge bbpa-geoip-status__badge--${geoIpUiStatus.tone}`}
-                                  >
-                                    {geoIpUiStatus.label}
-                                  </span>
-                                </dd>
-                              </div>
-                              <div>
-                                <dt>
-                                  {__(
-                                    "Last updated",
-                                    "bimbeau-privacy-analytics",
-                                  )}
-                                </dt>
-                                <dd>{geoIpLastUpdated}</dd>
-                              </div>
-                              <div>
-                                <dt>
-                                  {__(
-                                    "Next update",
-                                    "bimbeau-privacy-analytics",
-                                  )}
-                                </dt>
-                                <dd>{geoIpNextRun}</dd>
-                              </div>
-                              <div>
-                                <dt>
-                                  {__("Size", "bimbeau-privacy-analytics")}
-                                </dt>
-                                <dd>{geoIpSizeMb}</dd>
-                              </div>
-                            </dl>
-                            <details
-                              className="bbpa-geoip-technical"
-                              open={geoIpHasError || undefined}
-                            >
-                              <summary>
-                                {__(
-                                  "Technical details",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </summary>
-                              <dl className="bbpa-geoip-status">
-                                <div>
-                                  <dt>
-                                    {__(
-                                      "Last attempt",
-                                      "bimbeau-privacy-analytics",
-                                    )}
-                                  </dt>
-                                  <dd>{geoIpLastAttempt}</dd>
-                                </div>
-                                <div>
-                                  <dt>
-                                    {__(
-                                      "Retry count",
-                                      "bimbeau-privacy-analytics",
-                                    )}
-                                  </dt>
-                                  <dd>
-                                    {Number(geoIpDbStatus?.retry_count || 0)}
-                                  </dd>
-                                </div>
-                                <div>
-                                  <dt>
-                                    {__(
-                                      "Source or service",
-                                      "bimbeau-privacy-analytics",
-                                    )}
-                                  </dt>
-                                  <dd>
-                                    {__(
-                                      "BimBeau GeoIP Database Service",
-                                      "bimbeau-privacy-analytics",
-                                    )}
-                                  </dd>
-                                </div>
-                                {geoIpDbStatus?.last_error_code && (
-                                  <div>
-                                    <dt>
-                                      {__(
-                                        "Last error code",
-                                        "bimbeau-privacy-analytics",
-                                      )}
-                                    </dt>
-                                    <dd>
-                                      <code>
-                                        {geoIpDbStatus.last_error_code}
-                                      </code>
-                                    </dd>
-                                  </div>
-                                )}
-                              </dl>
-                              <p>
-                                {__(
-                                  "Downloads contact an external service and store the database in the WordPress uploads directory.",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </p>
-                              <p>
-                                {__(
-                                  "Activation remains non-blocking when the local database is temporarily unavailable.",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </p>
-                            </details>
-                          </section>
-                        </div>
-                      )}
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "tracking" && (
-                  <Card className="bbpa-settings-section bbpa-settings-privacy-card">
-                    <CardHeader className="bbpa-settings-privacy-card__header">
-                      <Flex justify="space-between" align="center">
-                        <FlexItem>
-                          <Flex gap={2} align="center">
-                            <SettingsSectionTitle icon={LuShieldCheck}>
-                              {__("Privacy", "bimbeau-privacy-analytics")}
-                            </SettingsSectionTitle>
-                          </Flex>
-                        </FlexItem>
-                        <FlexItem>
-                          <span
-                            className={`bbpa-privacy-pill ${
-                              formState.advanced_stats_enabled
-                                ? "bbpa-privacy-pill--warning"
-                                : "bbpa-privacy-pill--success"
-                            }`}
-                          >
-                            {formState.advanced_stats_enabled
-                              ? __(
-                                  "Advanced stats require consent",
-                                  "bimbeau-privacy-analytics",
-                                )
-                              : __(
-                                  "Essential stats only",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                          </span>
-                        </FlexItem>
-                      </Flex>
-                    </CardHeader>
-                    <CardBody>
-                      <p>
-                        {__(
-                          "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <Card className="bbpa-settings-advanced-consent-note">
-                        <CardBody>
-                          <Flex gap={3} align="center">
-                            <strong>
-                              {__(
-                                "Essential stats",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </strong>
-                            <span className="bbpa-privacy-pill bbpa-privacy-pill--success">
-                              {__(
-                                "No consent required",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </span>
-                          </Flex>
-                          <p>
-                            {__(
-                              "Limited audience stats only. No ads, no cross-site tracking, no third-party reuse.",
-                              "bimbeau-privacy-analytics",
-                            )}
-                          </p>
-                          <p>
-                            <strong>
-                              {__(
-                                "Essential data",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </strong>
-                          </p>
-                          <DataFeatureGrid
-                            items={[
-                              "Page views",
-                              "Device type",
-                              "Reliable counting",
-                            ]}
-                          />
-                          <p>
-                            {__("Script:", "bimbeau-privacy-analytics")}{" "}
-                            <code>bbpa-essential-tracker.js</code>
-                          </p>
-                        </CardBody>
-                      </Card>
-                      <Card className="bbpa-settings-advanced-consent-note">
-                        <CardBody>
-                          <Flex gap={3} align="center">
-                            <strong>
-                              {__(
-                                "Advanced stats",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </strong>
-                            <span className="bbpa-privacy-pill bbpa-privacy-pill--warning">
-                              {__(
-                                "Requires consent",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </span>
-                          </Flex>
-                          <p>
-                            {__(
-                              "Adds detailed visit insights after consent.",
-                              "bimbeau-privacy-analytics",
-                            )}
-                          </p>
-                          <ToggleControl
-                            className="bbpa-settings-privacy__advanced-toggle"
-                            label={__(
-                              "Enable advanced stats after consent",
-                              "bimbeau-privacy-analytics",
-                            )}
-                            help={__(
-                              "Your CMP must block it until Statistics / Analytics consent is given.",
-                              "bimbeau-privacy-analytics",
-                            )}
-                            checked={formState.advanced_stats_enabled}
-                            onChange={(value) =>
-                              setFormState((prev) => ({
-                                ...prev,
-                                advanced_stats_enabled: value,
-                              }))
-                            }
-                          />
-                          {formState.advanced_stats_enabled ? (
-                            <>
-                              <p>
-                                <strong>
-                                  {__(
-                                    "Advanced data",
-                                    "bimbeau-privacy-analytics",
-                                  )}
-                                </strong>
-                              </p>
-                              <DataFeatureGrid
-                                items={[
-                                  "Visit journey",
-                                  "Engagement time",
-                                  "Display format",
-                                  "Interactions",
-                                  "Location",
-                                ]}
-                              />
-                              <p>
-                                <strong>
-                                  {__("CMP setup", "bimbeau-privacy-analytics")}
-                                </strong>
-                              </p>
-                              <p>
-                                {__(
-                                  "Block the advanced stats script until Statistics / Analytics consent is given.",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </p>
-                              <p>
-                                {__(
-                                  "Script to block:",
-                                  "bimbeau-privacy-analytics",
-                                )}{" "}
-                                <code>assets/js/bbpa-advanced-tracker.js</code>
-                              </p>
-                              <p>
-                                {__(
-                                  "Alternative selectors:",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </p>
-                              <p>
-                                {__("Script ID:", "bimbeau-privacy-analytics")}{" "}
-                                <code>bbpa-advanced-tracker-js</code>
-                              </p>
-                              <p>
-                                {__(
-                                  "WordPress handle:",
-                                  "bimbeau-privacy-analytics",
-                                )}{" "}
-                                <code>bbpa-advanced-tracker</code>
-                              </p>
-                              <Button
-                                variant="link"
-                                onClick={() => setShowCmpHelp((prev) => !prev)}
-                              >
-                                {__(
-                                  "What is a CMP?",
-                                  "bimbeau-privacy-analytics",
-                                )}
-                              </Button>
-                              {showCmpHelp && (
-                                <Card size="small">
-                                  <CardBody>
-                                    <p>
-                                      {__(
-                                        "A CMP manages cookie consent on your website. It shows the cookie banner, stores visitor choices, and allows or blocks analytics scripts based on consent.",
-                                        "bimbeau-privacy-analytics",
-                                      )}
-                                    </p>
-                                    <p>
-                                      {__(
-                                        "Examples:",
-                                        "bimbeau-privacy-analytics",
-                                      )}{" "}
-                                      <ExternalLink href="https://www.didomi.io/">
-                                        Didomi
-                                      </ExternalLink>
-                                      ,{" "}
-                                      <ExternalLink href="https://www.axeptio.eu/">
-                                        Axeptio
-                                      </ExternalLink>
-                                      ,{" "}
-                                      <ExternalLink href="https://www.cookiebot.com/">
-                                        Cookiebot
-                                      </ExternalLink>
-                                      ,{" "}
-                                      <ExternalLink href="https://www.cookieyes.com/">
-                                        CookieYes
-                                      </ExternalLink>
-                                      ,{" "}
-                                      <ExternalLink href="https://usercentrics.com/">
-                                        Usercentrics
-                                      </ExternalLink>
-                                      ,{" "}
-                                      <ExternalLink href="https://www.onetrust.com/">
-                                        OneTrust
-                                      </ExternalLink>
-                                      .
-                                    </p>
-                                    <p>
-                                      {__(
-                                        "In your CMP, block the BimBeau Privacy Analytics advanced stats script until the Statistics or Analytics purpose is accepted.",
-                                        "bimbeau-privacy-analytics",
-                                      )}
-                                    </p>
-                                  </CardBody>
-                                </Card>
-                              )}
-                              {/* Remounted after each save so it reads the saved advanced stats setting. */}
-                              <CmpCheckCard key={adminCacheVersion} />
-                            </>
-                          ) : (
-                            <p>
-                              {__(
-                                "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats.",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </p>
-                          )}
-                        </CardBody>
-                      </Card>
-                      <div className="bbpa-settings-privacy__toggle">
-                        <ToggleControl
-                          label={__(
-                            "Respect DNT / GPC",
-                            "bimbeau-privacy-analytics",
-                          )}
-                          help={__(
-                            "Stop measurement when the visitor’s browser sends a Do Not Track or Global Privacy Control signal.",
-                            "bimbeau-privacy-analytics",
-                          )}
-                          checked={formState.respect_dnt_gpc}
-                          onChange={(value) =>
-                            setFormState((prev) => ({
-                              ...prev,
-                              respect_dnt_gpc: value,
-                            }))
-                          }
-                        />
-                      </div>
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "tracking" && (
-                  <Card className="bbpa-settings-section">
-                    <CardBody>
-                      <SettingsSectionTitle icon={LuGauge}>
-                        {__("Visit measurement", "bimbeau-privacy-analytics")}
-                      </SettingsSectionTitle>
-                      <p>
-                        {__(
-                          "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <TextControl
-                        label={__(
-                          "Visitor activity window",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        type="number"
-                        min={300}
-                        max={86400}
-                        step={60}
-                        value={String(
-                          formState.visit_identifier_window_seconds,
-                        )}
-                        help={__(
-                          "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours).",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        onChange={(value) => {
-                          const next = Number.parseInt(value, 10);
-                          setFormState((prev) => ({
-                            ...prev,
-                            visit_identifier_window_seconds: Number.isNaN(next)
-                              ? prev.visit_identifier_window_seconds
-                              : next,
-                          }));
-                        }}
-                      />
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "tracking" && (
-                  <Card className="bbpa-settings-section">
-                    <CardBody>
-                      <SettingsSectionTitle icon={LuListFilter}>
-                        {__("URLs & campaigns", "bimbeau-privacy-analytics")}
-                      </SettingsSectionTitle>
-                      <p>
-                        {__(
-                          "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <ToggleControl
-                        label={__(
-                          "Clean URL query parameters",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        help={__(
-                          "Remove query parameters from tracked URLs.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        checked={formState.url_strip_query}
-                        onChange={(value) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            url_strip_query: value,
-                          }))
-                        }
-                      />
-                      <TextControl
-                        className="bbpa-settings-url-allowlist-control"
-                        label={__(
-                          "Allowed query parameters",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        help={__(
-                          "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation).",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        value={allowlistInput}
-                        onChange={(value) => {
-                          setAllowlistInput(value);
-                          const parsed = value
-                            .split(",")
-                            .map((item) => item.trim())
-                            .filter(Boolean);
-                          setFormState((prev) => ({
-                            ...prev,
-                            url_query_allowlist: parsed,
-                          }));
-                        }}
-                      />
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "tracking" && (
-                  <Card className="bbpa-settings-section">
-                    <CardBody>
-                      <SettingsSectionTitle icon={LuHardDrive}>
-                        {__("Data retention", "bimbeau-privacy-analytics")}
-                      </SettingsSectionTitle>
-                      <p>
-                        {__(
-                          "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <TextControl
-                        label={__(
-                          "Temporary detailed events retention (days)",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        type="number"
-                        min={1}
-                        max={365}
-                        value={String(formState.raw_logs_retention_days)}
-                        help={__(
-                          "Used mainly for real-time and diagnostics. Not related to Debug mode.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        onChange={(value) => {
-                          const next = Number.parseInt(value, 10);
-                          setFormState((prev) => ({
-                            ...prev,
-                            raw_logs_retention_days: Number.isNaN(next)
-                              ? prev.raw_logs_retention_days
-                              : next,
-                          }));
-                        }}
-                      />
-                      <SelectControl
-                        label={__(
-                          "Report details retention",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        value={String(formState.aggregated_data_retention_days)}
-                        options={aggregatedRetentionOptions}
-                        help={__(
-                          "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        onChange={(value) => {
-                          const next = Number.parseInt(value, 10);
-                          if (Number.isNaN(next)) {
-                            return;
-                          }
-
-                          setFormState((prev) => ({
-                            ...prev,
-                            aggregated_data_retention_days: next,
-                          }));
-                        }}
-                      />
-                      <SelectControl
-                        label={__(
-                          "Long-term totals retention",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        value={String(formState.overview_totals_retention_days)}
-                        options={overviewTotalsRetentionOptions}
-                        help={__(
-                          "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        onChange={(value) => {
-                          const next = Number.parseInt(value, 10);
-                          if (Number.isNaN(next)) {
-                            return;
-                          }
-
-                          setFormState((prev) => ({
-                            ...prev,
-                            overview_totals_retention_days: next,
-                          }));
-                        }}
-                      />
-                      <p>
-                        {__(
-                          "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <SelectControl
-                        label={__(
-                          "Automatic cleanup frequency",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        value={String(
-                          formState.aggregated_retention_frequency_days,
-                        )}
-                        options={aggregatedRetentionFrequencyOptions}
-                        help={__(
-                          "Defines how often WordPress checks for expired analytics data.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        onChange={(value) => {
-                          const next = Number.parseInt(value, 10);
-                          if (Number.isNaN(next)) {
-                            return;
-                          }
-
-                          setFormState((prev) => ({
-                            ...prev,
-                            aggregated_retention_frequency_days: next,
-                          }));
-                        }}
-                      />
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "tracking" && (
-                  <Card className="bbpa-settings-section">
-                    <CardBody>
-                      <SettingsSectionTitle icon={LuListFilter}>
-                        {__("Exclusions", "bimbeau-privacy-analytics")}
-                      </SettingsSectionTitle>
-                      <p>
-                        {__(
-                          "Select roles to exclude from tracking. Select all roles to ignore all logged-in users.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <div>
-                        <div className="bbpa-settings-roles__list">
-                          {roles.length === 0 && (
-                            <p>
-                              {__(
-                                "No roles available.",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </p>
-                          )}
-                          {roles.map((role) => (
-                            <CheckboxControl
-                              key={role.key}
-                              label={role.label}
-                              checked={normalizeArray(
-                                formState.excluded_roles,
-                              ).includes(role.key)}
-                              onChange={(isChecked) => {
-                                setFormState((prev) => {
-                                  const nextRoles = new Set(
-                                    normalizeArray(prev.excluded_roles),
-                                  );
-                                  if (isChecked) {
-                                    nextRoles.add(role.key);
-                                  } else {
-                                    nextRoles.delete(role.key);
-                                  }
-                                  return {
-                                    ...prev,
-                                    excluded_roles: Array.from(nextRoles),
-                                  };
-                                });
-                              }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      <TextareaControl
-                        className="bbpa-settings-excluded-paths-control"
-                        label={__(
-                          "Excluded paths",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        rows={4}
-                        spellCheck={false}
-                        value={excludedPathsInput}
-                        // The error replaces the help text, which the control
-                        // links to the textarea with aria-describedby.
-                        aria-invalid={Boolean(validationErrors.excluded_paths)}
-                        help={
-                          validationErrors.excluded_paths || (
-                            <>
-                              {sprintf(
-                                /* translators: 1: example page path, 2: example page path below the first one. */
-                                __(
-                                  "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s.",
-                                  "bimbeau-privacy-analytics",
-                                ),
-                                "/contact",
-                                "/contact/team",
-                              )}{" "}
-                              {__(
-                                "Listed pages are no longer counted after you save. Statistics already recorded do not change.",
-                                "bimbeau-privacy-analytics",
-                              )}
-                            </>
+                    </p>
+                  ) : (
+                    <>
+                      <RoleAccessTable
+                        administrator={administratorRole}
+                        roles={accessRoles}
+                        permissions={permissionGroups}
+                        isAllowed={(permissionKey, roleKey) =>
+                          normalizeArray(formState[permissionKey]).includes(
+                            roleKey,
                           )
                         }
-                        onChange={(value) => {
-                          setExcludedPathsInput(value);
-                          setFormState((prev) => ({
-                            ...prev,
-                            excluded_paths: parseExcludedPathsInput(value),
-                          }));
-                          if (validationErrors.excluded_paths) {
-                            setValidationErrors((prev) => ({
-                              ...prev,
-                              excluded_paths: null,
-                            }));
-                          }
-                        }}
+                        onChange={onRoleAccessChange}
                       />
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "tracking" && (
-                  <Card className="bbpa-settings-section">
-                    <CardBody>
-                      <SettingsSectionTitle icon={LuBug}>
-                        {__("Debug", "bimbeau-privacy-analytics")}
-                      </SettingsSectionTitle>
-                      <p>
+                      <Notice status="info" isDismissible={false}>
                         {__(
-                          "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log.",
+                          "The license key, site keys, billing and invoices stay hidden for these roles. Only administrators can change the license or the plan.",
                           "bimbeau-privacy-analytics",
                         )}
-                      </p>
-                      <ToggleControl
-                        label={__("Debug mode", "bimbeau-privacy-analytics")}
-                        help={__(
-                          "Writes detailed diagnostic logs to the console and to wp-content/debug.log when WordPress debug logging is enabled.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        checked={formState.debug_enabled}
-                        onChange={(value) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            debug_enabled: value,
-                          }))
-                        }
-                      />
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "maintenance" && (
-                  <>
-                    <Card className="bbpa-settings-section">
-                      <CardBody>
-                        <SettingsSectionTitle icon={LuWrench}>
-                          {__("Maintenance", "bimbeau-privacy-analytics")}
-                        </SettingsSectionTitle>
-                        <p className="bbpa-settings-roles__title">
-                          {__("Cleanup actions", "bimbeau-privacy-analytics")}
-                        </p>
-                        <p>
-                          {__(
-                            "Run retention cleanup immediately to remove only data older than the configured retention window.",
-                            "bimbeau-privacy-analytics",
-                          )}
-                        </p>
-                        <Button
-                          variant="secondary"
-                          style={{ marginBottom: "16px" }}
-                          onClick={() => {
-                            setIsAggregatedPurgeConfirmed(false);
-                            setIsAggregatedPurgeOpen(true);
-                          }}
-                        >
-                          {__("Run cleanup now", "bimbeau-privacy-analytics")}
-                        </Button>
-                        <ToggleControl
-                          label={__(
-                            "Delete plugin tables on uninstall",
-                            "bimbeau-privacy-analytics",
-                          )}
-                          help={__(
-                            "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database.",
-                            "bimbeau-privacy-analytics",
-                          )}
-                          checked={Boolean(formState.delete_data_on_uninstall)}
-                          onChange={(value) =>
-                            setFormState((prev) => ({
-                              ...prev,
-                              delete_data_on_uninstall: value,
-                            }))
-                          }
-                        />
-                      </CardBody>
-                    </Card>
-                    <Card className="bbpa-settings-section">
-                      <CardBody>
-                        <SettingsSectionTitle icon={LuTrash2}>
-                          {__("Sensitive actions", "bimbeau-privacy-analytics")}
-                        </SettingsSectionTitle>
-                        <p>
-                          {__(
-                            "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries.",
-                            "bimbeau-privacy-analytics",
-                          )}
-                        </p>
-                        <Flex gap={2} wrap={true} justify="flex-start">
-                          <Button
-                            variant="secondary"
-                            isDestructive
-                            onClick={() => {
-                              setIsPurgeConfirmed(false);
-                              setIsPurgeOpen(true);
-                            }}
-                          >
-                            {__(
-                              "Delete all analytics data",
+                      </Notice>
+                    </>
+                  )}
+                </CardBody>
+              </Card>
+              {}
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuBookmark}>
+                    {__("Referring site icons", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-favicons">
+                    <ToggleControl
+                      label={__(
+                        "Display referring site favicons",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      help={
+                        formState.referrer_favicons_enabled
+                          ? __(
+                              "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports.",
                               "bimbeau-privacy-analytics",
-                            )}
-                          </Button>
-                          {eventsPurgeButton}
-                        </Flex>
-                      </CardBody>
-                    </Card>
-                  </>
-                )}
-                {}
-                {activeTab === "general" && (
-                  <Card className="bbpa-settings-section">
-                    <CardHeader>
-                      <SettingsSectionTitle icon={LuBookmark}>
-                        {__(
-                          "Referring site icons",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </SettingsSectionTitle>
-                    </CardHeader>
-                    <CardBody>
-                      <ToggleControl
-                        label={__(
-                          "Display referring site favicons",
-                          "bimbeau-privacy-analytics",
-                        )}
-                        help={
-                          formState.referrer_favicons_enabled
-                            ? __(
-                                "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports.",
-                                "bimbeau-privacy-analytics",
-                              )
-                            : __(
-                                "When disabled, a local generic icon is displayed and no referrer domain is contacted for favicons.",
-                                "bimbeau-privacy-analytics",
-                              )
-                        }
-                        checked={Boolean(formState.referrer_favicons_enabled)}
-                        onChange={(value) =>
-                          setFormState((prev) => ({
-                            ...prev,
-                            referrer_favicons_enabled: Boolean(value),
-                          }))
-                        }
-                      />
-                    </CardBody>
-                  </Card>
-                )}
-                {activeTab === "general" && (
-                  <Card className="bbpa-settings-section bbpa-settings-section--setup-wizard">
-                    <CardHeader>
-                      <SettingsSectionTitle icon={LuClipboardCheck}>
-                        {__(
-                          "Configuration assistant",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </SettingsSectionTitle>
-                    </CardHeader>
-                    <CardBody>
-                      <p>
-                        {__(
-                          "Restart the assistant from the first step to review the plugin's main settings. Your current settings are preserved and can be changed during the different steps.",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </p>
-                      <Button
-                        variant="secondary"
-                        isBusy={isSetupWizardRestarting}
-                        disabled={
-                          isSetupWizardRestarting || !onRestartSetupWizard
-                        }
-                        onClick={onRestartSetupWizard}
-                      >
-                        {__(
-                          "Restart the assistant",
-                          "bimbeau-privacy-analytics",
-                        )}
-                      </Button>
-                    </CardBody>
-                  </Card>
-                )}
-                <Button
-                  className="bbpa-settings__save"
-                  variant="primary"
-                  isBusy={isSaving}
-                  disabled={
-                    isSaving
-                    
-                  }
-                  onClick={onSave}
-                >
-                  {__("Save settings", "bimbeau-privacy-analytics")}
-                </Button>
-                {isPurgeOpen && (
-                  <Modal
-                    title={__(
-                      "Confirm data purge",
-                      "bimbeau-privacy-analytics",
-                    )}
-                    onRequestClose={() => setIsPurgeOpen(false)}
-                  >
-                    <p>
-                      {__(
-                        "This action permanently removes all stored analytics and raw logs. Settings remain unchanged.",
-                        "bimbeau-privacy-analytics",
-                      )}
-                    </p>
-                    <CheckboxControl
-                      label={__(
-                        "I confirm that I want to permanently purge all analytics data.",
-                        "bimbeau-privacy-analytics",
-                      )}
-                      checked={isPurgeConfirmed}
-                      onChange={(value) => setIsPurgeConfirmed(Boolean(value))}
-                    />
-                    <div className="bbpa-settings-modal__actions">
-                      <Button
-                        variant="tertiary"
-                        className="bbpa-settings-modal__cancel"
-                        onClick={() => {
-                          setIsPurgeConfirmed(false);
-                          setIsPurgeOpen(false);
-                        }}
-                      >
-                        {__("Cancel", "bimbeau-privacy-analytics")}
-                      </Button>
-                      <Button
-                        variant="primary"
-                        isDestructive
-                        isBusy={isPurging}
-                        disabled={!isPurgeConfirmed}
-                        onClick={onPurge}
-                      >
-                        {__("Purge now", "bimbeau-privacy-analytics")}
-                      </Button>
-                    </div>
-                  </Modal>
-                )}
-                {isAggregatedPurgeOpen && (
-                  <Modal
-                    title={__(
-                      "Confirm aggregated data purge",
-                      "bimbeau-privacy-analytics",
-                    )}
-                    onRequestClose={() => setIsAggregatedPurgeOpen(false)}
-                  >
-                    <p>
-                      {__(
-                        "This action runs retention cleanup immediately and removes only rows older than the configured window.",
-                        "bimbeau-privacy-analytics",
-                      )}
-                    </p>
-                    <CheckboxControl
-                      label={__(
-                        "I confirm that I want to purge only data older than the configured retention window.",
-                        "bimbeau-privacy-analytics",
-                      )}
-                      checked={isAggregatedPurgeConfirmed}
+                            )
+                          : __(
+                              "When disabled, a local generic icon is displayed and no referrer domain is contacted for favicons.",
+                              "bimbeau-privacy-analytics",
+                            )
+                      }
+                      checked={Boolean(formState.referrer_favicons_enabled)}
                       onChange={(value) =>
-                        setIsAggregatedPurgeConfirmed(Boolean(value))
+                        setFormState((prev) => ({
+                          ...prev,
+                          referrer_favicons_enabled: Boolean(value),
+                        }))
                       }
                     />
-                    <div className="bbpa-settings-modal__actions">
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card
+                className="bbpa-settings-section"
+                id="bbpa-setting-assistant"
+              >
+                <CardBody>
+                  <SettingsSectionTitle icon={LuClipboardCheck}>
+                    {__("Configuration assistant", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <p>
+                    {__(
+                      "Restart the assistant from the first step to review the plugin's main settings. Your current settings are preserved and can be changed during the different steps.",
+                      "bimbeau-privacy-analytics",
+                    )}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    isBusy={isSetupWizardRestarting}
+                    disabled={isSetupWizardRestarting || !onRestartSetupWizard}
+                    onClick={onRestartSetupWizard}
+                  >
+                    {__("Restart the assistant", "bimbeau-privacy-analytics")}
+                  </Button>
+                </CardBody>
+              </Card>
+            </>
+          )}
+          {activeTab === "tracking" && (
+            <>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <PrivacyAnswer
+                    isAdvancedStatsEnabled={Boolean(
+                      formState.advanced_stats_enabled,
+                    )}
+                    cmpCheckStatus={cmpCheckStatus}
+                    onOpenCmpCheck={() => goToSetting("bbpa-cmp-check")}
+                  />
+                  <div className="bbpa-stats-levels">
+                    <section
+                      className="bbpa-stats-levels__level"
+                      aria-labelledby="bbpa-essential-stats-title"
+                    >
+                      <h4 id="bbpa-essential-stats-title">
+                        {__("Essential stats", "bimbeau-privacy-analytics")}
+                      </h4>
+                      <p className="bbpa-stats-levels__consent">
+                        <LuCircleCheck size={16} aria-hidden="true" />
+                        {__("No consent required", "bimbeau-privacy-analytics")}
+                      </p>
+                      <p>
+                        {__(
+                          "Limited audience stats only. No ads, no cross-site tracking, no third-party reuse.",
+                          "bimbeau-privacy-analytics",
+                        )}
+                      </p>
+                      <DataFeatureGrid
+                        items={[
+                          "Page views",
+                          "Device type",
+                          "Reliable counting",
+                        ]}
+                      />
+                      <p>
+                        {__("Script:", "bimbeau-privacy-analytics")}{" "}
+                        <code>bbpa-essential-tracker.js</code>
+                      </p>
+                    </section>
+                    <section
+                      className="bbpa-stats-levels__level"
+                      aria-labelledby="bbpa-advanced-stats-title"
+                    >
+                      <h4 id="bbpa-advanced-stats-title">
+                        {__("Advanced stats", "bimbeau-privacy-analytics")}
+                      </h4>
+                      <p className="bbpa-stats-levels__consent">
+                        <LuCookie size={16} aria-hidden="true" />
+                        {__("Requires consent", "bimbeau-privacy-analytics")}
+                      </p>
+                      <p>
+                        {__(
+                          "Adds detailed visit insights after consent.",
+                          "bimbeau-privacy-analytics",
+                        )}
+                      </p>
+                      <DataFeatureGrid
+                        items={[
+                          "Visit journey",
+                          "Engagement time",
+                          "Display format",
+                          "Interactions",
+                          "Location",
+                        ]}
+                      />
+                    </section>
+                  </div>
+                  <Setting id="bbpa-setting-advanced-stats">
+                    <ToggleControl
+                      label={__(
+                        "Enable advanced stats after consent",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      help={__(
+                        "Your CMP must block it until Statistics / Analytics consent is given.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      checked={formState.advanced_stats_enabled}
+                      onChange={(value) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          advanced_stats_enabled: value,
+                        }))
+                      }
+                    />
+                  </Setting>
+                  <Fold
+                    isOpen={Boolean(formState.advanced_stats_enabled)}
+                    className="bbpa-settings-dependents"
+                  >
+                    <Setting id="bbpa-setting-cmp-setup">
+                      <h4>{__("CMP setup", "bimbeau-privacy-analytics")}</h4>
+                      <SettingsDisclosure
+                        label={__(
+                          "Technical details",
+                          "bimbeau-privacy-analytics",
+                        )}
+                        isOpen={showCmpDetails}
+                        onToggle={() => setShowCmpDetails((prev) => !prev)}
+                      >
+                        <dl className="bbpa-settings-values">
+                          <div>
+                            <dt>
+                              {__(
+                                "Script to block:",
+                                "bimbeau-privacy-analytics",
+                              )}
+                            </dt>
+                            <dd>
+                              <code>assets/js/bbpa-advanced-tracker.js</code>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>
+                              {__("Script ID:", "bimbeau-privacy-analytics")}
+                            </dt>
+                            <dd>
+                              <code>bbpa-advanced-tracker-js</code>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>
+                              {__(
+                                "WordPress handle:",
+                                "bimbeau-privacy-analytics",
+                              )}
+                            </dt>
+                            <dd>
+                              <code>bbpa-advanced-tracker</code>
+                            </dd>
+                          </div>
+                        </dl>
+                      </SettingsDisclosure>
+                      <SettingsDisclosure
+                        label={__(
+                          "What is a CMP?",
+                          "bimbeau-privacy-analytics",
+                        )}
+                        isOpen={showCmpHelp}
+                        onToggle={() => setShowCmpHelp((prev) => !prev)}
+                      >
+                        <div className="bbpa-settings-help">
+                          <p>
+                            {__(
+                              "A CMP manages cookie consent on your website. It shows the cookie banner, stores visitor choices, and allows or blocks analytics scripts based on consent.",
+                              "bimbeau-privacy-analytics",
+                            )}
+                          </p>
+                          <p>
+                            {__("Examples:", "bimbeau-privacy-analytics")}{" "}
+                            <ExternalLink href="https://www.didomi.io/">
+                              Didomi
+                            </ExternalLink>
+                            ,{" "}
+                            <ExternalLink href="https://www.axeptio.eu/">
+                              Axeptio
+                            </ExternalLink>
+                            ,{" "}
+                            <ExternalLink href="https://www.cookiebot.com/">
+                              Cookiebot
+                            </ExternalLink>
+                            ,{" "}
+                            <ExternalLink href="https://www.cookieyes.com/">
+                              CookieYes
+                            </ExternalLink>
+                            ,{" "}
+                            <ExternalLink href="https://usercentrics.com/">
+                              Usercentrics
+                            </ExternalLink>
+                            ,{" "}
+                            <ExternalLink href="https://www.onetrust.com/">
+                              OneTrust
+                            </ExternalLink>
+                            .
+                          </p>
+                          <p>
+                            {__(
+                              "In your CMP, block the BimBeau Privacy Analytics advanced stats script until the Statistics or Analytics purpose is accepted.",
+                              "bimbeau-privacy-analytics",
+                            )}
+                          </p>
+                        </div>
+                      </SettingsDisclosure>
+                    </Setting>
+                    {/* Read again after each save, which may change the saved advanced stats setting. */}
+                    <CmpCheckCard refreshKey={adminCacheVersion} />
+                  </Fold>
+                  <Setting id="bbpa-setting-dnt-gpc">
+                    <ToggleControl
+                      label={__(
+                        "Respect DNT / GPC",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      help={__(
+                        "Stop measurement when the visitor’s browser sends a Do Not Track or Global Privacy Control signal.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      checked={formState.respect_dnt_gpc}
+                      onChange={(value) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          respect_dnt_gpc: value,
+                        }))
+                      }
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuGauge}>
+                    {__("Visit measurement", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-visitor-window">
+                    <TextControl
+                      label={__(
+                        "Visitor activity window",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      type="number"
+                      min={300}
+                      max={86400}
+                      step={60}
+                      value={String(formState.visit_identifier_window_seconds)}
+                      help={__(
+                        "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours).",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      onChange={(value) => {
+                        const next = Number.parseInt(value, 10);
+                        setFormState((prev) => ({
+                          ...prev,
+                          visit_identifier_window_seconds: Number.isNaN(next)
+                            ? prev.visit_identifier_window_seconds
+                            : next,
+                        }));
+                      }}
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuListFilter}>
+                    {__("URLs & campaigns", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-url-cleanup">
+                    <ToggleControl
+                      label={__(
+                        "Clean URL query parameters",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      checked={formState.url_strip_query}
+                      onChange={(value) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          url_strip_query: value,
+                        }))
+                      }
+                    />
+                  </Setting>
+                  <Setting id="bbpa-setting-url-allowlist">
+                    <TextControl
+                      className="bbpa-settings-url-allowlist-control"
+                      label={__(
+                        "Allowed query parameters",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      help={__(
+                        "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation).",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      value={allowlistInput}
+                      onChange={(value) => {
+                        setAllowlistInput(value);
+                        const parsed = value
+                          .split(",")
+                          .map((item) => item.trim())
+                          .filter(Boolean);
+                        setFormState((prev) => ({
+                          ...prev,
+                          url_query_allowlist: parsed,
+                        }));
+                      }}
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuHardDrive}>
+                    {__("Data retention", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-raw-retention">
+                    <TextControl
+                      label={__(
+                        "Temporary detailed events retention (days)",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      type="number"
+                      min={1}
+                      max={365}
+                      value={String(formState.raw_logs_retention_days)}
+                      help={__(
+                        "Used mainly for real-time and diagnostics. Not related to Debug mode.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      onChange={(value) => {
+                        const next = Number.parseInt(value, 10);
+                        setFormState((prev) => ({
+                          ...prev,
+                          raw_logs_retention_days: Number.isNaN(next)
+                            ? prev.raw_logs_retention_days
+                            : next,
+                        }));
+                      }}
+                    />
+                  </Setting>
+                  <Setting id="bbpa-setting-details-retention">
+                    <SelectControl
+                      label={__(
+                        "Report details retention",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      value={String(formState.aggregated_data_retention_days)}
+                      options={aggregatedRetentionOptions}
+                      help={__(
+                        "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      onChange={(value) => {
+                        const next = Number.parseInt(value, 10);
+                        if (Number.isNaN(next)) {
+                          return;
+                        }
+
+                        setFormState((prev) => ({
+                          ...prev,
+                          aggregated_data_retention_days: next,
+                        }));
+                      }}
+                    />
+                  </Setting>
+                  <Setting id="bbpa-setting-totals-retention">
+                    <SelectControl
+                      label={__(
+                        "Long-term totals retention",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      value={String(formState.overview_totals_retention_days)}
+                      options={overviewTotalsRetentionOptions}
+                      help={__(
+                        "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      onChange={(value) => {
+                        const next = Number.parseInt(value, 10);
+                        if (Number.isNaN(next)) {
+                          return;
+                        }
+
+                        setFormState((prev) => ({
+                          ...prev,
+                          overview_totals_retention_days: next,
+                        }));
+                      }}
+                    />
+                  </Setting>
+                  <p>
+                    {__(
+                      "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends.",
+                      "bimbeau-privacy-analytics",
+                    )}
+                  </p>
+                  <Setting id="bbpa-setting-cleanup-frequency">
+                    <SelectControl
+                      label={__(
+                        "Automatic cleanup frequency",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      value={String(
+                        formState.aggregated_retention_frequency_days,
+                      )}
+                      options={aggregatedRetentionFrequencyOptions}
+                      help={__(
+                        "Defines how often WordPress checks for expired analytics data.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      onChange={(value) => {
+                        const next = Number.parseInt(value, 10);
+                        if (Number.isNaN(next)) {
+                          return;
+                        }
+
+                        setFormState((prev) => ({
+                          ...prev,
+                          aggregated_retention_frequency_days: next,
+                        }));
+                      }}
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuListFilter}>
+                    {__("Exclusions", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-excluded-roles">
+                    <p>
+                      {__(
+                        "Select roles to exclude from tracking. Select all roles to ignore all logged-in users.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                    </p>
+                    <div className="bbpa-settings-roles__list">
+                      {roles.length === 0 && (
+                        <p>
+                          {__(
+                            "No roles available.",
+                            "bimbeau-privacy-analytics",
+                          )}
+                        </p>
+                      )}
+                      {roles.map((role) => (
+                        <CheckboxControl
+                          key={role.key}
+                          label={role.label}
+                          checked={normalizeArray(
+                            formState.excluded_roles,
+                          ).includes(role.key)}
+                          onChange={(isChecked) => {
+                            setFormState((prev) => {
+                              const nextRoles = new Set(
+                                normalizeArray(prev.excluded_roles),
+                              );
+                              if (isChecked) {
+                                nextRoles.add(role.key);
+                              } else {
+                                nextRoles.delete(role.key);
+                              }
+                              return {
+                                ...prev,
+                                excluded_roles: Array.from(nextRoles),
+                              };
+                            });
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </Setting>
+                  <Setting id="bbpa-setting-excluded-paths">
+                    <TextareaControl
+                      className="bbpa-settings-excluded-paths-control"
+                      label={__("Excluded paths", "bimbeau-privacy-analytics")}
+                      rows={4}
+                      spellCheck={false}
+                      value={excludedPathsInput}
+                      // The error replaces the help text, which the control
+                      // links to the textarea with aria-describedby.
+                      aria-invalid={Boolean(validationErrors.excluded_paths)}
+                      help={
+                        validationErrors.excluded_paths || (
+                          <>
+                            {sprintf(
+                              /* translators: 1: example page path, 2: example page path below the first one. */
+                              __(
+                                "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s.",
+                                "bimbeau-privacy-analytics",
+                              ),
+                              "/contact",
+                              "/contact/team",
+                            )}{" "}
+                            {__(
+                              "Listed pages are no longer counted after you save. Statistics already recorded do not change.",
+                              "bimbeau-privacy-analytics",
+                            )}
+                          </>
+                        )
+                      }
+                      onChange={(value) => {
+                        setExcludedPathsInput(value);
+                        setFormState((prev) => ({
+                          ...prev,
+                          excluded_paths: parseExcludedPathsInput(value),
+                        }));
+                        clearFieldError("excluded_paths");
+                      }}
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuBug}>
+                    {__("Debug", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-debug">
+                    <ToggleControl
+                      label={__("Debug mode", "bimbeau-privacy-analytics")}
+                      help={__(
+                        "Writes detailed diagnostic logs to the console and to wp-content/debug.log when WordPress debug logging is enabled.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      checked={formState.debug_enabled}
+                      onChange={(value) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          debug_enabled: value,
+                        }))
+                      }
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+            </>
+          )}
+          {activeTab === "geolocation" && (
+            <Card className="bbpa-settings-section">
+              <CardBody>
+                <Setting id="bbpa-setting-geoip-source">
+                  <SelectControl
+                    label={__(
+                      "Geolocation source",
+                      "bimbeau-privacy-analytics",
+                    )}
+                    value={formState.geoip_lookup_mode || "local_database"}
+                    options={[
+                      {
+                        label: __(
+                          "Local GeoLite database — recommended",
+                          "bimbeau-privacy-analytics",
+                        ),
+                        value: "local_database",
+                      },
+                      {
+                        label: __("MaxMind API", "bimbeau-privacy-analytics"),
+                        value: "maxmind_api",
+                      },
+                    ]}
+                    onChange={(value) =>
+                      setFormState((prev) => ({
+                        ...prev,
+                        geoip_lookup_mode: value,
+                      }))
+                    }
+                    help={__(
+                      "The local database works without external requests during tracking. The MaxMind API requires your credentials.",
+                      "bimbeau-privacy-analytics",
+                    )}
+                  />
+                </Setting>
+                <Fold
+                  isOpen={isApiLookupMode}
+                  className="bbpa-settings-dependents"
+                >
+                  <Setting id="bbpa-setting-maxmind-account">
+                    <TextControl
+                      label={__(
+                        "MaxMind Account ID",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      type="text"
+                      help={
+                        validationErrors.maxmind_account_id ||
+                        __(
+                          "Numeric Account ID used for MaxMind API requests.",
+                          "bimbeau-privacy-analytics",
+                        )
+                      }
+                      value={formState.maxmind_account_id}
+                      onChange={(value) => {
+                        setFormState((prev) => ({
+                          ...prev,
+                          maxmind_account_id: value,
+                        }));
+                        clearFieldError("maxmind_account_id");
+                      }}
+                      aria-invalid={Boolean(
+                        validationErrors.maxmind_account_id,
+                      )}
+                    />
+                  </Setting>
+                  <Setting id="bbpa-setting-maxmind-key">
+                    <TextControl
+                      label={__(
+                        "MaxMind License Key",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder={
+                        formState.maxmind_license_key_set
+                          ? "••••••••"
+                          : undefined
+                      }
+                      help={
+                        validationErrors.maxmind_license_key ||
+                        (formState.maxmind_license_key_set
+                          ? __(
+                              "A license key is saved. Leave this field empty to keep it or enter a new key to replace it.",
+                              "bimbeau-privacy-analytics",
+                            )
+                          : __(
+                              "License Key used for MaxMind API requests.",
+                              "bimbeau-privacy-analytics",
+                            ))
+                      }
+                      value={formState.maxmind_license_key}
+                      onChange={(value) => {
+                        setFormState((prev) => ({
+                          ...prev,
+                          maxmind_license_key: value,
+                        }));
+                        clearFieldError("maxmind_license_key");
+                      }}
+                      aria-invalid={Boolean(
+                        validationErrors.maxmind_license_key,
+                      )}
+                    />
+                    {formState.maxmind_license_key_set ? (
                       <Button
-                        variant="tertiary"
-                        className="bbpa-settings-modal__cancel"
+                        variant="link"
+                        isDestructive
+                        onClick={() =>
+                          setFormState((prev) => ({
+                            ...prev,
+                            maxmind_license_key: "",
+                            maxmind_license_key_set: false,
+                          }))
+                        }
+                      >
+                        {__(
+                          "Remove the saved license key",
+                          "bimbeau-privacy-analytics",
+                        )}
+                      </Button>
+                    ) : null}
+                  </Setting>
+                  {maxMindTestNotice && (
+                    <Notice
+                      status={maxMindTestNotice.status}
+                      isDismissible={false}
+                    >
+                      {maxMindTestNotice.message}
+                    </Notice>
+                  )}
+                  <Button
+                    variant="secondary"
+                    isBusy={isTestingMaxMind}
+                    onClick={onTestMaxMindConnection}
+                  >
+                    {__("Test MaxMind connection", "bimbeau-privacy-analytics")}
+                  </Button>
+                </Fold>
+                <Fold
+                  isOpen={!isApiLookupMode}
+                  className="bbpa-settings-dependents"
+                >
+                  {geoIpDbNotice && (
+                    <Notice status={geoIpDbNotice.status} isDismissible={false}>
+                      {geoIpDbNotice.message}
+                    </Notice>
+                  )}
+                  <Setting id="bbpa-setting-geoip-updates">
+                    <SelectControl
+                      label={__(
+                        "Automatic updates",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      value={formState.geoip_update_frequency}
+                      options={GEOIP_UPDATE_FREQUENCY_OPTIONS}
+                      help={__(
+                        "GeoLite local database download frequency.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      onChange={(value) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          geoip_update_frequency: value,
+                        }))
+                      }
+                    />
+                  </Setting>
+                  <section
+                    id="bbpa-setting-geoip-manual"
+                    className="bbpa-setting"
+                    aria-labelledby="bbpa-geoip-manual-title"
+                  >
+                    <h3 id="bbpa-geoip-manual-title">
+                      {__("Manual update", "bimbeau-privacy-analytics")}
+                    </h3>
+                    <p>
+                      {__(
+                        "Immediately download the latest GeoLite database.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                    </p>
+                    <Button
+                      variant={
+                        geoIpDatabaseMode === "missing"
+                          ? "primary"
+                          : "secondary"
+                      }
+                      isBusy={isUpdatingGeoIpDb}
+                      disabled={isUpdatingGeoIpDb}
+                      onClick={onUpdateGeoIpDatabase}
+                    >
+                      {__("Update now", "bimbeau-privacy-analytics")}
+                    </Button>
+                  </section>
+                  <section
+                    id="bbpa-setting-geoip-status"
+                    className="bbpa-setting"
+                    aria-labelledby="bbpa-geoip-status-title"
+                  >
+                    <h3 id="bbpa-geoip-status-title">
+                      {__("GeoIP database status", "bimbeau-privacy-analytics")}
+                    </h3>
+                    {geoIpHasError && (
+                      <Notice status="error" isDismissible={false}>
+                        {__(
+                          "The last GeoIP database update failed.",
+                          "bimbeau-privacy-analytics",
+                        )}
+                      </Notice>
+                    )}
+                    <dl className="bbpa-geoip-status">
+                      <div>
+                        <dt>{__("Status", "bimbeau-privacy-analytics")}</dt>
+                        <dd>
+                          <span
+                            className={`bbpa-geoip-status__badge bbpa-geoip-status__badge--${geoIpUiStatus.tone}`}
+                          >
+                            {geoIpUiStatus.label}
+                          </span>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>
+                          {__("Last updated", "bimbeau-privacy-analytics")}
+                        </dt>
+                        <dd>{geoIpLastUpdated}</dd>
+                      </div>
+                      <div>
+                        <dt>
+                          {__("Next update", "bimbeau-privacy-analytics")}
+                        </dt>
+                        <dd>{geoIpNextRun}</dd>
+                      </div>
+                      <div>
+                        <dt>{__("Size", "bimbeau-privacy-analytics")}</dt>
+                        <dd>{geoIpSizeMb}</dd>
+                      </div>
+                    </dl>
+                    <details
+                      className="bbpa-geoip-technical"
+                      open={geoIpHasError || undefined}
+                    >
+                      <summary>
+                        {__("Technical details", "bimbeau-privacy-analytics")}
+                      </summary>
+                      <dl className="bbpa-geoip-status">
+                        <div>
+                          <dt>
+                            {__("Last attempt", "bimbeau-privacy-analytics")}
+                          </dt>
+                          <dd>{geoIpLastAttempt}</dd>
+                        </div>
+                        <div>
+                          <dt>
+                            {__("Retry count", "bimbeau-privacy-analytics")}
+                          </dt>
+                          <dd>{Number(geoIpDbStatus?.retry_count || 0)}</dd>
+                        </div>
+                        <div>
+                          <dt>
+                            {__(
+                              "Source or service",
+                              "bimbeau-privacy-analytics",
+                            )}
+                          </dt>
+                          <dd>
+                            {__(
+                              "BimBeau GeoIP Database Service",
+                              "bimbeau-privacy-analytics",
+                            )}
+                          </dd>
+                        </div>
+                        {geoIpDbStatus?.last_error_code && (
+                          <div>
+                            <dt>
+                              {__(
+                                "Last error code",
+                                "bimbeau-privacy-analytics",
+                              )}
+                            </dt>
+                            <dd>
+                              <code>{geoIpDbStatus.last_error_code}</code>
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+                      <p>
+                        {__(
+                          "Downloads contact an external service and store the database in the WordPress uploads directory.",
+                          "bimbeau-privacy-analytics",
+                        )}
+                      </p>
+                      <p>
+                        {__(
+                          "Activation remains non-blocking when the local database is temporarily unavailable.",
+                          "bimbeau-privacy-analytics",
+                        )}
+                      </p>
+                    </details>
+                  </section>
+                </Fold>
+              </CardBody>
+            </Card>
+          )}
+          {}
+          {activeTab === "maintenance" && (
+            <>
+              {purgeNotice && (
+                <Notice status={purgeNotice.status} isDismissible={false}>
+                  {purgeNotice.message}
+                </Notice>
+              )}
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuWrench}>
+                    {__("Cleanup actions", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-cleanup">
+                    <p>
+                      {__(
+                        "Run retention cleanup immediately to remove only data older than the configured retention window.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setIsAggregatedPurgeConfirmed(false);
+                        setIsAggregatedPurgeOpen(true);
+                      }}
+                    >
+                      {__("Run cleanup now", "bimbeau-privacy-analytics")}
+                    </Button>
+                  </Setting>
+                  <Setting id="bbpa-setting-uninstall">
+                    <ToggleControl
+                      label={__(
+                        "Delete plugin tables on uninstall",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      help={__(
+                        "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                      checked={Boolean(formState.delete_data_on_uninstall)}
+                      onChange={(value) =>
+                        setFormState((prev) => ({
+                          ...prev,
+                          delete_data_on_uninstall: value,
+                        }))
+                      }
+                    />
+                  </Setting>
+                </CardBody>
+              </Card>
+              <Card className="bbpa-settings-section">
+                <CardBody>
+                  <SettingsSectionTitle icon={LuTrash2}>
+                    {__("Sensitive actions", "bimbeau-privacy-analytics")}
+                  </SettingsSectionTitle>
+                  <Setting id="bbpa-setting-delete-data">
+                    <p>
+                      {__(
+                        "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries.",
+                        "bimbeau-privacy-analytics",
+                      )}
+                    </p>
+                    <Flex gap={2} wrap={true} justify="flex-start">
+                      <Button
+                        variant="secondary"
+                        isDestructive
                         onClick={() => {
-                          setIsAggregatedPurgeConfirmed(false);
-                          setIsAggregatedPurgeOpen(false);
+                          setIsPurgeConfirmed(false);
+                          setIsPurgeOpen(true);
                         }}
                       >
-                        {__("Cancel", "bimbeau-privacy-analytics")}
+                        {__(
+                          "Delete all analytics data",
+                          "bimbeau-privacy-analytics",
+                        )}
                       </Button>
-                      <Button
-                        variant="primary"
-                        isDestructive
-                        isBusy={isAggregatedPurging}
-                        disabled={!isAggregatedPurgeConfirmed}
-                        onClick={onPurgeAggregatedData}
-                      >
-                        {__("Purge now", "bimbeau-privacy-analytics")}
-                      </Button>
-                    </div>
-                  </Modal>
-                )}
-                {eventsPurgeModal}
-              </div>
-            );
-          }}
-        </TabPanel>
+                      {eventsPurgeButton}
+                    </Flex>
+                  </Setting>
+                </CardBody>
+              </Card>
+            </>
+          )}
+        </div>
       )}
-      {saveToast ? (
-        <Snackbar
-          className={`bbpa-settings-toast bbpa-settings-toast--${saveToast.status}`}
-          onRemove={() => setSaveToast(null)}
+      {isPurgeOpen && (
+        <Modal
+          title={__("Confirm data purge", "bimbeau-privacy-analytics")}
+          onRequestClose={() => setIsPurgeOpen(false)}
         >
-          <span className="bbpa-settings-toast__icon" aria-hidden="true">
-            {saveToast.status === "success" ? "✓" : "✕"}
-          </span>
-          <span className="bbpa-settings-toast__message">
-            {saveToast.message}
-          </span>
-        </Snackbar>
-      ) : null}
-    </BpaCard>
+          <p>
+            {__(
+              "This action permanently removes all stored analytics and raw logs. Settings remain unchanged.",
+              "bimbeau-privacy-analytics",
+            )}
+          </p>
+          <CheckboxControl
+            label={__(
+              "I confirm that I want to permanently purge all analytics data.",
+              "bimbeau-privacy-analytics",
+            )}
+            checked={isPurgeConfirmed}
+            onChange={(value) => setIsPurgeConfirmed(Boolean(value))}
+          />
+          <div className="bbpa-settings-modal__actions">
+            <Button
+              variant="tertiary"
+              className="bbpa-settings-modal__cancel"
+              onClick={() => {
+                setIsPurgeConfirmed(false);
+                setIsPurgeOpen(false);
+              }}
+            >
+              {__("Cancel", "bimbeau-privacy-analytics")}
+            </Button>
+            <Button
+              variant="primary"
+              isDestructive
+              isBusy={isPurging}
+              disabled={!isPurgeConfirmed}
+              onClick={onPurge}
+            >
+              {__("Purge now", "bimbeau-privacy-analytics")}
+            </Button>
+          </div>
+        </Modal>
+      )}
+      {isAggregatedPurgeOpen && (
+        <Modal
+          title={__(
+            "Confirm aggregated data purge",
+            "bimbeau-privacy-analytics",
+          )}
+          onRequestClose={() => setIsAggregatedPurgeOpen(false)}
+        >
+          <p>
+            {__(
+              "This action runs retention cleanup immediately and removes only rows older than the configured window.",
+              "bimbeau-privacy-analytics",
+            )}
+          </p>
+          <CheckboxControl
+            label={__(
+              "I confirm that I want to purge only data older than the configured retention window.",
+              "bimbeau-privacy-analytics",
+            )}
+            checked={isAggregatedPurgeConfirmed}
+            onChange={(value) => setIsAggregatedPurgeConfirmed(Boolean(value))}
+          />
+          <div className="bbpa-settings-modal__actions">
+            <Button
+              variant="tertiary"
+              className="bbpa-settings-modal__cancel"
+              onClick={() => {
+                setIsAggregatedPurgeConfirmed(false);
+                setIsAggregatedPurgeOpen(false);
+              }}
+            >
+              {__("Cancel", "bimbeau-privacy-analytics")}
+            </Button>
+            <Button
+              variant="primary"
+              isDestructive
+              isBusy={isAggregatedPurging}
+              disabled={!isAggregatedPurgeConfirmed}
+              onClick={onPurgeAggregatedData}
+            >
+              {__("Purge now", "bimbeau-privacy-analytics")}
+            </Button>
+          </div>
+        </Modal>
+      )}
+      {eventsPurgeModal}
+    </SettingsScreen>
   );
 };
 

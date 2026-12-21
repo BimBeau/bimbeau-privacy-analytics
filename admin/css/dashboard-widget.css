@@ -1,0 +1,89 @@
+/* Widget of the WordPress dashboard. It only holds text and one drawing, printed by the server. */
+#bbpa_dashboard_widget .bbpa-widget__period {
+	margin: 0 0 10px;
+	color: #5d6369;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__figure {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 8px;
+	align-items: baseline;
+	margin: 0;
+	color: #5d6369;
+	font-size: 14px;
+	line-height: 1.2;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__number {
+	color: #1d2327;
+	font-size: 38px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__change {
+	margin: 4px 0 0;
+	color: #5d6369;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__change.is-up strong {
+	color: #087a6b;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__change.is-down strong {
+	color: #c13a47;
+}
+
+/* The dotted line marks the highest value, named above it; the full line is zero. */
+#bbpa_dashboard_widget .bbpa-widget__curve {
+	margin-top: 12px;
+	color: #5d6369;
+	font-size: 12px;
+	line-height: 18px;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__highest {
+	display: block;
+	border-bottom: 1px dashed #dcdfe3;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__curve svg {
+	display: block;
+	width: 100%;
+	height: 84px;
+	overflow: visible;
+	border-bottom: 1px solid #dcdfe3;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__area {
+	fill: #3858e9;
+	fill-opacity: 0.1;
+}
+
+/* The drawing is stretched to the width of the widget, its line is not. */
+#bbpa_dashboard_widget .bbpa-widget__line {
+	fill: none;
+	stroke: #3858e9;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__days {
+	display: flex;
+	justify-content: space-between;
+	padding-top: 4px;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+	margin: 14px 0;
+}
+
+#bbpa_dashboard_widget .bbpa-widget__list li {
+	margin: 0;
+}

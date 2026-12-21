@@ -1,0 +1,185 @@
+/* Indicators of the period: one card, one column per indicator. */
+.bbpa-admin-app .bbpa-kpi-band {
+	overflow: hidden;
+}
+
+.bbpa-kpi-band__list {
+	display: grid;
+	grid-template-columns: repeat(var(--bbpa-kpi-count, 5), minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.bbpa-kpi-band__item {
+	position: relative;
+	display: grid;
+	gap: 6px;
+	align-content: start;
+	min-width: 0;
+	margin: 0;
+	padding: 16px var(--bbpa-card-inset) 18px;
+	transition: background-color var(--bbpa-duration-fast);
+}
+
+.bbpa-kpi-band__item + .bbpa-kpi-band__item::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 16px;
+	bottom: 16px;
+	width: 1px;
+	background: var(--bbpa-line);
+}
+
+.bbpa-kpi-band__item:hover,
+.bbpa-kpi-band__item:focus-within {
+	background: var(--bbpa-surface-hover);
+}
+
+.bbpa-kpi-band__label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 20px;
+	color: #3c434a;
+	font-size: 13px;
+	line-height: 20px;
+}
+
+/* The whole column is the link; the help button stays above it. */
+.bbpa-admin-app .bbpa-kpi-band__link,
+.bbpa-admin-app .bbpa-kpi-band__link:hover,
+.bbpa-admin-app .bbpa-kpi-band__link:visited {
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.bbpa-kpi-band__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.bbpa-admin-app .bbpa-kpi-band__link:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+.bbpa-admin-app .bbpa-kpi-band__link:focus-visible::after {
+	outline: 2px solid var(--wp-admin-theme-color);
+	outline-offset: -3px;
+	border-radius: var(--bbpa-radius-control);
+}
+
+.bbpa-kpi-band__arrow {
+	flex: none;
+	margin-left: auto;
+	color: var(--wp-admin-theme-color);
+	opacity: 0;
+	transform: translateX(-6px);
+	transition:
+		opacity var(--bbpa-duration-fast),
+		transform var(--bbpa-duration) var(--bbpa-ease);
+}
+
+.bbpa-kpi-band__item:hover .bbpa-kpi-band__arrow,
+.bbpa-kpi-band__link:focus-visible ~ .bbpa-kpi-band__arrow {
+	opacity: 1;
+	transform: none;
+}
+
+.bbpa-kpi-band__values {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 10px;
+	min-height: 36px;
+}
+
+.bbpa-kpi-band__value {
+	color: #1d2327;
+	font-size: 30px;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	line-height: 36px;
+}
+
+.bbpa-kpi-band__value--loading {
+	width: 72px;
+	height: 24px;
+	margin: 6px 0;
+	border-radius: 6px;
+	background: #eef0f3;
+}
+
+.bbpa-kpi-band__change {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 13px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.bbpa-kpi-band__change svg {
+	flex: none;
+}
+
+.bbpa-kpi-band__change--success {
+	color: #087a6b;
+}
+
+.bbpa-kpi-band__change--error {
+	color: var(--color-9, #c13a47);
+}
+
+.bbpa-kpi-band__change--warning {
+	color: var(--bbpa-text-muted);
+}
+
+@media (max-width: 960px) {
+	.bbpa-kpi-band__item {
+		padding: 14px var(--bbpa-card-inset);
+	}
+
+	.bbpa-kpi-band__value {
+		font-size: 26px;
+	}
+}
+
+/* Phones: two columns; with an odd number of indicators, the first one takes the whole row. */
+@media (max-width: 782px) {
+	.bbpa-kpi-band__list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.bbpa-kpi-band__item:first-child:nth-last-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	.bbpa-kpi-band__item + .bbpa-kpi-band__item::before {
+		top: 0;
+		bottom: 0;
+	}
+
+	.bbpa-kpi-band__item + .bbpa-kpi-band__item::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 1px;
+		background: var(--bbpa-line);
+	}
+
+	.bbpa-kpi-band__arrow {
+		display: none;
+	}
+
+	.bbpa-kpi-band__link::after {
+		z-index: 0;
+	}
+}

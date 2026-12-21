@@ -10,6 +10,9 @@
         "lang": "pt_PT",
         "plural-forms": "nplurals=2; plural=(n != 1);"
       },
+      "%1$d of %2$d": [
+        "%1$d de %2$d"
+      ],
       "%1$d of %2$d Item": [
         "%1$d de %2$d item",
         "%1$d de %2$d itens"
@@ -19,6 +22,10 @@
       ],
       "%1$dm %2$ds": [
         "%1$dm %2$ds"
+      ],
+      "%1$s day, compared with %2$s": [
+        "%1$s dia, comparado com %2$s",
+        "%1$s dias, comparados com %2$s"
       ],
       "%1$s – %2$s": [
         "%1$s – %2$s"
@@ -40,9 +47,6 @@
       ],
       "%1$s: %2$s visits (approximate country area)": [
         "%1$s: %2$s visitas (área aproximada do país)"
-      ],
-      "%1$s: %2$s, %3$s": [
-        "%1$s: %2$s, %3$s"
       ],
       "%1$s: Current %2$s, Previous %3$s": [
         "%1$s: Atual %2$s, Anterior %3$s"
@@ -67,10 +71,6 @@
       "%s MB": [
         "%s MB"
       ],
-      "%s Visitor": [
-        "%s visitante",
-        "%s visitantes"
-      ],
       "%s city": [
         "%s cidade",
         "%s cidades"
@@ -78,6 +78,14 @@
       "%s country": [
         "%s país",
         "%s países"
+      ],
+      "%s day": [
+        "%s dia",
+        "%s dias"
+      ],
+      "%s hour": [
+        "%s hora",
+        "%s horas"
       ],
       "%s item": [
         "%s item",
@@ -99,6 +107,22 @@
       ],
       "%s pt": [
         "%s p.p."
+      ],
+      "%s result": [
+        "%s resultado",
+        "%s resultados"
+      ],
+      "%s setting found": [
+        "%s definição encontrada",
+        "%s definições encontradas"
+      ],
+      "%s unsaved change": [
+        "%s alteração por guardar",
+        "%s alterações por guardar"
+      ],
+      "%s visit": [
+        "%s visita",
+        "%s visitas"
       ],
       "%s visitor": [
         "%s visitante",
@@ -222,12 +246,6 @@
       "Adds detailed visit insights after consent.": [
         "Adiciona informações detalhadas de visita após consentimento."
       ],
-      "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page.": [
-        "Os administradores mantêm acesso total. Selecione funções adicionais que possam abrir páginas de analytics, definições do plugin, a página de Contacto ou a página de Conta."
-      ],
-      "Advanced data": [
-        "Dados avançados"
-      ],
       "Advanced statistics add device details, screen resolution, active time, and other enriched information when available.": [
         "Estatísticas avançadas adicionam detalhes do dispositivo, resolução da tela, tempo ativo e outras informações enriquecidas, quando disponíveis."
       ],
@@ -236,9 +254,6 @@
       ],
       "Advanced stats": [
         "Estatísticas avançadas"
-      ],
-      "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats.": [
-        "As estatísticas avançadas estão desativadas. O BimBeau Privacy Analytics usará apenas estatísticas essenciais."
       ],
       "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it.": [
         "As estatísticas avançadas estão ativadas, mas a etiqueta do script não existe no HTML da página inicial e não foi encontrado nenhum CMP que a pudesse reter. Um plugin de cache ou de otimização está a removê-la."
@@ -252,8 +267,8 @@
       "Advanced stats never start: your CMP does not release the script after consent.": [
         "As estatísticas avançadas nunca iniciam: o seu CMP não liberta o script após o consentimento."
       ],
-      "Advanced stats require consent": [
-        "As estatísticas avançadas requerem consentimento"
+      "Advanced stats require consent: your site needs a consent banner (CMP).": [
+        "As estatísticas avançadas requerem consentimento: o seu site precisa de um banner de consentimento (CMP)."
       ],
       "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats.": [
         "As estatísticas avançadas são executadas antes de os visitantes darem consentimento. Bloqueie o script no seu CMP ou desative as estatísticas avançadas."
@@ -282,8 +297,11 @@
       "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports.": [
         "Permita que o BimBeau Privacy Analytics entre em contato com domínios referenciadores, recupere ícones validados no lado do servidor e forneça cópias locais em cache em relatórios."
       ],
-      "Alternative selectors:": [
-        "Seletores alternativos:"
+      "Already active, no consent required": [
+        "Já ativo, sem consentimento obrigatório"
+      ],
+      "Always allowed: administrators manage the plugin.": [
+        "Sempre permitido: os administradores gerem o plugin."
       ],
       "Analytics data purged.": [
         "Dados de analytics purgados."
@@ -300,6 +318,9 @@
       ],
       "Apply": [
         "Aplicar"
+      ],
+      "Apply to the whole page": [
+        "Aplicar a toda a página"
       ],
       "Approx. %d km": [
         "Aprox. %d km"
@@ -379,9 +400,6 @@
       "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them.": [
         "BimBeau Privacy Analytics armazena dados analíticos em sua instalação do WordPress. Os recursos externos opcionais permanecem inativos até que você os habilite explicitamente."
       ],
-      "Block the advanced stats script until Statistics / Analytics consent is given.": [
-        "Bloqueie o script de estatísticas avançadas até ser dado consentimento de Estatísticas / Analytics."
-      ],
       "Blocked": [
         "Bloqueado"
       ],
@@ -430,26 +448,14 @@
       "Change": [
         "Variação"
       ],
-      "Change compared with %s.": [
-        "Variação em relação a %s."
-      ],
-      "Change compared with the period from %1$s to %2$s.": [
-        "Variação em relação ao período de %1$s a %2$s."
-      ],
       "Channel": [
         "Canal"
-      ],
-      "Channel details": [
-        "Detalhes do canal"
       ],
       "Check again": [
         "Verificar novamente"
       ],
       "Checks with each page view whether your CMP blocks the advanced stats script before consent and releases it after. Only daily totals are stored.": [
         "Verifica a cada visualização de página se o seu CMP bloqueia o script das estatísticas avançadas antes do consentimento e o liberta depois. Apenas os totais diários são guardados."
-      ],
-      "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs.": [
-        "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
       ],
       "Choose the last day of the period.": [
         "Escolha o último dia do período."
@@ -469,6 +475,12 @@
       "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends.": [
         "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
       ],
+      "Clear the filters": [
+        "Limpar os filtros"
+      ],
+      "Clear the search": [
+        "Limpar a pesquisa"
+      ],
       "Clear the site cache, then check again.": [
         "Limpe a cache do site e verifique novamente."
       ],
@@ -477,6 +489,9 @@
       ],
       "Clicks <target />": [
         "Clica em <target />"
+      ],
+      "Close": [
+        "Fechar"
       ],
       "Close channel details": [
         "Fechar os detalhes do canal"
@@ -489,9 +504,6 @@
       ],
       "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation).": [
         "Lista separada por vírgulas de chaves de consulta permitidas (usada para rastreio de URLs e agregação UTM)."
-      ],
-      "Compared with %s": [
-        "Comparado com %s"
       ],
       "Complete the initial configuration": [
         "Conclua a configuração inicial"
@@ -507,9 +519,6 @@
       ],
       "Configure analytics tracking": [
         "Configurar o rastreamento analítico"
-      ],
-      "Configure the geolocation source and GeoIP database updates.": [
-        "Controla a frequência cron para atualizações da base de dados GeoIP local."
       ],
       "Confirm aggregated data purge": [
         "Confirmar purga de dados agregados"
@@ -556,8 +565,11 @@
       "Continue without local geolocation": [
         "Continuar sem geolocalização local"
       ],
-      "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution.": [
-        "Controle o comportamento de limpeza de URLs e mantenha apenas os parâmetros de consulta de campanha que devem permanecer disponíveis para atribuição."
+      "Continue without the icons": [
+        "Continuar sem os ícones"
+      ],
+      "Count page views": [
+        "Contar as visualizações de página"
       ],
       "Counted when the advanced stats script starts.": [
         "Contado quando o script das estatísticas avançadas inicia."
@@ -574,8 +586,8 @@
       "Current page": [
         "Página atual"
       ],
-      "Current: %1$s": [
-        "Atual: %1$s"
+      "Curves shown": [
+        "Curvas apresentadas"
       ],
       "Custom": [
         "Personalizado"
@@ -621,9 +633,6 @@
       ],
       "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours).": [
         "Define durante quanto tempo a atividade do mesmo visitante pode permanecer agrupada numa única linha de visitante. Após este período de inatividade, o BimBeau Privacy Analytics inicia uma nova linha de visitante. Intervalo: 300 a 86400 segundos (5 minutos a 24 horas)."
-      ],
-      "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity.": [
-        "Define durante quanto tempo a atividade de um visitante pode permanecer agrupada na mesma linha de visitante antes de ser iniciada uma nova linha após inatividade."
       ],
       "Defines how often WordPress checks for expired analytics data.": [
         "Defines how often WordPress checks for expired analytics data."
@@ -691,6 +700,9 @@
       "Display referring site favicons": [
         "Exibir ícones de referência"
       ],
+      "Download the GeoIP database": [
+        "Transferir a base de dados GeoIP"
+      ],
       "Download the GeoIP database and continue": [
         "Baixe o banco de dados GeoIP e continue"
       ],
@@ -714,9 +726,6 @@
       ],
       "Enable advanced stats after consent": [
         "Ativar estatísticas avançadas após consentimento"
-      ],
-      "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log.": [
-        "Ative a saída de diagnóstico para resolver eventos de rastreio, deteção de visitantes em tempo real e payloads REST na consola do navegador e em wp-content/debug.log."
       ],
       "Enable geolocation aggregation": [
         "Ativar agregação geográfica"
@@ -763,17 +772,11 @@
       "Error while saving.": [
         "Erro ao guardar."
       ],
-      "Essential data": [
-        "Dados essenciais"
+      "Esc": [
+        "Esc"
       ],
       "Essential stats": [
         "Estatísticas essenciais"
-      ],
-      "Essential stats only": [
-        "Apenas estatísticas essenciais"
-      ],
-      "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent.": [
-        "As estatísticas essenciais funcionam sem consentimento. As estatísticas avançadas funcionam apenas após consentimento de Estatísticas / Analytics."
       ],
       "Essential-only scope: enriched visit details and precise map markers are unavailable.": [
         "Âmbito apenas essencial: detalhes de visita enriquecidos e marcadores de mapa precisos estão indisponíveis."
@@ -805,6 +808,12 @@
       "Every year": [
         "Todos os anos"
       ],
+      "Everything is ready": [
+        "Está tudo pronto"
+      ],
+      "Exact dates and other periods": [
+        "Datas exatas e outros períodos"
+      ],
       "Examples:": [
         "Exemplos:"
       ],
@@ -832,6 +841,9 @@
       "Filter by: %1$s": [
         "Filtrar por: %1$s"
       ],
+      "Find a setting": [
+        "Procurar uma definição"
+      ],
       "Finish configuration": [
         "Concluir configuração"
       ],
@@ -840,6 +852,9 @@
       ],
       "Finish later": [
         "Termine mais tarde"
+      ],
+      "Finish the setup": [
+        "Concluir a configuração"
       ],
       "Flag of %s": [
         "Bandeira de %s"
@@ -895,8 +910,14 @@
       "Held by the CMP on %s of page views.": [
         "Retido pelo CMP em %s das visualizações de página."
       ],
+      "Help: %s": [
+        "Ajuda: %s"
+      ],
       "Hide column": [
         "Ocultar coluna"
+      ],
+      "Hide this list. The assistant stays available in the settings.": [
+        "Ocultar esta lista. O assistente continua disponível nas definições."
       ],
       "Home page": [
         "Página inicial"
@@ -906,9 +927,6 @@
       ],
       "Hourly activity heatmap by day and hour": [
         "Mapa de calor horário global por dia e hora"
-      ],
-      "Hourly heatmap global": [
-        "Mapa de calor horário global"
       ],
       "Hourly heatmaps are disabled by the bbpa_hourly_aggregation_enabled filter.": [
         "Os mapas de calor horários estão desativados pelo filtro bpa_hourly_aggregation_enabled."
@@ -933,6 +951,9 @@
       ],
       "I confirm that I want to purge only data older than the configured retention window.": [
         "Confirmo que pretendo purgar apenas dados mais antigos do que a janela de retenção configurada."
+      ],
+      "Icons kept on your server": [
+        "Ícones guardados no seu servidor"
       ],
       "If the site has no CMP, turn off advanced stats: essential stats keep working without consent.": [
         "Se o site não tiver CMP, desative as estatísticas avançadas: as estatísticas essenciais continuam a funcionar sem consentimento."
@@ -984,6 +1005,9 @@
       ],
       "Its type was changed so that it does not run before consent.": [
         "O seu tipo foi alterado para que não seja executado antes do consentimento."
+      ],
+      "Keep essential statistics only": [
+        "Manter apenas as estatísticas essenciais"
       ],
       "Keep report details for %d days": [
         "Keep report details for %d days"
@@ -1207,9 +1231,6 @@
       "No authors available.": [
         "Nenhum autor disponível."
       ],
-      "No automatic download will be performed.": [
-        "Não será efetuada nenhuma transferência automática."
-      ],
       "No automatic update scheduled": [
         "Nenhuma atualização automática agendada"
       ],
@@ -1224,6 +1245,9 @@
       ],
       "No categories available.": [
         "Nenhuma categoria disponível."
+      ],
+      "No consent banner is needed for these statistics: only essential stats run.": [
+        "Estas estatísticas não precisam de um banner de consentimento: só as estatísticas essenciais estão ativas."
       ],
       "No consent required": [
         "Sem consentimento obrigatório"
@@ -1318,6 +1342,9 @@
       "No search terms available.": [
         "Nenhum termo de pesquisa disponível."
       ],
+      "No setting found": [
+        "Nenhuma definição encontrada"
+      ],
       "No source was recorded for this channel in this period.": [
         "Nenhuma fonte foi registada para este canal neste período."
       ],
@@ -1326,6 +1353,9 @@
       ],
       "No visitor with advanced data for this period. Private visitors are hidden.": [
         "Nenhum visitante com dados avançados neste período. Os visitantes privados estão ocultos."
+      ],
+      "No visitors": [
+        "Sem visitantes"
       ],
       "No visits in the current activity window.": [
         "Sem visitas na janela de atividade atual."
@@ -1357,6 +1387,15 @@
       "Not started": [
         "Não iniciado"
       ],
+      "Nothing for “%s”": [
+        "Nada para “%s”"
+      ],
+      "Nothing for “%s” in this period": [
+        "Nada para “%s” neste período"
+      ],
+      "Nothing with these filters": [
+        "Nada com estes filtros"
+      ],
       "Numeric Account ID used for MaxMind API requests.": [
         "ID numérico da conta usado para pedidos à API MaxMind."
       ],
@@ -1365,6 +1404,9 @@
       ],
       "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s.": [
         "Um caminho de página por linha, por exemplo %1$s. As maiúsculas e minúsculas, a barra final e a cadeia de consulta são ignoradas. Não há caracteres universais: %1$s não exclui %2$s."
+      ],
+      "Only administrators can change who opens the Account page.": [
+        "Só os administradores podem alterar quem abre a página Conta."
       ],
       "Only the referring sites with the most visits are listed.": [
         "Só são listados os sites de referência com mais visitas."
@@ -1383,6 +1425,9 @@
       ],
       "Open the CMP check": [
         "Abrir a verificação do CMP"
+      ],
+      "Open the assistant": [
+        "Abrir o assistente"
       ],
       "Operating system": [
         "Sistema operativo"
@@ -1417,6 +1462,9 @@
       "Page views": [
         "Visualizações de página"
       ],
+      "Page views by day and hour": [
+        "Visualizações de página por dia e hora"
+      ],
       "Page views of addresses that do not match a published post or page, such as archives, search results or the blog home page.": [
         "Visualizações de página de endereços que não correspondem a nenhum artigo ou página publicados, como arquivos, resultados de pesquisa ou a página inicial do blogue."
       ],
@@ -1429,8 +1477,8 @@
       "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available.": [
         "As visualizações de páginas, visitas e fontes de tráfego continuarão a ser medidas, mas as informações sobre país, região e cidade não estarão disponíveis."
       ],
-      "Page views: %1$s": [
-        "Visualizações de página: %1$s"
+      "Page, site, place, report": [
+        "Página, site, local, relatório"
       ],
       "Pages": [
         "Páginas"
@@ -1462,23 +1510,11 @@
       "Possible Gutenberg/@wordpress/components mismatch: %s undefined": [
         "Possível incompatibilidade Gutenberg/@wordpress/components: %s indefinido"
       ],
-      "Prev. page views": [
-        "Visualiz. pág. ant."
-      ],
-      "Prev. visitors": [
-        "Visitantes ant."
-      ],
       "Previous": [
         "Anterior"
       ],
       "Previous page": [
         "Página anterior"
-      ],
-      "Previous page views": [
-        "Visualizações de página anteriores"
-      ],
-      "Previous page views: %1$s": [
-        "Visualizações de página anteriores: %1$s"
       ],
       "Previous period": [
         "Período anterior"
@@ -1488,15 +1524,6 @@
       ],
       "Previous period: %s": [
         "Período anterior: %s"
-      ],
-      "Previous visitors": [
-        "Visitantes anteriores"
-      ],
-      "Previous visitors: %1$s": [
-        "Visitantes anteriores: %1$s"
-      ],
-      "Previous: %1$s": [
-        "Anterior: %1$s"
       ],
       "Privacy": [
         "Privacidade"
@@ -1561,14 +1588,14 @@
       "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries.": [
         "Remova todos os analytics agregados de KPI, analytics de detalhes de visitantes e entradas de registos brutos."
       ],
-      "Remove query parameters from tracked URLs.": [
-        "Remover parâmetros de consulta dos URLs rastreados."
-      ],
       "Remove the saved license key": [
         "Remover a chave de licença guardada"
       ],
       "Report details retention": [
         "Retenção dos detalhes dos relatórios"
+      ],
+      "Reports": [
+        "Relatórios"
       ],
       "Requires consent": [
         "Requer consentimento"
@@ -1657,11 +1684,23 @@
       "Saturday": [
         "Sábado"
       ],
+      "Save": [
+        "Guardar"
+      ],
       "Save settings": [
         "Guardar definições"
       ],
       "Save the settings to start the check": [
         "Guarde as definições para iniciar a verificação"
+      ],
+      "Saved": [
+        "Guardado"
+      ],
+      "Saved at %s": [
+        "Guardado às %s"
+      ],
+      "Saving…": [
+        "A guardar…"
       ],
       "Script ID:": [
         "ID do script:"
@@ -1683,6 +1722,9 @@
       ],
       "Search": [
         "Pesquisar"
+      ],
+      "Search all of WordPress": [
+        "Pesquisar em todo o WordPress"
       ],
       "Search channels": [
         "Pesquisar canais"
@@ -1732,11 +1774,20 @@
       "Settings saved.": [
         "Definições guardadas."
       ],
+      "Settings section": [
+        "Secção das definições"
+      ],
+      "Settings sections": [
+        "Secções das definições"
+      ],
       "Share": [
         "Quota"
       ],
       "Shares of the %s page views where this detail is known.": [
         "Percentagens das %s visualizações de página em que este detalhe é conhecido."
+      ],
+      "Show the icons": [
+        "Mostrar os ícones"
       ],
       "Size": [
         "Tamanho"
@@ -1749,6 +1800,9 @@
       ],
       "Social networks": [
         "Redes sociais"
+      ],
+      "Some columns are hidden while the details are open.": [
+        "Algumas colunas ficam ocultas enquanto os detalhes estão abertos."
       ],
       "Sort ascending": [
         "Ordenar ascendente"
@@ -1867,11 +1921,17 @@
       "This action runs retention cleanup immediately and removes only rows older than the configured window.": [
         "Esta ação executa imediatamente a limpeza de retenção e remove apenas linhas mais antigas do que a janela configurada."
       ],
+      "This country is too small to be drawn on this map.": [
+        "Este país é demasiado pequeno para ser desenhado neste mapa."
+      ],
       "This diagnostic separates script DOM presence, runtime execution, and enriched payload activity. It never proves user consent.": [
         "Este diagnóstico separa a presença do script no DOM, a execução em runtime e a atividade do payload enriquecido. Nunca prova o consentimento do utilizador."
       ],
       "This feature is visual only and can be disabled later.": [
         "Este recurso é apenas visual e pode ser desativado posteriormente."
+      ],
+      "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site.": [
+        "Isto refere-se apenas ao BimBeau Privacy Analytics e não constitui aconselhamento jurídico: os requisitos dependem também do seu país e das outras ferramentas do seu site."
       ],
       "This month": [
         "Este mês"
@@ -1897,14 +1957,14 @@
       "Top 404s": [
         "Principais 404"
       ],
-      "Top countries": [
-        "Principais países"
-      ],
       "Top pages": [
         "Principais páginas"
       ],
       "Top referrers": [
         "Principais origens"
+      ],
+      "Total": [
+        "Total"
       ],
       "Total visits: %s": [
         "%s do total de visitas"
@@ -1923,6 +1983,9 @@
       ],
       "Triggers <target />": [
         "Aciona <target />"
+      ],
+      "Try another word: the search reads the name and the explanation of every setting.": [
+        "Experimente outra palavra: a pesquisa lê o nome e a explicação de cada definição."
       ],
       "Tue": [
         "Ter"
@@ -2002,6 +2065,9 @@
       "Visit measurement": [
         "Medição de visitas"
       ],
+      "Visit path and time spent, after consent": [
+        "Percurso da visita e tempo despendido, após consentimento"
+      ],
       "Visitor": [
         "Visitante",
         "Visitantes"
@@ -2011,6 +2077,12 @@
       ],
       "Visitor activity window": [
         "Janela de atividade do visitante"
+      ],
+      "Visitor countries, from a database kept on your server": [
+        "Países dos visitantes, a partir de uma base de dados guardada no seu servidor"
+      ],
+      "Visitor map": [
+        "Mapa de visitantes"
       ],
       "Visitor origin unavailable": [
         "Nenhum dado de visitante disponível."
@@ -2023,9 +2095,6 @@
       ],
       "Visitors correspond to bounded visitor activity rows in the selected period.": [
         "Os visitantes correspondem a linhas delimitadas de atividade de visitante no período selecionado."
-      ],
-      "Visitors: %1$s": [
-        "Visitantes: %1$s"
       ],
       "Visits": [
         "Visitas"
@@ -2047,6 +2116,12 @@
       ],
       "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database.": [
         "Quando ativado, a desinstalação do BimBeau Privacy Analytics elimina todas as tabelas de analytics do plugin da base de dados WordPress."
+      ],
+      "Whole period": [
+        "Todo o período"
+      ],
+      "Whole world": [
+        "Mundo inteiro"
       ],
       "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors.": [
         "Sem uma base de dados GeoIP local, a BimBeau Privacy Analytics não será capaz de determinar a origem geográfica dos visitantes."

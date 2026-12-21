@@ -1,4 +1,3 @@
-import { TabPanel, Tooltip } from '@wordpress/components';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -8,10 +7,12 @@ import { getRangeFromSelection } from '../lib/date';
 import { formatClockDurationMetricValue, formatNumber } from '../lib/formatters';
 import { getPageListFilterFields } from '../lib/listFilters';
 import BpaCard from '../components/BpaCard';
+import HelpTip from '../components/HelpTip';
 import UserAvatar from '../components/UserAvatar';
 import ShareBar from '../components/ShareBar';
 import ReportTableCard from '../widgets/ReportTableCard';
 import TimeseriesChart from '../widgets/TimeseriesChart';
+import SlidingTabPanel from '../components/SlidingTabPanel';
 
 const TOP_PAGES_FILTER_FIELDS = getPageListFilterFields( { withChannel: true } );
 const ENTRY_EXIT_PAGES_FILTER_FIELDS = getPageListFilterFields();
@@ -144,14 +145,7 @@ const renderTopContentLabel = ( visibleLabel, item ) => {
 	return (
 		<span className="bbpa-report-table__label-with-help">
 			<span>{ visibleLabel }</span>
-			<Tooltip text={ helpText }>
-				<span
-					className="dashicons dashicons-editor-help"
-					role="img"
-					tabIndex={ 0 }
-					aria-label={ helpText }
-				/>
-			</Tooltip>
+			<HelpTip label={ visibleLabel }>{ helpText }</HelpTip>
 		</span>
 	);
 };
@@ -355,9 +349,8 @@ const TopPagesListPanel = ( { rangeSelection, getRowHref, onOpenDetails } ) => {
 			<BpaCard
 				className="bbpa-pages-listings-card bbpa-dataviews-card"
 				bodyClassName="bbpa-listing-region bbpa-dataviews"
-				title={ __( 'Pages', 'bimbeau-privacy-analytics' ) }
 			>
-				<TabPanel className="bbpa-pages-tabs" initialTabName={ getInitialTabName() } tabs={ pagesTabs }>
+				<SlidingTabPanel className="bbpa-pages-tabs" initialTabName={ getInitialTabName() } tabs={ pagesTabs }>
 					{ ( tab ) => {
 						if ( tab.name === 'entry-pages' ) {
 							return <EntryPagesPanel range={ range } onOpenDetails={ onOpenDetails?.( 'entry-pages' ) } getRowHref={ getRowHref?.( 'entry-pages' ) } />;
@@ -379,7 +372,7 @@ const TopPagesListPanel = ( { rangeSelection, getRowHref, onOpenDetails } ) => {
 						}
 						return <TopPagesReportPanel range={ range } onOpenDetails={ onOpenDetails?.( 'top-pages' ) } getRowHref={ getRowHref?.( 'top-pages' ) } />;
 					} }
-				</TabPanel>
+				</SlidingTabPanel>
 			</BpaCard>
 		</div>
 	);

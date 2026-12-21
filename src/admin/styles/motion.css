@@ -1,0 +1,90 @@
+/*
+ * One rhythm for the whole interface. Every transition of the plugin uses these durations and
+ * curves, and scripted animations read the same values from lib/motion.js.
+ */
+:root {
+	/* Hover, focus, small state changes. */
+	--bbpa-duration-fast: 160ms;
+	/* Panels, bubbles, rows, tabs. */
+	--bbpa-duration: 260ms;
+	/* A curve or a number that changes value. */
+	--bbpa-duration-morph: 600ms;
+	--bbpa-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--bbpa-ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+	/* Shapes: soft corners and a very light shadow instead of a border. */
+	--bbpa-radius-card: 12px;
+	--bbpa-radius-control: 8px;
+	--bbpa-shadow-card: 0 0 0 1px rgba(29, 35, 39, 0.05), 0 1px 2px rgba(29, 35, 39, 0.04), 0 4px 14px rgba(29, 35, 39, 0.04);
+	--bbpa-shadow-float: 0 0 0 1px rgba(29, 35, 39, 0.08), 0 4px 10px rgba(29, 35, 39, 0.06), 0 18px 40px -12px rgba(29, 35, 39, 0.22);
+	--bbpa-line: #e6e8eb;
+	--bbpa-text-muted: #5d6369;
+	--bbpa-surface-hover: #f5f7ff;
+	/* Everything in a card starts on the same line: title, tabs, columns, notes. */
+	--bbpa-card-inset: 24px;
+}
+
+@media (max-width: 782px) {
+	:root {
+		--bbpa-card-inset: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--bbpa-duration-fast: 0ms;
+		--bbpa-duration: 0ms;
+		--bbpa-duration-morph: 0ms;
+	}
+}
+
+/* Cards. */
+.bbpa-admin-app .components-card__header {
+	padding-inline: var(--bbpa-card-inset);
+}
+
+.bbpa-admin-app .components-card.components-surface {
+	border-radius: var(--bbpa-radius-card);
+	box-shadow: var(--bbpa-shadow-card);
+}
+
+.bbpa-admin-app .components-card .components-card.components-surface {
+	border-radius: var(--bbpa-radius-control);
+}
+
+/* Content that fills an already drawn frame: each item rises in turn, from top to bottom. */
+@keyframes bbpa-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@keyframes bbpa-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+.bbpa-rise {
+	animation: bbpa-rise var(--bbpa-duration) var(--bbpa-ease) backwards;
+	animation-delay: calc(min(var(--bbpa-order, 0), 12) * 35ms);
+}
+
+/*
+ * A report that loads its next period keeps the current values on screen. They only fade back when
+ * the answer takes long enough to be noticed.
+ */
+.bbpa-refreshing {
+	transition: opacity var(--bbpa-duration) linear;
+}
+
+.bbpa-refreshing.is-refreshing {
+	opacity: 0.55;
+	transition-delay: 450ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bbpa-rise {
+		animation: none;
+	}
+}

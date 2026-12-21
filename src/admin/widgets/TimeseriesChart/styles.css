@@ -1,24 +1,24 @@
+/*
+ * Charts of the plugin (components/SeriesChart): dashboard, pages, shop, page details.
+ * One strong curve; the others step back.
+ */
 .bbpa-timeseries {
   display: grid;
   gap: var(--bbpa-gap-md);
   --bbpa-timeseries-line-color: var(--color-3);
-  --bbpa-timeseries-gradient-opacity: 0.35;
-}
-
-.bbpa-timeseries--visits {
-  --bbpa-timeseries-line-color: var(--color-3);
-  --bbpa-timeseries-gradient-opacity: 0.18;
-}
-
-.bbpa-timeseries--dual-metric {
-  --bbpa-timeseries-line-color: var(--color-3);
-  --bbpa-timeseries-secondary-line-color: var(--color-4);
 }
 
 .bbpa-timeseries__legend {
-  gap: var(--bbpa-gap-sm);
-  font-size: var(--bbpa-gap-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   color: var(--color-2);
+  font-size: 13px;
+}
+
+/* The space around the text of a toggle stays outside the edge of the card. */
+.bbpa-timeseries__legend[role="group"] {
+  margin-inline-start: -6px;
 }
 
 .bbpa-timeseries__legend-item {
@@ -27,251 +27,347 @@
   gap: var(--bbpa-gap-xs);
 }
 
-.bbpa-timeseries__legend-toggle.components-button {
-  height: auto;
-  min-height: 24px;
-  padding: 2px 6px;
-  color: inherit;
-  font-size: inherit;
+.bbpa-timeseries__legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--bbpa-timeseries-line-color);
 }
 
-/* A shown series is a pressed button: keep the plain legend look instead of the filled pressed state,
-   which hides the swatches. */
+.bbpa-timeseries__legend-toggle.components-button {
+  gap: 7px;
+  height: auto;
+  min-height: 30px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--bbpa-radius-control);
+  color: inherit;
+  font-size: inherit;
+  transition: background-color var(--bbpa-duration-fast), color var(--bbpa-duration-fast);
+}
+
+/* A shown curve is a pressed button: keep the plain legend look instead of the filled pressed state,
+   which hides the boxes. */
 .bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button.is-pressed:not(:disabled, [aria-disabled="true"]) {
   background: transparent;
   color: inherit;
 }
 
-.bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button:hover:not(:disabled, [aria-disabled="true"]) {
-  background: rgba(0, 0, 0, 0.05);
-  color: inherit;
+.bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button:hover:not(:disabled, [aria-disabled="true"]),
+.bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button.is-pressed:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--bbpa-surface-hover);
+  color: #1d2327;
+}
+
+.bbpa-timeseries .bbpa-timeseries__legend-toggle.components-button:focus-visible {
+  outline: 2px solid var(--wp-admin-theme-color);
+  outline-offset: 1px;
+  box-shadow: none;
 }
 
 .bbpa-timeseries__legend-toggle.components-button[aria-pressed="false"] {
-  opacity: 0.55;
-  text-decoration: line-through;
+  color: var(--bbpa-text-muted);
 }
 
-.bbpa-timeseries__legend-text-mobile {
-  display: none;
+.bbpa-timeseries__check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--bbpa-swatch);
+  box-shadow: inset 0 0 0 1.5px var(--bbpa-swatch);
+  color: #fff;
+  transition: background-color var(--bbpa-duration-fast), box-shadow var(--bbpa-duration-fast);
 }
 
-.bbpa-timeseries__legend-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--bbpa-timeseries-line-color);
+.bbpa-timeseries__check svg {
+  stroke-width: 3.5;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--bbpa-duration) var(--bbpa-ease);
 }
 
-.bbpa-timeseries__legend-swatch--previous {
-  background: transparent;
-  border: 2px dashed var(--bbpa-timeseries-line-color);
+[aria-pressed="false"] > .bbpa-timeseries__check {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #a7aaad;
 }
 
-.bbpa-timeseries__legend-swatch--visits {
-  background: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
+[aria-pressed="false"] > .bbpa-timeseries__check svg {
+  stroke-dashoffset: 24;
 }
 
-.bbpa-timeseries__legend-swatch--previous-visits {
-  border-color: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
+.bbpa-timeseries__swatch--current {
+  --bbpa-swatch: var(--color-3);
 }
 
-.bbpa-timeseries--dual-metric .bbpa-timeseries__legend-swatch--previous {
-  background: transparent;
-  border: 2px dashed var(--bbpa-timeseries-secondary-line-color);
+.bbpa-timeseries__swatch--secondary {
+  --bbpa-swatch: var(--color-7);
 }
 
-.bbpa-timeseries__svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.bbpa-timeseries__swatch--previous {
+  --bbpa-swatch: #8c8f94;
+}
+
+.bbpa-timeseries__swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--bbpa-swatch);
 }
 
 .bbpa-timeseries__chart {
   position: relative;
   height: 100%;
-  cursor: crosshair;
+}
+
+.bbpa-timeseries__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .bbpa-timeseries__bg {
-  fill: #ffffff;
+  fill: #fff;
+}
+
+.bbpa-timeseries__chart.is-selectable {
+  cursor: crosshair;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.bbpa-timeseries__tick {
+  transition: transform var(--bbpa-duration-morph) var(--bbpa-ease-in-out);
+  animation: bbpa-fade var(--bbpa-duration-morph) ease-out;
 }
 
 .bbpa-timeseries__grid-line {
-  stroke: #dcdcde;
+  stroke: #eceef0;
   stroke-width: 1;
 }
 
-.bbpa-timeseries__area {
-  stroke: none;
-}
-
-.bbpa-timeseries__area--current {
-  opacity: 0.6;
-}
-
-.bbpa-timeseries__line {
-  fill: none;
-  stroke: var(--bbpa-timeseries-line-color);
-  stroke-width: 2.5;
-}
-
-.bbpa-timeseries__line--previous {
-  stroke-dasharray: 6 4;
-  opacity: 0.7;
-}
-
-.bbpa-timeseries__line--visits-current {
-  stroke: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
-}
-
-.bbpa-timeseries__line--visits-previous {
-  stroke: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
-  opacity: 0.85;
-}
-
-.bbpa-timeseries--dual-metric .bbpa-timeseries__line--previous {
-  stroke: var(--bbpa-timeseries-secondary-line-color);
-  stroke-dasharray: 6 4;
-  opacity: 1;
-}
-
-.bbpa-timeseries__hover-line {
-  stroke: var(--color-2);
-  stroke-opacity: 0.45;
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-}
-
-.bbpa-timeseries__point {
-  fill: var(--color-3);
-  stroke: #ffffff;
-  stroke-width: 2;
-  opacity: 0;
-  transition:
-    transform 0.12s ease,
-    opacity 0.12s ease;
-  transform-box: fill-box;
-  transform-origin: center;
-  cursor: pointer;
-  outline: none;
-}
-
-.bbpa-timeseries__point--secondary {
-  fill: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
-}
-
-.bbpa-timeseries__point.is-active {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-.bbpa-timeseries__point:hover,
-.bbpa-timeseries__point:focus-visible {
-  opacity: 1;
-}
-
-.bbpa-timeseries__point:focus {
-  outline: none;
+.bbpa-timeseries__tick:last-of-type .bbpa-timeseries__grid-line {
+  stroke: #cfd2d6;
 }
 
 .bbpa-timeseries__axis-label {
-  fill: var(--color-2);
-  font-size: var(--bbpa-gap-md);
+  fill: var(--bbpa-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.bbpa-timeseries__axis-label--y {
-  fill: var(--color-2);
-  font-size: 11px;
+.bbpa-timeseries__svg > .bbpa-timeseries__axis-label {
+  animation: bbpa-fade var(--bbpa-duration-morph) ease-out;
 }
 
-.bbpa-timeseries__tooltip {
-  position: absolute;
-  transform: translate(-50%, calc(-120% - 3px));
-  opacity: 0;
-  animation: bbpa-timeseries-tooltip-in 0.12s ease-out forwards;
-  background: #ffffff;
-  border: 1px solid #dcdcde;
-  border-radius: var(--bbpa-radius-sm);
-  padding: var(--bbpa-radius-sm) var(--bbpa-gap-sm);
-  font-size: var(--bbpa-gap-md);
-  color: var(--color-1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  white-space: nowrap;
+.bbpa-timeseries__series {
+  transition: opacity var(--bbpa-duration) ease-out;
   pointer-events: none;
 }
 
-.bbpa-timeseries__tooltip::after {
-  content: "";
+.bbpa-timeseries__series.is-hidden {
+  opacity: 0;
+}
+
+.bbpa-timeseries__series .bbpa-timeseries__area {
+  animation: bbpa-fade var(--bbpa-duration-morph) ease-out calc(var(--bbpa-duration-morph) * 0.6) backwards;
+}
+
+/* Traced once, when the values arrive in the empty frame. */
+.bbpa-timeseries__line {
+  fill: none;
+}
+
+.bbpa-timeseries__series .bbpa-timeseries__line {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: bbpa-timeseries-trace calc(var(--bbpa-duration-morph) * 1.6) var(--bbpa-ease-in-out);
+}
+
+@keyframes bbpa-timeseries-trace {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+.bbpa-timeseries__line--current,
+.bbpa-timeseries__marker.bbpa-timeseries__line--current {
+  --bbpa-line-color: var(--color-3);
+}
+
+.bbpa-timeseries__line--secondary {
+  --bbpa-line-color: var(--color-7);
+}
+
+.bbpa-timeseries__series .bbpa-timeseries__line--current {
+  stroke: var(--bbpa-line-color);
+  stroke-width: 2.5;
+}
+
+.bbpa-timeseries__series .bbpa-timeseries__line--secondary {
+  stroke: var(--bbpa-line-color);
+  stroke-width: 2;
+}
+
+.bbpa-timeseries__series .bbpa-timeseries__line--previous {
+  --bbpa-line-color: #8c8f94;
+  stroke: #a7aaad;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  animation: bbpa-fade var(--bbpa-duration-morph) ease-out calc(var(--bbpa-duration-morph) * 0.8) backwards;
+}
+
+.bbpa-timeseries__marker {
+  fill: var(--bbpa-line-color, #8c8f94);
+  stroke: #fff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.bbpa-timeseries__peak {
+  fill: #1d2327;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: bbpa-fade var(--bbpa-duration) ease-out var(--bbpa-duration-morph) backwards;
+}
+
+/* Points are read by the keyboard and screen readers; the pointer has the bubble. */
+.bbpa-timeseries__point {
+  opacity: 0;
+  outline: none;
+}
+
+.bbpa-timeseries__point:focus-visible {
+  opacity: 1;
+  fill: #fff;
+  stroke: var(--wp-admin-theme-color);
+  stroke-width: 3;
+}
+
+.bbpa-timeseries__hover-line {
+  stroke: #8c8f94;
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+  pointer-events: none;
+}
+
+/* The bubble glides beside the pointer, never over the point being read nor out of the chart. */
+.bbpa-timeseries__tooltip {
   position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-top: 6px solid #ffffff;
-  filter: drop-shadow(0 1px 0 #dcdcde);
+  top: 4px;
+  left: 0;
+  z-index: 2;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: var(--bbpa-shadow-float);
+  color: var(--color-1);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: transform 140ms var(--bbpa-ease);
+  animation: bbpa-fade var(--bbpa-duration-fast) ease-out;
 }
 
 .bbpa-timeseries__tooltip-date {
+  margin-bottom: 4px;
   font-weight: 600;
-  margin-bottom: 2px;
+}
+
+.bbpa-timeseries__tooltip-date::first-letter {
+  text-transform: uppercase;
 }
 
 .bbpa-timeseries__tooltip-metric {
-  display: flex;
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto minmax(44px, auto);
   align-items: center;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.bbpa-timeseries__tooltip-metric strong,
+.bbpa-timeseries__tooltip-change {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bbpa-timeseries__tooltip-metric:not(:has(.bbpa-timeseries__tooltip-change:not(:empty))) {
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+}
+
+.bbpa-timeseries__tooltip-change:empty {
+  display: none;
+}
+
+.bbpa-timeseries__tooltip-change {
+  font-weight: 600;
+  color: var(--bbpa-text-muted);
+}
+
+.bbpa-timeseries__tooltip-change--positive {
+  color: #087a6b;
+}
+
+.bbpa-timeseries__tooltip-change--negative {
+  color: var(--color-9);
+}
+
+.bbpa-timeseries__tooltip-previous {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--bbpa-line);
+  color: var(--bbpa-text-muted);
+}
+
+.bbpa-timeseries__selection {
+  fill: var(--color-3);
+  fill-opacity: 0.12;
+  stroke: var(--color-3);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.bbpa-timeseries__selection-label {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--color-3);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.bbpa-timeseries__zoom {
+  display: flex;
   gap: 6px;
 }
 
-.bbpa-timeseries__tooltip-bullet {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  background: var(--bbpa-timeseries-line-color);
-}
-
-.bbpa-timeseries__tooltip-bullet--visits-current {
-  background: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
-}
-
-.bbpa-timeseries__tooltip-bullet--pageviews-previous,
-.bbpa-timeseries__tooltip-bullet--visits-previous {
-  width: 10px;
-  height: 10px;
-  background: transparent;
-  border: 1.5px dashed currentColor;
-}
-
-.bbpa-timeseries__tooltip-bullet--pageviews-previous {
-  color: var(--bbpa-timeseries-line-color);
-}
-
-.bbpa-timeseries__tooltip-bullet--visits-previous {
-  color: var(--bbpa-timeseries-secondary-line-color, var(--color-4));
-}
-
-@keyframes bbpa-timeseries-tooltip-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, calc(-90% - 3px));
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, calc(-120% - 3px));
-  }
-}
-
-@media (max-width: 782px) {
-  .bbpa-timeseries__legend-text-desktop {
-    display: none;
-  }
-
-  .bbpa-timeseries__legend-text-mobile {
-    display: inline;
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-timeseries__tick,
+  .bbpa-timeseries__svg > .bbpa-timeseries__axis-label,
+  .bbpa-timeseries__series .bbpa-timeseries__area,
+  .bbpa-timeseries__series .bbpa-timeseries__line,
+  .bbpa-timeseries__peak,
+  .bbpa-timeseries__tooltip {
+    animation: none;
+    transition: none;
   }
 }

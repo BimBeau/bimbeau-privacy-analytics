@@ -1,0 +1,64 @@
+/*
+ * Dashboard: indicators, then the trend beside the referrers (two thirds, one third), then the
+ * pages beside the heat map. The rows follow the width of the content, not of the window: the
+ * WordPress menu can be open or folded.
+ */
+.bbpa-admin-app .bbpa-overview {
+	container: bbpa-overview / inline-size;
+	gap: 16px;
+}
+
+.bbpa-admin-app .bbpa-overview > .bbpa-overview__summary {
+	display: block;
+}
+
+.bbpa-overview__row {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+.bbpa-overview__row > * {
+	min-width: 0;
+}
+
+@container bbpa-overview (min-width: 860px) {
+	.bbpa-overview__row--trend:not(.is-single) {
+		grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+	}
+
+	.bbpa-overview__row--detail:not(.is-single) {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	}
+
+	/* The chart takes the height of the list beside it. */
+	.bbpa-overview__row--trend .bbpa-timeseries-card > div,
+	.bbpa-overview__row--trend .bbpa-timeseries-card .components-card__body,
+	.bbpa-overview__row--trend .bbpa-timeseries {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.bbpa-overview__row--trend .bbpa-timeseries-card > div {
+		height: 100%;
+	}
+
+	.bbpa-overview__row--trend .bbpa-timeseries-card .components-card__body,
+	.bbpa-overview__row--trend .bbpa-timeseries {
+		flex: 1 1 auto;
+	}
+
+	.bbpa-admin-app .bbpa-overview__row--trend .bbpa-timeseries .bbpa-chart-frame {
+		position: relative;
+		flex: 1 1 240px;
+		height: auto;
+		min-height: 240px;
+		max-height: 460px;
+	}
+
+	.bbpa-overview__row--trend .bbpa-timeseries .bbpa-timeseries__chart {
+		position: absolute;
+		inset: 0;
+		height: auto;
+	}
+}

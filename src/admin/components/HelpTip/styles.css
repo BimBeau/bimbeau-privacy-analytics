@@ -1,0 +1,83 @@
+.bbpa-help-tip {
+	position: relative;
+	z-index: 1;
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #eceef1;
+	color: var(--bbpa-text-muted);
+	font: 600 11px/1 system-ui, sans-serif;
+	cursor: help;
+	transition:
+		background-color var(--bbpa-duration-fast),
+		color var(--bbpa-duration-fast);
+}
+
+/* Finger-sized target around the small icon. */
+.bbpa-help-tip::after {
+	content: "";
+	position: absolute;
+	inset: -11px;
+}
+
+.bbpa-help-tip:hover,
+.bbpa-help-tip[aria-expanded="true"] {
+	background: var(--wp-admin-theme-color);
+	color: #fff;
+}
+
+.bbpa-help-tip:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color);
+	outline-offset: 2px;
+}
+
+.bbpa-help-tip__popover .components-popover__content {
+	overflow: visible;
+	width: max-content;
+	max-width: min(300px, calc(100vw - 32px));
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: var(--bbpa-shadow-float);
+	transform-origin: 9px -8px;
+	animation: bbpa-help-tip-in 220ms var(--bbpa-ease);
+}
+
+/* The bubble is moved back inside a narrow screen: it keeps a margin from the edge. */
+@media (max-width: 782px) {
+	.bbpa-help-tip__popover .components-popover__content {
+		margin-inline: 8px;
+	}
+}
+
+.bbpa-help-tip__bubble {
+	padding: 12px 14px;
+	color: #3c434a;
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: normal;
+}
+
+.bbpa-help-tip__title {
+	display: block;
+	margin-bottom: 2px;
+	color: #1d2327;
+}
+
+@keyframes bbpa-help-tip-in {
+	from {
+		opacity: 0;
+		transform: scale(0.86);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bbpa-help-tip__popover .components-popover__content {
+		animation: none;
+	}
+}

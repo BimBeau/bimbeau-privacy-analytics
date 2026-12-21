@@ -42,8 +42,33 @@ const svgCssRule = {
   type: 'asset/resource',
   generator: {
     filename: getSvgAssetFilename,
-    publicPath: cssAssetPublicPath,
   },
+};
+
+/*
+ * The stylesheets are served from assets/css/ and their images from assets/images/. The relative path between them is
+ * given to the loader that extracts the CSS: as the public path of the SVG rule, that loader resolved it as a URL and
+ * dropped the leading "../", so the country flags were requested at the root of the site (404).
+ */
+const withCssAssetPublicPath = (rule) => {
+  if (!Array.isArray(rule.use)) {
+    return rule;
+  }
+
+  return {
+    ...rule,
+    use: rule.use.map((entry) => {
+      const loader = typeof entry === 'string' ? entry : entry?.loader;
+
+      return typeof loader === 'string' && loader.includes('mini-css-extract-plugin')
+        ? {
+            ...(typeof entry === 'string' ? {} : entry),
+            loader,
+            options: { ...entry?.options, publicPath: cssAssetPublicPath },
+          }
+        : entry;
+    }),
+  };
 };
 
 const defaultRules = defaultConfig.module.rules.filter((rule) => {
@@ -109,7 +134,7 @@ module.exports = {
     ...defaultConfig.module,
     rules: [
       svgCssRule,
-      ...defaultRules,
+      ...defaultRules.map(withCssAssetPublicPath),
       {
         test: /\.geojson$/i,
         type: 'json',

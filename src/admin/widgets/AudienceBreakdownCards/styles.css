@@ -96,8 +96,7 @@
 	font-size: 12px;
 }
 
-.bbpa-admin-app .bbpa-audience-breakdown-card__list + .bbpa-audience-breakdown-card__unidentified,
-.bbpa-admin-app .bbpa-audience-breakdown-card__list + .bbpa-audience-breakdown-card__summary {
+.bbpa-admin-app .bbpa-audience-breakdown-card__list + .bbpa-audience-breakdown-card__unidentified {
 	margin-top: auto;
 }
 
@@ -115,12 +114,6 @@
 	text-align: right;
 }
 
-.bbpa-admin-app .bbpa-audience-breakdown-card__summary {
-	margin: 0;
-	color: #50575e;
-	font-size: 12px;
-}
-
 @media (max-width: 600px) {
 	.bbpa-admin-app .bbpa-audience-breakdown-grid {
 		grid-template-columns: 1fr;
@@ -131,4 +124,9 @@
 	.bbpa-admin-app .bbpa-audience-breakdown-grid {
 		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
 	}
+}
+
+/* No breakdown to show: one card on the whole width. */
+.bbpa-audience-breakdown-grid__status {
+	grid-column: 1 / -1;
 }

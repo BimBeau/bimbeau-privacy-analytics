@@ -14,6 +14,7 @@ import ListDataViews, {
 } from '../components/ListDataViews';
 import RealtimeActivityTimeline from '../components/RealtimeActivityTimeline';
 import { __, _n } from '@wordpress/i18n';
+import { LuMaximize, LuMinimize } from 'react-icons/lu';
 
 import { ADMIN_CONFIG } from '../constants';
 
@@ -1090,9 +1091,8 @@ const RealtimePanel = () => {
 	return (
 		<div className={realtimePanelClassName}>
 			<BpaCard
-				title={__('Real-time', 'bimbeau-privacy-analytics')}
 				className="bbpa-realtime-panel__card"
-				bodyClassName="bbpa-listing-region"
+				bodyClassName="bbpa-listing-region bbpa-realtime-panel__content"
 				ref={cardContainerRef}
 				data-fullscreen-active={isFullscreenActive ? 'true' : 'false'}
 				style={
@@ -1161,7 +1161,7 @@ const RealtimePanel = () => {
 								>
 									<Button
 										variant="secondary"
-										icon={isFullscreenActive ? 'fullscreen-exit-alt' : 'fullscreen-alt'}
+										icon={isFullscreenActive ? <LuMinimize aria-hidden="true" /> : <LuMaximize aria-hidden="true" />}
 										label={isFullscreenActive ? __('Exit fullscreen', 'bimbeau-privacy-analytics') : __('Fullscreen', 'bimbeau-privacy-analytics')}
 										onClick={toggleFullscreen}
 										disabled={!isFullscreenSupported}

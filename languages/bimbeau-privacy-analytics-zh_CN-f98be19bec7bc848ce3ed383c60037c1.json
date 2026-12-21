@@ -10,6 +10,9 @@
         "lang": "zh_CN",
         "plural-forms": "nplurals=1; plural=0;"
       },
+      "%1$d of %2$d": [
+        "%1$d / %2$d"
+      ],
       "%1$d of %2$d Item": [
         "%1$d / %2$d 个项目"
       ],
@@ -18,6 +21,9 @@
       ],
       "%1$dm %2$ds": [
         "%1$d分 %2$d秒"
+      ],
+      "%1$s day, compared with %2$s": [
+        "%1$s 天，与 %2$s 对比"
       ],
       "%1$s – %2$s": [
         "%1$s – %2$s"
@@ -40,9 +46,6 @@
       "%1$s: %2$s visits (approximate country area)": [
         "%1$s：%2$s 次访问（近似国家/地区范围）"
       ],
-      "%1$s: %2$s, %3$s": [
-        "%1$s：%2$s，%3$s"
-      ],
       "%1$s: Current %2$s, Previous %3$s": [
         "%1$s：当前 %2$s，上一周期 %3$s"
       ],
@@ -64,14 +67,17 @@
       "%s MB": [
         "%s MB"
       ],
-      "%s Visitor": [
-        "%s 位访客"
-      ],
       "%s city": [
         "%s 个城市"
       ],
       "%s country": [
         "%s 个国家"
+      ],
+      "%s day": [
+        "%s 天"
+      ],
+      "%s hour": [
+        "%s 小时"
       ],
       "%s item": [
         "%s 项"
@@ -90,6 +96,18 @@
       ],
       "%s pt": [
         "%s 个百分点"
+      ],
+      "%s result": [
+        "%s 个结果"
+      ],
+      "%s setting found": [
+        "找到 %s 项设置"
+      ],
+      "%s unsaved change": [
+        "%s 项更改未保存"
+      ],
+      "%s visit": [
+        "%s 次访问"
       ],
       "%s visitor": [
         "%s 位访客"
@@ -211,12 +229,6 @@
       "Adds detailed visit insights after consent.": [
         "在同意后添加详细访问洞察。"
       ],
-      "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page.": [
-        "管理员保留完整访问权限。请选择其他可打开分析页面、插件设置、联系页面或账户页面的角色。"
-      ],
-      "Advanced data": [
-        "高级数据"
-      ],
       "Advanced statistics add device details, screen resolution, active time, and other enriched information when available.": [
         "高级统计数据添加设备详细信息、屏幕分辨率、活动时间和其他可用的丰富信息。"
       ],
@@ -225,9 +237,6 @@
       ],
       "Advanced stats": [
         "高级统计"
-      ],
-      "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats.": [
-        "高级统计已禁用。BimBeau Privacy Analytics 将仅使用基础统计。"
       ],
       "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it.": [
         "高级统计已启用，但首页 HTML 中没有该脚本标签，也未找到可能保留它的 CMP。缓存或优化插件正在将其移除。"
@@ -241,8 +250,8 @@
       "Advanced stats never start: your CMP does not release the script after consent.": [
         "高级统计从未启动：您的 CMP 在获得同意后不会放行该脚本。"
       ],
-      "Advanced stats require consent": [
-        "高级统计需要同意"
+      "Advanced stats require consent: your site needs a consent banner (CMP).": [
+        "高级统计需要同意：您的网站需要同意横幅 (CMP)。"
       ],
       "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats.": [
         "高级统计在访客同意之前运行。请在您的 CMP 中拦截该脚本，或关闭高级统计。"
@@ -271,8 +280,11 @@
       "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports.": [
         "允许 Bim​​Beau Privacy Analytics 联系引荐来源网址域，检索服务器端经过验证的图标，并在报告中提供缓存的本地副本。"
       ],
-      "Alternative selectors:": [
-        "备选选择器："
+      "Already active, no consent required": [
+        "已启用，无需同意"
+      ],
+      "Always allowed: administrators manage the plugin.": [
+        "始终允许：管理员负责管理此插件。"
       ],
       "Analytics data purged.": [
         "分析数据已清除。"
@@ -288,6 +300,9 @@
       ],
       "Apply": [
         "应用"
+      ],
+      "Apply to the whole page": [
+        "应用到整个页面"
       ],
       "Approx. %d km": [
         "约 %d 公里"
@@ -367,9 +382,6 @@
       "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them.": [
         "BimBeau Privacy Analytics 将分析数据存储在您的 WordPress 安装中。可选的外部功能在您明确启用之前保持不活动状态。"
       ],
-      "Block the advanced stats script until Statistics / Analytics consent is given.": [
-        "在获得统计/分析同意之前阻止高级统计脚本。"
-      ],
       "Blocked": [
         "已拦截"
       ],
@@ -418,26 +430,14 @@
       "Change": [
         "变化"
       ],
-      "Change compared with %s.": [
-        "与 %s 相比的变化。"
-      ],
-      "Change compared with the period from %1$s to %2$s.": [
-        "与 %1$s 至 %2$s 期间相比的变化。"
-      ],
       "Channel": [
         "渠道"
-      ],
-      "Channel details": [
-        "渠道详情"
       ],
       "Check again": [
         "重新检查"
       ],
       "Checks with each page view whether your CMP blocks the advanced stats script before consent and releases it after. Only daily totals are stored.": [
         "每次页面浏览时检查您的 CMP 是否在同意前拦截高级统计脚本，并在同意后放行。仅存储每日合计。"
-      ],
-      "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs.": [
-        "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
       ],
       "Choose the last day of the period.": [
         "请选择时段的最后一天。"
@@ -457,6 +457,12 @@
       "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends.": [
         "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
       ],
+      "Clear the filters": [
+        "清除筛选条件"
+      ],
+      "Clear the search": [
+        "清除搜索"
+      ],
       "Clear the site cache, then check again.": [
         "清除网站缓存，然后重新检查。"
       ],
@@ -465,6 +471,9 @@
       ],
       "Clicks <target />": [
         "点击 <target />"
+      ],
+      "Close": [
+        "关闭"
       ],
       "Close channel details": [
         "关闭渠道详情"
@@ -477,9 +486,6 @@
       ],
       "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation).": [
         "逗号分隔的允许查询键列表（用于 URL 跟踪和 UTM 聚合）。"
-      ],
-      "Compared with %s": [
-        "与 %s 对比"
       ],
       "Complete the initial configuration": [
         "完成初始配置"
@@ -495,9 +501,6 @@
       ],
       "Configure analytics tracking": [
         "配置分析跟踪"
-      ],
-      "Configure the geolocation source and GeoIP database updates.": [
-        "GeoIP 数据库自动更新"
       ],
       "Confirm aggregated data purge": [
         "确认清除聚合数据"
@@ -544,8 +547,11 @@
       "Continue without local geolocation": [
         "无需本地地理位置即可继续"
       ],
-      "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution.": [
-        "控制 URL 清理行为，并仅保留需要用于归因的营销活动查询参数。"
+      "Continue without the icons": [
+        "不显示图标，继续"
+      ],
+      "Count page views": [
+        "统计页面浏览量"
       ],
       "Counted when the advanced stats script starts.": [
         "在高级统计脚本启动时统计。"
@@ -562,8 +568,8 @@
       "Current page": [
         "当前页面"
       ],
-      "Current: %1$s": [
-        "当前：%1$s"
+      "Curves shown": [
+        "显示的曲线"
       ],
       "Custom": [
         "自定义"
@@ -609,9 +615,6 @@
       ],
       "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours).": [
         "定义同一访客的活动可在一个访客行中保持分组的时长。在此不活动时段之后，BimBeau Privacy Analytics 会开始新的访客行。范围：300 到 86400 秒（5 分钟到 24 小时）。"
-      ],
-      "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity.": [
-        "定义访客活动在因不活动而开始新访客行之前，可在同一访客行下保持分组的时长。"
       ],
       "Defines how often WordPress checks for expired analytics data.": [
         "Defines how often WordPress checks for expired analytics data."
@@ -679,6 +682,9 @@
       "Display referring site favicons": [
         "显示引荐网站图标"
       ],
+      "Download the GeoIP database": [
+        "下载 GeoIP 数据库"
+      ],
       "Download the GeoIP database and continue": [
         "下载 GeoIP 数据库并继续"
       ],
@@ -702,9 +708,6 @@
       ],
       "Enable advanced stats after consent": [
         "同意后启用高级统计"
-      ],
-      "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log.": [
-        "启用诊断输出，用于在浏览器控制台和 wp-content/debug.log 中排查跟踪事件、实时访客检测和 REST 载荷。"
       ],
       "Enable geolocation aggregation": [
         "启用地理定位聚合"
@@ -751,17 +754,11 @@
       "Error while saving.": [
         "保存时出错。"
       ],
-      "Essential data": [
-        "基础数据"
+      "Esc": [
+        "Esc"
       ],
       "Essential stats": [
         "基础统计"
-      ],
-      "Essential stats only": [
-        "仅基础统计"
-      ],
-      "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent.": [
-        "基础统计无需同意即可运行。高级统计仅在统计/分析同意后运行。"
       ],
       "Essential-only scope: enriched visit details and precise map markers are unavailable.": [
         "仅基础范围：增强访问详情和精确地图标记不可用。"
@@ -793,6 +790,12 @@
       "Every year": [
         "每年"
       ],
+      "Everything is ready": [
+        "一切就绪"
+      ],
+      "Exact dates and other periods": [
+        "确切日期和其他时段"
+      ],
       "Examples:": [
         "示例："
       ],
@@ -820,6 +823,9 @@
       "Filter by: %1$s": [
         "筛选依据：%1$s"
       ],
+      "Find a setting": [
+        "查找设置"
+      ],
       "Finish configuration": [
         "完成配置"
       ],
@@ -828,6 +834,9 @@
       ],
       "Finish later": [
         "稍后完成"
+      ],
+      "Finish the setup": [
+        "完成设置"
       ],
       "Flag of %s": [
         "%s 的旗帜"
@@ -883,8 +892,14 @@
       "Held by the CMP on %s of page views.": [
         "在 %s 的页面浏览中被 CMP 暂扣。"
       ],
+      "Help: %s": [
+        "帮助：%s"
+      ],
       "Hide column": [
         "隐藏列"
+      ],
+      "Hide this list. The assistant stays available in the settings.": [
+        "隐藏此列表。您仍可在设置中使用助手。"
       ],
       "Home page": [
         "首页"
@@ -894,9 +909,6 @@
       ],
       "Hourly activity heatmap by day and hour": [
         "按日期和小时显示的全局小时热力图"
-      ],
-      "Hourly heatmap global": [
-        "全局小时热力图"
       ],
       "Hourly heatmaps are disabled by the bbpa_hourly_aggregation_enabled filter.": [
         "小时热力图已被 bpa_hourly_aggregation_enabled 过滤器禁用。"
@@ -921,6 +933,9 @@
       ],
       "I confirm that I want to purge only data older than the configured retention window.": [
         "我确认只清除早于配置保留窗口的数据。"
+      ],
+      "Icons kept on your server": [
+        "图标保存在您的服务器上"
       ],
       "If the site has no CMP, turn off advanced stats: essential stats keep working without consent.": [
         "如果网站没有 CMP，请关闭高级统计：基础统计无需同意即可继续运行。"
@@ -972,6 +987,9 @@
       ],
       "Its type was changed so that it does not run before consent.": [
         "其类型已被更改，因此不会在获得同意前运行。"
+      ],
+      "Keep essential statistics only": [
+        "仅保留基础统计"
       ],
       "Keep report details for %d days": [
         "Keep report details for %d days"
@@ -1195,9 +1213,6 @@
       "No authors available.": [
         "没有可用的作者。"
       ],
-      "No automatic download will be performed.": [
-        "不会执行自动下载。"
-      ],
       "No automatic update scheduled": [
         "未安排自动更新"
       ],
@@ -1212,6 +1227,9 @@
       ],
       "No categories available.": [
         "没有可用的分类。"
+      ],
+      "No consent banner is needed for these statistics: only essential stats run.": [
+        "这些统计无需同意横幅：仅运行基础统计。"
       ],
       "No consent required": [
         "无需同意"
@@ -1306,6 +1324,9 @@
       "No search terms available.": [
         "没有可用的搜索词。"
       ],
+      "No setting found": [
+        "未找到设置"
+      ],
       "No source was recorded for this channel in this period.": [
         "此期间未记录到此渠道的任何来源。"
       ],
@@ -1314,6 +1335,9 @@
       ],
       "No visitor with advanced data for this period. Private visitors are hidden.": [
         "此期间没有包含高级数据的访客。私密访客已隐藏。"
+      ],
+      "No visitors": [
+        "无访客"
       ],
       "No visits in the current activity window.": [
         "当前活动窗口内没有访问。"
@@ -1345,6 +1369,15 @@
       "Not started": [
         "未启动"
       ],
+      "Nothing for “%s”": [
+        "没有“%s”的结果"
+      ],
+      "Nothing for “%s” in this period": [
+        "此时间段内没有“%s”的结果"
+      ],
+      "Nothing with these filters": [
+        "没有符合这些筛选条件的结果"
+      ],
       "Numeric Account ID used for MaxMind API requests.": [
         "用于 MaxMind API 请求的数字账户 ID。"
       ],
@@ -1353,6 +1386,9 @@
       ],
       "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s.": [
         "每行一个页面路径，例如 %1$s。忽略大小写、末尾斜杠和查询字符串。不支持通配符：%1$s 不会排除 %2$s。"
+      ],
+      "Only administrators can change who opens the Account page.": [
+        "只有管理员可以更改谁能打开“账户”页面。"
       ],
       "Only the referring sites with the most visits are listed.": [
         "仅列出带来最多访问的引荐网站。"
@@ -1371,6 +1407,9 @@
       ],
       "Open the CMP check": [
         "打开 CMP 检查"
+      ],
+      "Open the assistant": [
+        "打开助手"
       ],
       "Operating system": [
         "操作系统"
@@ -1405,6 +1444,9 @@
       "Page views": [
         "页面浏览量"
       ],
+      "Page views by day and hour": [
+        "按日期和小时显示的页面浏览量"
+      ],
       "Page views of addresses that do not match a published post or page, such as archives, search results or the blog home page.": [
         "与任何已发布文章或页面都不匹配的地址的页面浏览量，例如归档页、搜索结果或博客首页。"
       ],
@@ -1417,8 +1459,8 @@
       "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available.": [
         "页面浏览量、访问量和流量来源将继续进行测量，但国家、地区和城市信息将不可用。"
       ],
-      "Page views: %1$s": [
-        "页面浏览量：%1$s"
+      "Page, site, place, report": [
+        "页面、网站、地点、报告"
       ],
       "Pages": [
         "页面"
@@ -1450,23 +1492,11 @@
       "Possible Gutenberg/@wordpress/components mismatch: %s undefined": [
         "可能存在 Gutenberg/@wordpress/components 不匹配：%s 未定义"
       ],
-      "Prev. page views": [
-        "上一周期页面浏览量"
-      ],
-      "Prev. visitors": [
-        "上一周期访客"
-      ],
       "Previous": [
         "上一步"
       ],
       "Previous page": [
         "上一页"
-      ],
-      "Previous page views": [
-        "上一周期页面浏览量"
-      ],
-      "Previous page views: %1$s": [
-        "上一周期页面浏览量：%1$s"
       ],
       "Previous period": [
         "上一时段"
@@ -1476,15 +1506,6 @@
       ],
       "Previous period: %s": [
         "上一周期：%s"
-      ],
-      "Previous visitors": [
-        "上一周期访客"
-      ],
-      "Previous visitors: %1$s": [
-        "上一周期访客：%1$s"
-      ],
-      "Previous: %1$s": [
-        "上一周期：%1$s"
       ],
       "Privacy": [
         "隐私"
@@ -1549,14 +1570,14 @@
       "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries.": [
         "移除所有聚合 KPI 分析、访客详情分析和原始日志条目。"
       ],
-      "Remove query parameters from tracked URLs.": [
-        "从跟踪的 URL 中移除查询参数。"
-      ],
       "Remove the saved license key": [
         "移除已保存的许可证密钥"
       ],
       "Report details retention": [
         "报告详细信息保留期"
+      ],
+      "Reports": [
+        "报告"
       ],
       "Requires consent": [
         "需要同意"
@@ -1645,11 +1666,23 @@
       "Saturday": [
         "星期六"
       ],
+      "Save": [
+        "保存"
+      ],
       "Save settings": [
         "保存设置"
       ],
       "Save the settings to start the check": [
         "保存设置以开始检查"
+      ],
+      "Saved": [
+        "已保存"
+      ],
+      "Saved at %s": [
+        "保存时间：%s"
+      ],
+      "Saving…": [
+        "正在保存…"
       ],
       "Script ID:": [
         "脚本 ID："
@@ -1671,6 +1704,9 @@
       ],
       "Search": [
         "搜索"
+      ],
+      "Search all of WordPress": [
+        "搜索整个 WordPress"
       ],
       "Search channels": [
         "搜索渠道"
@@ -1720,11 +1756,20 @@
       "Settings saved.": [
         "设置已保存。"
       ],
+      "Settings section": [
+        "设置分区"
+      ],
+      "Settings sections": [
+        "设置分区"
+      ],
       "Share": [
         "占比"
       ],
       "Shares of the %s page views where this detail is known.": [
         "占已知此项信息的 %s 次页面浏览的比例。"
+      ],
+      "Show the icons": [
+        "显示图标"
       ],
       "Size": [
         "大小"
@@ -1737,6 +1782,9 @@
       ],
       "Social networks": [
         "社交网络"
+      ],
+      "Some columns are hidden while the details are open.": [
+        "打开详细信息时，部分列会隐藏。"
       ],
       "Sort ascending": [
         "升序排序"
@@ -1855,11 +1903,17 @@
       "This action runs retention cleanup immediately and removes only rows older than the configured window.": [
         "此操作会立即运行保留清理，并仅移除早于配置窗口期的行。"
       ],
+      "This country is too small to be drawn on this map.": [
+        "该国家/地区面积太小，无法在此地图上绘制。"
+      ],
       "This diagnostic separates script DOM presence, runtime execution, and enriched payload activity. It never proves user consent.": [
         "此诊断区分脚本 DOM 存在、运行时执行和增强载荷活动。它绝不能证明用户已同意。"
       ],
       "This feature is visual only and can be disabled later.": [
         "此功能仅可见，可以稍后禁用。"
+      ],
+      "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site.": [
+        "此说明仅针对 BimBeau Privacy Analytics，不构成法律建议：具体要求还取决于您所在的国家/地区以及网站上的其他工具。"
       ],
       "This month": [
         "本月"
@@ -1885,14 +1939,14 @@
       "Top 404s": [
         "热门 404"
       ],
-      "Top countries": [
-        "热门国家/地区"
-      ],
       "Top pages": [
         "热门页面"
       ],
       "Top referrers": [
         "热门引荐来源"
+      ],
+      "Total": [
+        "总计"
       ],
       "Total visits: %s": [
         "占总访问量的 %s"
@@ -1911,6 +1965,9 @@
       ],
       "Triggers <target />": [
         "触发 <target />"
+      ],
+      "Try another word: the search reads the name and the explanation of every setting.": [
+        "请换一个词：搜索会读取每项设置的名称和说明。"
       ],
       "Tue": [
         "周二"
@@ -1990,6 +2047,9 @@
       "Visit measurement": [
         "访问测量"
       ],
+      "Visit path and time spent, after consent": [
+        "访问路径和停留时间，需先获得同意"
+      ],
       "Visitor": [
         "访客"
       ],
@@ -1998,6 +2058,12 @@
       ],
       "Visitor activity window": [
         "访客活动窗口"
+      ],
+      "Visitor countries, from a database kept on your server": [
+        "访客所在国家/地区，数据来自保存在您服务器上的数据库"
+      ],
+      "Visitor map": [
+        "访客地图"
       ],
       "Visitor origin unavailable": [
         "没有可用的访客数据。"
@@ -2010,9 +2076,6 @@
       ],
       "Visitors correspond to bounded visitor activity rows in the selected period.": [
         "访客对应于所选期间内有边界的访客活动行。"
-      ],
-      "Visitors: %1$s": [
-        "访客：%1$s"
       ],
       "Visits": [
         "访问"
@@ -2034,6 +2097,12 @@
       ],
       "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database.": [
         "启用后，卸载 BimBeau Privacy Analytics 会从 WordPress 数据库中删除所有插件分析表。"
+      ],
+      "Whole period": [
+        "整个时段"
+      ],
+      "Whole world": [
+        "全世界"
       ],
       "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors.": [
         "如果没有本地 GeoIP 数据库，BimBeau Privacy Analytics 将无法确定访问者的地理来源。"

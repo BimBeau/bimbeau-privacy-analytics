@@ -4,21 +4,23 @@
     gap: var(--bbpa-gap-md);
 }
 
-.bbpa-admin-app .bbpa-data-state__header {
-    display: flex;
-    align-items: center;
-    gap: var(--bbpa-gap-sm);
-}
-
 .bbpa-admin-app .bbpa-skeleton {
     display: grid;
-    gap: var(--bbpa-gap-sm);
 }
 
+/* Rows of the height of a list row, that breathe one after the other. */
 .bbpa-admin-app .bbpa-skeleton__bar {
-    height: var(--bbpa-gap-md);
-    background-color: var(--bbpa-skeleton-bg);
-    border-radius: var(--bbpa-radius-sm);
+    height: 10px;
+    margin: 15px 0;
+    border-radius: 5px;
+    background-color: #eceef1;
+    animation: bbpa-ghost-breath 1.4s ease-in-out calc(var(--bbpa-order, 0) * 70ms) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bbpa-admin-app .bbpa-skeleton__bar {
+        animation: none;
+    }
 }
 
 .bbpa-admin-app .bbpa-skeleton__bar--w80 {

@@ -1,12 +1,14 @@
 import { useMemo } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
-import useAdminEndpoint from '../../api/useAdminEndpoint';
 import DataState from '../../components/DataState';
 import BrandIcon from '../../components/icons/BrandIcon';
 import FeatureIcon from '../../components/icons/FeatureIcon';
 import BpaCard from '../../components/BpaCard';
+import HelpTip from '../../components/HelpTip';
 import { ADMIN_CONFIG } from '../../constants';
+import useKeptEndpoint from '../../hooks/useKeptEndpoint';
+import usePairedRequests from '../../hooks/usePairedRequests';
 import { buildAudienceBreakdownSections } from '../../lib/audienceBreakdowns';
 import { getPreviousRange } from '../../lib/date';
 import { formatDeviceClassLabel } from '../../lib/deviceClassLabel';
@@ -193,7 +195,30 @@ const BreakdownCard = ( {
 	return (
 		<BpaCard
 			className="bbpa-audience-breakdown-card"
-			title={ title }
+			title={
+				<>
+					{ title }
+					<HelpTip label={ title }>
+						{ missingHits > 0
+							? sprintf(
+									/* translators: %s: page views with a known value for this card. */
+									__(
+										'Shares of the %s page views where this detail is known.',
+										'bimbeau-privacy-analytics'
+									),
+									formatNumber( identifiedHits )
+							  )
+							: sprintf(
+									/* translators: %s: total page views in the selected range. */
+									__(
+										'Based on %s tracked page views in the selected range.',
+										'bimbeau-privacy-analytics'
+									),
+									formatNumber( totalHits )
+							  ) }
+					</HelpTip>
+				</>
+			}
 		>
 			<ul className="bbpa-audience-breakdown-card__list">
 				{ breakdownItems.map( ( item ) => (
@@ -272,25 +297,6 @@ const BreakdownCard = ( {
 					</span>
 				</div>
 			) : null }
-			<p className="bbpa-audience-breakdown-card__summary">
-				{ missingHits > 0
-					? sprintf(
-							/* translators: %s: page views with a known value for this card. */
-							__(
-								'Shares of the %s page views where this detail is known.',
-								'bimbeau-privacy-analytics'
-							),
-							formatNumber( identifiedHits )
-					  )
-					: sprintf(
-							/* translators: %s: total page views in the selected range. */
-							__(
-								'Based on %s tracked page views in the selected range.',
-								'bimbeau-privacy-analytics'
-							),
-							formatNumber( totalHits )
-					  ) }
-			</p>
 		</BpaCard>
 	);
 };
@@ -320,7 +326,8 @@ const AudienceBreakdownCards = ( {
 	showTrends = false,
 } ) => {
 	const hasBreakdownsState = Boolean( breakdownsState );
-	const endpointState = useAdminEndpoint(
+	const scope = JSON.stringify( requestParams );
+	const endpointState = useKeptEndpoint(
 		'/visitors/breakdowns',
 		{
 			...range,
@@ -329,21 +336,14 @@ const AudienceBreakdownCards = ( {
 		{
 			namespace: ADMIN_CONFIG?.settings?.restNamespace,
 			enabled: ! hasBreakdownsState,
+			scope,
 		}
-	);
-	const { data, isLoading, error } = hasBreakdownsState
-		? breakdownsState
-		: endpointState;
-	const stats = useMemo( () => buildDeviceDetailsBreakdowns( data ), [ data ] );
-	const sections = useMemo(
-		() => buildAudienceBreakdownSections( stats ),
-		[ stats ]
 	);
 	const previousRange = useMemo(
 		() => ( showTrends ? getPreviousRange( range ) : null ),
 		[ showTrends, range ]
 	);
-	const previousState = useAdminEndpoint(
+	const previousState = useKeptEndpoint(
 		'/visitors/breakdowns',
 		{
 			...( previousRange || {} ),
@@ -352,19 +352,32 @@ const AudienceBreakdownCards = ( {
 		{
 			namespace: ADMIN_CONFIG?.settings?.restNamespace,
 			enabled: Boolean( previousRange ),
+			scope,
 		}
+	);
+	const currentState = hasBreakdownsState ? breakdownsState : endpointState;
+	const { isLoading, isRefreshing, error } = currentState;
+	const { data, previousData, isPreviousLoading } = usePairedRequests(
+		currentState,
+		previousState,
+		Boolean( previousRange )
+	);
+	const stats = useMemo( () => buildDeviceDetailsBreakdowns( data ), [ data ] );
+	const sections = useMemo(
+		() => buildAudienceBreakdownSections( stats ),
+		[ stats ]
 	);
 	const previousShares = useMemo( () => {
 		if (
 			! previousRange ||
-			previousState.isLoading ||
+			isPreviousLoading ||
 			previousState.error ||
-			! previousState.data
+			! previousData
 		) {
 			return null;
 		}
 
-		const previousStats = buildDeviceDetailsBreakdowns( previousState.data );
+		const previousStats = buildDeviceDetailsBreakdowns( previousData );
 
 		return {
 			browsers: getPreviousShares(
@@ -384,33 +397,57 @@ const AudienceBreakdownCards = ( {
 				previousStats.resolutionsIdentifiedTotal
 			),
 		};
-	}, [
-		previousRange,
-		previousState.isLoading,
-		previousState.error,
-		previousState.data,
-	] );
+	}, [ previousRange, isPreviousLoading, previousState.error, previousData ] );
 	const hasContent =
 		sections.browsers.length > 0 ||
 		sections.operatingSystems.length > 0 ||
 		sections.devices.length > 0 ||
 		( includeResolutions && sections.resolutions.length > 0 );
 
+	const cardTitles = [
+		__( 'Browser usage', 'bimbeau-privacy-analytics' ),
+		__( 'Operating systems', 'bimbeau-privacy-analytics' ),
+		__( 'Device usage breakdown', 'bimbeau-privacy-analytics' ),
+		...( includeResolutions
+			? [ __( 'Resolution', 'bimbeau-privacy-analytics' ) ]
+			: [] ),
+	];
+
 	return (
-		<div className="bbpa-audience-breakdown-grid">
-			<DataState
-				isLoading={ isLoading }
-				error={ error }
-				isEmpty={ ! isLoading && ! error && ! hasContent }
-				emptyLabel={ __(
-					'No audience breakdowns available.',
-					'bimbeau-privacy-analytics'
-				) }
-				loadingLabel={ __(
-					'Loading audience breakdowns…',
-					'bimbeau-privacy-analytics'
-				) }
-			/>
+		<div
+			className={ `bbpa-audience-breakdown-grid bbpa-refreshing${
+				isRefreshing ? ' is-refreshing' : ''
+			}` }
+		>
+			{ isLoading
+				? cardTitles.map( ( title ) => (
+						<BpaCard
+							key={ title }
+							className="bbpa-audience-breakdown-card"
+							title={ title }
+						>
+							<DataState
+								isLoading
+								loadingLabel={ __(
+									'Loading audience breakdowns…',
+									'bimbeau-privacy-analytics'
+								) }
+							/>
+						</BpaCard>
+				  ) )
+				: null }
+			{ ! isLoading && ( error || ! hasContent ) ? (
+				<BpaCard className="bbpa-audience-breakdown-grid__status">
+					<DataState
+						error={ error }
+						isEmpty={ ! error }
+						emptyLabel={ __(
+							'No audience breakdowns available.',
+							'bimbeau-privacy-analytics'
+						) }
+					/>
+				</BpaCard>
+			) : null }
 			{ ! isLoading && ! error && hasContent ? (
 				<>
 					<BreakdownCard

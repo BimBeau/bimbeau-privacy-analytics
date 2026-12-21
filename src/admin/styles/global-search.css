@@ -1,0 +1,340 @@
+/* Global search: button in the header, and the dialog that opens over the page. */
+.bbpa-admin-app .bbpa-admin-app__header .bbpa-global-search.components-button {
+	box-sizing: border-box;
+	gap: 8px;
+	height: var(--bbpa-header-control-height);
+	padding: 0 12px;
+	border: 1px solid #dcdfe3;
+	border-radius: var(--bbpa-radius-control);
+	background: #fff;
+	color: #50575e;
+	transition:
+		border-color var(--bbpa-duration-fast),
+		background-color var(--bbpa-duration-fast);
+}
+
+.bbpa-admin-app .bbpa-admin-app__header .bbpa-global-search.components-button:hover {
+	border-color: #b9c0c8;
+	background: var(--bbpa-surface-hover);
+	color: #1d2327;
+}
+
+.bbpa-admin-app .bbpa-admin-app__header .bbpa-global-search.components-button:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* The bar of WordPress already shows the same shortcut, a few centimeters away. */
+body:has(#wp-admin-bar-command-palette) .bbpa-global-search .bbpa-kbd {
+	display: none;
+}
+
+.bbpa-kbd {
+	margin: 0;
+	padding: 1px 6px;
+	border: 1px solid #dcdfe3;
+	border-radius: 5px;
+	background: #f6f7f7;
+	color: var(--bbpa-text-muted);
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.bbpa-search__overlay.components-modal__screen-overlay {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	animation: bbpa-sheet-veil var(--bbpa-duration) ease-out;
+}
+
+/* It comes down from the header, where its button is; its top never moves while results change. */
+html body .components-modal__frame.bbpa-search {
+	overflow: hidden;
+	width: min(640px, calc(100vw - 32px));
+	min-width: 0;
+	max-width: none;
+	height: auto;
+	min-height: 0;
+	max-height: min(560px, 76vh);
+	margin: 12vh 0 0;
+	border-radius: 14px;
+	box-shadow: var(--bbpa-shadow-float);
+	animation: bbpa-search-open var(--bbpa-duration) var(--bbpa-ease);
+}
+
+@keyframes bbpa-search-open {
+	from {
+		opacity: 0;
+		transform: translateY(-12px) scale(0.98);
+	}
+}
+
+.bbpa-search .components-modal__content {
+	overflow: visible;
+	margin: 0;
+	padding: 0;
+}
+
+.bbpa-search__body {
+	display: flex;
+	flex-direction: column;
+	max-height: min(560px, 76vh);
+}
+
+.bbpa-search__field {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 12px;
+	padding: 0 8px 0 18px;
+	border-bottom: 1px solid var(--bbpa-line);
+	color: #787c82;
+}
+
+.bbpa-search .bbpa-search__field input[type="text"] {
+	flex: 1;
+	min-width: 0;
+	height: 56px;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	color: #1d2327;
+	font-size: 17px;
+	line-height: 24px;
+	outline: none;
+}
+
+.bbpa-search__field input::placeholder {
+	color: #787c82;
+	opacity: 1;
+}
+
+.bbpa-search__close {
+	display: grid;
+	place-items: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: var(--bbpa-radius-control);
+	background: transparent;
+	color: #50575e;
+	cursor: pointer;
+}
+
+.bbpa-search__close:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color);
+	outline-offset: -2px;
+}
+
+.bbpa-search__close > svg {
+	display: none;
+}
+
+.bbpa-search__list {
+	position: relative;
+	overflow: auto;
+	min-height: 0;
+	padding: 4px 8px 8px;
+	overscroll-behavior: contain;
+}
+
+.bbpa-search__cursor {
+	position: absolute;
+	top: 0;
+	left: 8px;
+	right: 8px;
+	border-radius: var(--bbpa-radius-control);
+	background: color-mix(in srgb, var(--wp-admin-theme-color) 9%, #fff);
+	transition:
+		transform var(--bbpa-duration-fast) var(--bbpa-ease),
+		height var(--bbpa-duration-fast) var(--bbpa-ease),
+		opacity var(--bbpa-duration-fast);
+	pointer-events: none;
+}
+
+.bbpa-search__group-title {
+	padding: 12px 10px 4px;
+	color: var(--bbpa-text-muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
+
+.bbpa-search__group--wordpress {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--bbpa-line);
+}
+
+.bbpa-search .bbpa-search__option {
+	/* Placed from the list, like the highlight that slides under it. */
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 40px;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: var(--bbpa-radius-control);
+	background: none;
+	box-shadow: none;
+	color: #1d2327;
+	font: inherit;
+	font-size: 14px;
+	line-height: 20px;
+	outline: none;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* The highlight is an earlier, positioned element: the text is painted over it. */
+.bbpa-search__option > * {
+	position: relative;
+}
+
+.bbpa-search__option > svg {
+	color: #787c82;
+}
+
+.bbpa-search__option[aria-selected="true"] > svg {
+	color: var(--wp-admin-theme-color);
+}
+
+.bbpa-search__label {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	min-width: 0;
+}
+
+.bbpa-search__label > span {
+	overflow: hidden;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bbpa-search__detail {
+	flex-shrink: 100;
+	color: var(--bbpa-text-muted);
+	font-size: 13px;
+}
+
+.bbpa-search mark {
+	background: none;
+	color: var(--wp-admin-theme-color);
+	font-weight: 600;
+}
+
+.bbpa-search__value {
+	color: var(--bbpa-text-muted);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.bbpa-search__empty {
+	margin: 0;
+	padding: 20px 10px 14px;
+	color: var(--bbpa-text-muted);
+	font-size: 14px;
+}
+
+.bbpa-search__ghost {
+	display: flex;
+	align-items: center;
+	height: 40px;
+	padding: 0 10px 0 40px;
+}
+
+.bbpa-search__ghost > span {
+	width: calc(46% - var(--bbpa-order, 0) * 9%);
+	height: 10px;
+	border-radius: 5px;
+	background: #eceef1;
+	animation: bbpa-ghost-breath 1.4s ease-in-out calc(var(--bbpa-order, 0) * 70ms) infinite;
+}
+
+@media (min-width: 783px) {
+	/* The search opens the row of controls, before the live counter and the period. */
+	.bbpa-admin-app .bbpa-admin-app__header:has(> .bbpa-global-search) {
+		grid-template-columns: minmax(0, 1fr) auto auto auto;
+		column-gap: 10px;
+	}
+
+	.bbpa-admin-app .bbpa-admin-app__header:has(> .bbpa-global-search) > .bbpa-admin-app__realtime-button.components-button:last-child {
+		grid-column: 3 / -1;
+	}
+
+	.bbpa-admin-app .bbpa-admin-app__header > .bbpa-global-search.components-button:last-child {
+		grid-column: 2 / -1;
+		justify-self: end;
+	}
+}
+
+@media (max-width: 782px) {
+	/* On a phone the search stands at the end of the title. */
+	.bbpa-admin-app .bbpa-admin-app__header .bbpa-global-search.components-button {
+		grid-area: heading;
+		align-self: start;
+		justify-self: end;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		margin: 3px -12px 0 0;
+		padding: 0;
+		border-color: transparent;
+		background: none;
+	}
+
+	.bbpa-admin-app .bbpa-admin-app__header:has(> .bbpa-global-search) h1 {
+		padding-right: 44px;
+	}
+
+	.bbpa-global-search .bbpa-kbd,
+	.bbpa-search__close .bbpa-kbd {
+		display: none;
+	}
+
+	.bbpa-search__close > svg {
+		display: block;
+	}
+
+	html body .components-modal__frame.bbpa-search {
+		width: calc(100vw - 16px);
+		max-height: calc(100dvh - 16px);
+		margin: 8px auto auto;
+	}
+
+	.bbpa-search__body {
+		max-height: calc(100dvh - 16px);
+	}
+
+	.bbpa-search .bbpa-search__option {
+		min-height: 48px;
+	}
+
+	.bbpa-search__label {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html body .components-modal__frame.bbpa-search,
+	.bbpa-search__overlay.components-modal__screen-overlay,
+	.bbpa-search__ghost > span {
+		animation: none;
+	}
+}

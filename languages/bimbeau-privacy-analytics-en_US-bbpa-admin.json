@@ -10,6 +10,9 @@
         "lang": "en_US",
         "plural-forms": "nplurals=2; plural=(n != 1);"
       },
+      "%1$d of %2$d": [
+        "%1$d of %2$d"
+      ],
       "%1$d of %2$d Item": [
         "%1$d of %2$d Item",
         "%1$d of %2$d Items"
@@ -19,6 +22,10 @@
       ],
       "%1$dm %2$ds": [
         "%1$dm %2$ds"
+      ],
+      "%1$s day, compared with %2$s": [
+        "%1$s day, compared with %2$s",
+        "%1$s days, compared with %2$s"
       ],
       "%1$s – %2$s": [
         "%1$s – %2$s"
@@ -40,9 +47,6 @@
       ],
       "%1$s: %2$s visits (approximate country area)": [
         "%1$s: %2$s visits (approximate country area)"
-      ],
-      "%1$s: %2$s, %3$s": [
-        "%1$s: %2$s, %3$s"
       ],
       "%1$s: Current %2$s, Previous %3$s": [
         "%1$s: Current %2$s, Previous %3$s"
@@ -67,10 +71,6 @@
       "%s MB": [
         "%s MB"
       ],
-      "%s Visitor": [
-        "%s Visitor",
-        "%s Visitors"
-      ],
       "%s city": [
         "%s city",
         "%s cities"
@@ -78,6 +78,14 @@
       "%s country": [
         "%s country",
         "%s countries"
+      ],
+      "%s day": [
+        "%s day",
+        "%s days"
+      ],
+      "%s hour": [
+        "%s hour",
+        "%s hours"
       ],
       "%s item": [
         "%s item",
@@ -99,6 +107,22 @@
       ],
       "%s pt": [
         "%s pt"
+      ],
+      "%s result": [
+        "%s result",
+        "%s results"
+      ],
+      "%s setting found": [
+        "%s setting found",
+        "%s settings found"
+      ],
+      "%s unsaved change": [
+        "%s unsaved change",
+        "%s unsaved changes"
+      ],
+      "%s visit": [
+        "%s visit",
+        "%s visits"
       ],
       "%s visitor": [
         "%s visitor",
@@ -222,12 +246,6 @@
       "Adds detailed visit insights after consent.": [
         "Adds detailed visit insights after consent."
       ],
-      "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page.": [
-        "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page."
-      ],
-      "Advanced data": [
-        "Advanced data"
-      ],
       "Advanced statistics add device details, screen resolution, active time, and other enriched information when available.": [
         "Advanced statistics add device details, screen resolution, active time, and other enriched information when available."
       ],
@@ -236,9 +254,6 @@
       ],
       "Advanced stats": [
         "Advanced stats"
-      ],
-      "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats.": [
-        "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats."
       ],
       "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it.": [
         "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it."
@@ -252,8 +267,8 @@
       "Advanced stats never start: your CMP does not release the script after consent.": [
         "Advanced stats never start: your CMP does not release the script after consent."
       ],
-      "Advanced stats require consent": [
-        "Advanced stats require consent"
+      "Advanced stats require consent: your site needs a consent banner (CMP).": [
+        "Advanced stats require consent: your site needs a consent banner (CMP)."
       ],
       "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats.": [
         "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats."
@@ -282,8 +297,11 @@
       "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports.": [
         "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports."
       ],
-      "Alternative selectors:": [
-        "Alternative selectors:"
+      "Already active, no consent required": [
+        "Already active, no consent required"
+      ],
+      "Always allowed: administrators manage the plugin.": [
+        "Always allowed: administrators manage the plugin."
       ],
       "Analytics data purged.": [
         "Analytics data purged."
@@ -300,6 +318,9 @@
       ],
       "Apply": [
         "Apply"
+      ],
+      "Apply to the whole page": [
+        "Apply to the whole page"
       ],
       "Approx. %d km": [
         "Approx. %d km"
@@ -379,9 +400,6 @@
       "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them.": [
         "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them."
       ],
-      "Block the advanced stats script until Statistics / Analytics consent is given.": [
-        "Block the advanced stats script until Statistics / Analytics consent is given."
-      ],
       "Blocked": [
         "Blocked"
       ],
@@ -430,26 +448,14 @@
       "Change": [
         "Change"
       ],
-      "Change compared with %s.": [
-        "Change compared with %s."
-      ],
-      "Change compared with the period from %1$s to %2$s.": [
-        "Change compared with the period from %1$s to %2$s."
-      ],
       "Channel": [
         "Channel"
-      ],
-      "Channel details": [
-        "Channel details"
       ],
       "Check again": [
         "Check again"
       ],
       "Checks with each page view whether your CMP blocks the advanced stats script before consent and releases it after. Only daily totals are stored.": [
         "Checks with each page view whether your CMP blocks the advanced stats script before consent and releases it after. Only daily totals are stored."
-      ],
-      "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs.": [
-        "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
       ],
       "Choose the last day of the period.": [
         "Choose the last day of the period."
@@ -469,6 +475,12 @@
       "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends.": [
         "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
       ],
+      "Clear the filters": [
+        "Clear the filters"
+      ],
+      "Clear the search": [
+        "Clear the search"
+      ],
       "Clear the site cache, then check again.": [
         "Clear the site cache, then check again."
       ],
@@ -477,6 +489,9 @@
       ],
       "Clicks <target />": [
         "Clicks <target />"
+      ],
+      "Close": [
+        "Close"
       ],
       "Close channel details": [
         "Close channel details"
@@ -489,9 +504,6 @@
       ],
       "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation).": [
         "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation)."
-      ],
-      "Compared with %s": [
-        "Compared with %s"
       ],
       "Complete the initial configuration": [
         "Complete the initial configuration"
@@ -507,9 +519,6 @@
       ],
       "Configure analytics tracking": [
         "Configure analytics tracking"
-      ],
-      "Configure the geolocation source and GeoIP database updates.": [
-        "Configure the geolocation source and GeoIP database updates."
       ],
       "Confirm aggregated data purge": [
         "Confirm aggregated data purge"
@@ -556,8 +565,11 @@
       "Continue without local geolocation": [
         "Continue without local geolocation"
       ],
-      "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution.": [
-        "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution."
+      "Continue without the icons": [
+        "Continue without the icons"
+      ],
+      "Count page views": [
+        "Count page views"
       ],
       "Counted when the advanced stats script starts.": [
         "Counted when the advanced stats script starts."
@@ -574,8 +586,8 @@
       "Current page": [
         "Current page"
       ],
-      "Current: %1$s": [
-        "Current: %1$s"
+      "Curves shown": [
+        "Curves shown"
       ],
       "Custom": [
         "Custom"
@@ -621,9 +633,6 @@
       ],
       "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours).": [
         "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours)."
-      ],
-      "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity.": [
-        "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity."
       ],
       "Defines how often WordPress checks for expired analytics data.": [
         "Defines how often WordPress checks for expired analytics data."
@@ -691,6 +700,9 @@
       "Display referring site favicons": [
         "Display referring site favicons"
       ],
+      "Download the GeoIP database": [
+        "Download the GeoIP database"
+      ],
       "Download the GeoIP database and continue": [
         "Download the GeoIP database and continue"
       ],
@@ -714,9 +726,6 @@
       ],
       "Enable advanced stats after consent": [
         "Enable advanced stats after consent"
-      ],
-      "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log.": [
-        "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log."
       ],
       "Enable geolocation aggregation": [
         "Enable geolocation aggregation"
@@ -763,17 +772,11 @@
       "Error while saving.": [
         "Error while saving."
       ],
-      "Essential data": [
-        "Essential data"
+      "Esc": [
+        "Esc"
       ],
       "Essential stats": [
         "Essential stats"
-      ],
-      "Essential stats only": [
-        "Essential stats only"
-      ],
-      "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent.": [
-        "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent."
       ],
       "Essential-only scope: enriched visit details and precise map markers are unavailable.": [
         "Essential-only scope: enriched visit details and precise map markers are unavailable."
@@ -805,6 +808,12 @@
       "Every year": [
         "Every year"
       ],
+      "Everything is ready": [
+        "Everything is ready"
+      ],
+      "Exact dates and other periods": [
+        "Exact dates and other periods"
+      ],
       "Examples:": [
         "Examples:"
       ],
@@ -832,6 +841,9 @@
       "Filter by: %1$s": [
         "Filter by: %1$s"
       ],
+      "Find a setting": [
+        "Find a setting"
+      ],
       "Finish configuration": [
         "Finish configuration"
       ],
@@ -840,6 +852,9 @@
       ],
       "Finish later": [
         "Finish later"
+      ],
+      "Finish the setup": [
+        "Finish the setup"
       ],
       "Flag of %s": [
         "Flag of %s"
@@ -895,8 +910,14 @@
       "Held by the CMP on %s of page views.": [
         "Held by the CMP on %s of page views."
       ],
+      "Help: %s": [
+        "Help: %s"
+      ],
       "Hide column": [
         "Hide column"
+      ],
+      "Hide this list. The assistant stays available in the settings.": [
+        "Hide this list. The assistant stays available in the settings."
       ],
       "Home page": [
         "Home page"
@@ -906,9 +927,6 @@
       ],
       "Hourly activity heatmap by day and hour": [
         "Hourly activity heatmap by day and hour"
-      ],
-      "Hourly heatmap global": [
-        "Hourly heatmap global"
       ],
       "Hourly heatmaps are disabled by the bbpa_hourly_aggregation_enabled filter.": [
         "Hourly heatmaps are disabled by the bbpa_hourly_aggregation_enabled filter."
@@ -933,6 +951,9 @@
       ],
       "I confirm that I want to purge only data older than the configured retention window.": [
         "I confirm that I want to purge only data older than the configured retention window."
+      ],
+      "Icons kept on your server": [
+        "Icons kept on your server"
       ],
       "If the site has no CMP, turn off advanced stats: essential stats keep working without consent.": [
         "If the site has no CMP, turn off advanced stats: essential stats keep working without consent."
@@ -984,6 +1005,9 @@
       ],
       "Its type was changed so that it does not run before consent.": [
         "Its type was changed so that it does not run before consent."
+      ],
+      "Keep essential statistics only": [
+        "Keep essential statistics only"
       ],
       "Keep report details for %d days": [
         "Keep report details for %d days"
@@ -1207,9 +1231,6 @@
       "No authors available.": [
         "No authors available."
       ],
-      "No automatic download will be performed.": [
-        "No automatic download will be performed."
-      ],
       "No automatic update scheduled": [
         "No automatic update scheduled"
       ],
@@ -1224,6 +1245,9 @@
       ],
       "No categories available.": [
         "No categories available."
+      ],
+      "No consent banner is needed for these statistics: only essential stats run.": [
+        "No consent banner is needed for these statistics: only essential stats run."
       ],
       "No consent required": [
         "No consent required"
@@ -1318,6 +1342,9 @@
       "No search terms available.": [
         "No search terms available."
       ],
+      "No setting found": [
+        "No setting found"
+      ],
       "No source was recorded for this channel in this period.": [
         "No source was recorded for this channel in this period."
       ],
@@ -1326,6 +1353,9 @@
       ],
       "No visitor with advanced data for this period. Private visitors are hidden.": [
         "No visitor with advanced data for this period. Private visitors are hidden."
+      ],
+      "No visitors": [
+        "No visitors"
       ],
       "No visits in the current activity window.": [
         "No visits in the current activity window."
@@ -1357,6 +1387,15 @@
       "Not started": [
         "Not started"
       ],
+      "Nothing for “%s”": [
+        "Nothing for “%s”"
+      ],
+      "Nothing for “%s” in this period": [
+        "Nothing for “%s” in this period"
+      ],
+      "Nothing with these filters": [
+        "Nothing with these filters"
+      ],
       "Numeric Account ID used for MaxMind API requests.": [
         "Numeric Account ID used for MaxMind API requests."
       ],
@@ -1365,6 +1404,9 @@
       ],
       "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s.": [
         "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s."
+      ],
+      "Only administrators can change who opens the Account page.": [
+        "Only administrators can change who opens the Account page."
       ],
       "Only the referring sites with the most visits are listed.": [
         "Only the referring sites with the most visits are listed."
@@ -1383,6 +1425,9 @@
       ],
       "Open the CMP check": [
         "Open the CMP check"
+      ],
+      "Open the assistant": [
+        "Open the assistant"
       ],
       "Operating system": [
         "Operating system"
@@ -1417,6 +1462,9 @@
       "Page views": [
         "Page views"
       ],
+      "Page views by day and hour": [
+        "Page views by day and hour"
+      ],
       "Page views of addresses that do not match a published post or page, such as archives, search results or the blog home page.": [
         "Page views of addresses that do not match a published post or page, such as archives, search results or the blog home page."
       ],
@@ -1429,8 +1477,8 @@
       "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available.": [
         "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available."
       ],
-      "Page views: %1$s": [
-        "Page views: %1$s"
+      "Page, site, place, report": [
+        "Page, site, place, report"
       ],
       "Pages": [
         "Pages"
@@ -1462,23 +1510,11 @@
       "Possible Gutenberg/@wordpress/components mismatch: %s undefined": [
         "Possible Gutenberg/@wordpress/components mismatch: %s undefined"
       ],
-      "Prev. page views": [
-        "Prev. page views"
-      ],
-      "Prev. visitors": [
-        "Prev. visitors"
-      ],
       "Previous": [
         "Previous"
       ],
       "Previous page": [
         "Previous page"
-      ],
-      "Previous page views": [
-        "Previous page views"
-      ],
-      "Previous page views: %1$s": [
-        "Previous page views: %1$s"
       ],
       "Previous period": [
         "Previous period"
@@ -1488,15 +1524,6 @@
       ],
       "Previous period: %s": [
         "Previous period: %s"
-      ],
-      "Previous visitors": [
-        "Previous visitors"
-      ],
-      "Previous visitors: %1$s": [
-        "Previous visitors: %1$s"
-      ],
-      "Previous: %1$s": [
-        "Previous: %1$s"
       ],
       "Privacy": [
         "Privacy"
@@ -1561,14 +1588,14 @@
       "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries.": [
         "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries."
       ],
-      "Remove query parameters from tracked URLs.": [
-        "Remove query parameters from tracked URLs."
-      ],
       "Remove the saved license key": [
         "Remove the saved license key"
       ],
       "Report details retention": [
         "Report details retention"
+      ],
+      "Reports": [
+        "Reports"
       ],
       "Requires consent": [
         "Requires consent"
@@ -1657,11 +1684,23 @@
       "Saturday": [
         "Saturday"
       ],
+      "Save": [
+        "Save"
+      ],
       "Save settings": [
         "Save settings"
       ],
       "Save the settings to start the check": [
         "Save the settings to start the check"
+      ],
+      "Saved": [
+        "Saved"
+      ],
+      "Saved at %s": [
+        "Saved at %s"
+      ],
+      "Saving…": [
+        "Saving…"
       ],
       "Script ID:": [
         "Script ID:"
@@ -1683,6 +1722,9 @@
       ],
       "Search": [
         "Search"
+      ],
+      "Search all of WordPress": [
+        "Search all of WordPress"
       ],
       "Search channels": [
         "Search channels"
@@ -1732,11 +1774,20 @@
       "Settings saved.": [
         "Settings saved."
       ],
+      "Settings section": [
+        "Settings section"
+      ],
+      "Settings sections": [
+        "Settings sections"
+      ],
       "Share": [
         "Share"
       ],
       "Shares of the %s page views where this detail is known.": [
         "Shares of the %s page views where this detail is known."
+      ],
+      "Show the icons": [
+        "Show the icons"
       ],
       "Size": [
         "Size"
@@ -1749,6 +1800,9 @@
       ],
       "Social networks": [
         "Social networks"
+      ],
+      "Some columns are hidden while the details are open.": [
+        "Some columns are hidden while the details are open."
       ],
       "Sort ascending": [
         "Sort ascending"
@@ -1867,11 +1921,17 @@
       "This action runs retention cleanup immediately and removes only rows older than the configured window.": [
         "This action runs retention cleanup immediately and removes only rows older than the configured window."
       ],
+      "This country is too small to be drawn on this map.": [
+        "This country is too small to be drawn on this map."
+      ],
       "This diagnostic separates script DOM presence, runtime execution, and enriched payload activity. It never proves user consent.": [
         "This diagnostic separates script DOM presence, runtime execution, and enriched payload activity. It never proves user consent."
       ],
       "This feature is visual only and can be disabled later.": [
         "This feature is visual only and can be disabled later."
+      ],
+      "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site.": [
+        "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site."
       ],
       "This month": [
         "This month"
@@ -1897,14 +1957,14 @@
       "Top 404s": [
         "Top 404s"
       ],
-      "Top countries": [
-        "Top countries"
-      ],
       "Top pages": [
         "Top pages"
       ],
       "Top referrers": [
         "Top referrers"
+      ],
+      "Total": [
+        "Total"
       ],
       "Total visits: %s": [
         "Total visits: %s"
@@ -1923,6 +1983,9 @@
       ],
       "Triggers <target />": [
         "Triggers <target />"
+      ],
+      "Try another word: the search reads the name and the explanation of every setting.": [
+        "Try another word: the search reads the name and the explanation of every setting."
       ],
       "Tue": [
         "Tue"
@@ -2002,6 +2065,9 @@
       "Visit measurement": [
         "Visit measurement"
       ],
+      "Visit path and time spent, after consent": [
+        "Visit path and time spent, after consent"
+      ],
       "Visitor": [
         "Visitor",
         "Visitors"
@@ -2011,6 +2077,12 @@
       ],
       "Visitor activity window": [
         "Visitor activity window"
+      ],
+      "Visitor countries, from a database kept on your server": [
+        "Visitor countries, from a database kept on your server"
+      ],
+      "Visitor map": [
+        "Visitor map"
       ],
       "Visitor origin unavailable": [
         "Visitor origin unavailable"
@@ -2023,9 +2095,6 @@
       ],
       "Visitors correspond to bounded visitor activity rows in the selected period.": [
         "Visitors correspond to bounded visitor activity rows in the selected period."
-      ],
-      "Visitors: %1$s": [
-        "Visitors: %1$s"
       ],
       "Visits": [
         "Visits"
@@ -2047,6 +2116,12 @@
       ],
       "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database.": [
         "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database."
+      ],
+      "Whole period": [
+        "Whole period"
+      ],
+      "Whole world": [
+        "Whole world"
       ],
       "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors.": [
         "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors."

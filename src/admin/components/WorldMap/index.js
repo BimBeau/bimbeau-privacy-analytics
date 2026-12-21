@@ -46,6 +46,11 @@ import {
   placeCityLabels,
   prefersReducedMotion,
 } from "./cityClusters";
+import {
+  findCountryAt,
+  getCountryFocusViewport,
+  unprojectMercator,
+} from "./countryFocus";
 
 const MAX_LEGEND_ITEMS = 5;
 const MAX_DATA_BUCKETS = MAX_LEGEND_ITEMS - 1;
@@ -79,6 +84,16 @@ const DEBUG_FLAG = () =>
   Boolean(window.BBPA_DEBUG ?? ADMIN_CONFIG?.settings?.debugEnabled);
 const MARKER_MAP_MODES = new Set(["cities", "realtime-markers"]);
 const isMarkerMapMode = (mapMode) => MARKER_MAP_MODES.has(mapMode);
+const WHOLE_WORLD_VIEWPORT = Object.freeze({
+  scale: VIEWPORT_ZOOM_MIN,
+  translateX: 0,
+  translateY: 0,
+});
+// Longest flight to a country: a click must answer quickly, even from the other side of the world.
+const COUNTRY_FLIGHT_MAX_DURATION_MS = 800;
+// On a narrow map the figures cover the top of the map: the country goes under them.
+const COUNTRY_FOCUS_NARROW_WIDTH = 560;
+const COUNTRY_FOCUS_NARROW_TOP_INSET = 120;
 const REALTIME_MARKER_AUTO_FOCUS_PADDING_RATIO = 0.28;
 const REALTIME_MARKER_SINGLE_POINT_SPAN_RATIO = 0.34;
 const REALTIME_MARKER_SINGLE_POINT_TARGET_SCALE = 2.25;
@@ -1699,6 +1714,269 @@ export const MarkerMapLayer = ({
   );
 };
 
+/**
+ * Points of the cities drawn on the map, without the cities that have no usable coordinates.
+ *
+ * @param {Object[]} cities                       Rows of the report.
+ * @param {Object}   options                      Map options.
+ * @param {string}   options.mapMode              Marker mode of the map.
+ * @param {Map}      options.countryCenterByCode  Center of each country.
+ * @param {string}   options.highlightedVisitorId Visitor whose point stands out.
+ * @return {Object[]} Markers.
+ */
+const buildCityMarkers = (
+  cities,
+  { mapMode, countryCenterByCode, highlightedVisitorId = "" },
+) => {
+  const markerMaxHits = Math.max(
+    ...cities.map((city) => getCityDataHits(city)),
+    0,
+  );
+
+  return cities
+    .map((city, index) => {
+      const fallbackCountryCenter =
+        countryCenterByCode.get(
+          normalizeCountryCode(city?.country_code || ""),
+        ) || null;
+      const rawLatitude = getCityCoordinate(city, "latitude");
+      const rawLongitude = getCityCoordinate(city, "longitude");
+      const hasInvalidCoordinates =
+        !Number.isFinite(rawLatitude) || !Number.isFinite(rawLongitude);
+      const hasZeroCoordinates =
+        Math.abs(rawLatitude) < 0.0001 && Math.abs(rawLongitude) < 0.0001;
+      const cityNameCandidate =
+        typeof city?.city_name === "string"
+          ? city.city_name
+          : typeof city?.city === "string"
+          ? city.city
+          : city?.label || "";
+      const hasUnknownCity = isUnknownCityValue(cityNameCandidate);
+      const canUseCountryFallback = Boolean(fallbackCountryCenter);
+      const shouldUseCountryFallback =
+        mapMode !== "cities" &&
+        mapMode !== "realtime-markers" &&
+        canUseCountryFallback &&
+        (hasInvalidCoordinates || hasZeroCoordinates);
+      const resolvedCoordinates = resolveCityCoordinates(
+        city,
+        fallbackCountryCenter,
+        shouldUseCountryFallback,
+      );
+      const latitude = resolvedCoordinates.latitude;
+      const longitude = resolvedCoordinates.longitude;
+      const hits = getCityDataHits(city);
+      const displayLabel =
+        typeof city?.label === "string" && city.label.trim() !== ""
+          ? city.label.trim()
+          : getLocationLabel(city);
+      const formattedDisplayLabel =
+        mapMode === "cities"
+          ? formatCityDisplayName(
+              removeUnknownRegionFromCityLabel(displayLabel),
+            )
+          : displayLabel;
+
+      if (
+        mapMode === "cities" &&
+        hasUnknownCity &&
+        (hasInvalidCoordinates || hasZeroCoordinates)
+      ) {
+        return null;
+      }
+
+      if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        hits <= 0
+      ) {
+        return null;
+      }
+
+      if (Math.abs(latitude) < 0.0001 && Math.abs(longitude) < 0.0001) {
+        return null;
+      }
+
+      const normalizedLatitude = Number(latitude.toFixed(4));
+      const normalizedLongitude = Number(longitude.toFixed(4));
+      const markerIdentityParts = [
+        city?.visitor_id || city?.visitorId || "",
+        city?.country_code || "",
+        city?.region_code || "",
+        city?.city_name || city?.city || "",
+        normalizedLatitude,
+        normalizedLongitude,
+        city?.currentPageLabel || city?.current_page || "",
+      ];
+
+      const isRealtimeMarker = mapMode === "realtime-markers";
+      const ageSeconds = isRealtimeMarker
+        ? getRealtimeMarkerAgeSeconds(
+            city?.last_view_at ?? city?.lastViewAt,
+            Date.now() / 1000,
+          )
+        : null;
+      const locationKey = `${normalizedLatitude},${normalizedLongitude}`;
+      const markerVisitorIds = String(city?.visitor_ids || city?.visitor_id || "")
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean);
+
+      return {
+        id: markerIdentityParts.join("|") || `city-${index}`,
+        latitude,
+        longitude,
+        hits,
+        color: CITY_MARKER_FILL_COLOR,
+        radius: isRealtimeMarker
+          ? getRealtimeMarkerRadius(hits, markerMaxHits)
+          : getCityMarkerRadius(hits, markerMaxHits),
+        freshness: getRealtimeMarkerFreshness(ageSeconds),
+        ...(isRealtimeMarker
+          ? {
+              locationKey,
+              lastViewAt: getRealtimeMarkerLastViewSeconds(
+                city?.last_view_at ?? city?.lastViewAt,
+              ),
+              beatPhase: getRealtimeMarkerPhase(locationKey),
+            }
+          : {}),
+        isFresh:
+          Number.isFinite(ageSeconds) &&
+          ageSeconds < REALTIME_MARKER_FRESH_SECONDS,
+        isHighlighted:
+          highlightedVisitorId !== "" &&
+          markerVisitorIds.includes(String(highlightedVisitorId)),
+        opacity: getCityMarkerOpacity(hits, markerMaxHits),
+        pulseScale: getCityMarkerPulseScale(hits, markerMaxHits),
+        label: formattedDisplayLabel,
+        mapLabel:
+          mapMode === "cities"
+            ? formatCityDisplayName(cityNameCandidate) || formattedDisplayLabel
+            : formattedDisplayLabel,
+        currentPageLabel:
+          typeof city?.currentPageLabel === "string" &&
+          city.currentPageLabel.trim() !== ""
+            ? city.currentPageLabel.trim()
+            : "",
+        tooltipLabel: resolvedCoordinates.usedCountryFallback
+          ? sprintf(
+              /* translators: 1: location label, 2: visit count. */
+              __(
+                "%1$s: %2$s visits (approximate country area)",
+                "bimbeau-privacy-analytics",
+              ),
+              formattedDisplayLabel,
+              new Intl.NumberFormat().format(hits),
+            )
+          : sprintf(
+              /* translators: 1: location label, 2: visit count. */
+              __("%1$s: %2$s visits", "bimbeau-privacy-analytics"),
+              formattedDisplayLabel,
+              new Intl.NumberFormat().format(hits),
+            ),
+      };
+    })
+    .filter(Boolean);
+};
+
+/*
+ * Countries that stand out, redrawn over the map: Nivo gives its shapes no identifier and reorders
+ * them on hover, so they cannot be styled one by one. The country left on a new choice stays drawn
+ * while its color fades back. The cities of the chosen country, when there are some, come on top.
+ */
+const CountryFocusLayer = ({
+  width,
+  height,
+  projectionScale,
+  projectionTranslation,
+  drawnFeatures,
+  selectedFeature,
+  hoveredFeature,
+  getCountryColor,
+  selectedTint,
+  cityMarkers,
+  areCitiesShown,
+  viewportScale,
+  clusterState,
+  spider,
+  labelObstacles,
+  onClusterActivate,
+  onCityMarkerEnter,
+  onCityMarkerMove,
+  onCityMarkerLeave,
+}) => {
+  const { projection, path } = useGeoMap({
+    width,
+    height,
+    projectionType: "mercator",
+    projectionScale,
+    projectionTranslation,
+    projectionRotation: [0, 0, 0],
+    fillColor: NO_DATA_COLOR,
+    borderWidth: 1.5,
+    borderColor: DEFAULT_COUNTRY_STROKE_COLOR,
+  });
+  const cityLayers =
+    cityMarkers.length > 0
+      ? renderCityClusterLayers({
+          cityMarkers,
+          projection,
+          width,
+          height,
+          viewportScale,
+          clusterState,
+          spider,
+          labelObstacles,
+          onClusterActivate,
+          onCityMarkerEnter,
+          onCityMarkerMove,
+          onCityMarkerLeave,
+        })
+      : null;
+
+  return (
+    <g className="bbpa-world-map__focus">
+      {drawnFeatures.map((feature) => (
+        <path
+          key={feature.id}
+          className={`bbpa-world-map__focus-country${
+            feature === selectedFeature ? " is-selected" : ""
+          }`}
+          data-country={feature.id}
+          d={path(feature) || undefined}
+          style={{
+            "--bbpa-focus-country-color": getCountryColor(feature),
+            "--bbpa-focus-country-tint": selectedTint,
+          }}
+        />
+      ))}
+      {hoveredFeature && hoveredFeature !== selectedFeature ? (
+        <path
+          key={`hover-${hoveredFeature.id}`}
+          className="bbpa-world-map__focus-hover"
+          data-country={hoveredFeature.id}
+          d={path(hoveredFeature) || undefined}
+        />
+      ) : null}
+      {cityLayers ? (
+        <g
+          className={`bbpa-world-map__focus-cities${
+            areCitiesShown ? " is-shown" : ""
+          }`}
+        >
+          <g className="bbpa-world-map__city-markers bbpa-world-map__city-markers--clustered">
+            {cityLayers.singlesNode}
+          </g>
+          {cityLayers.bubblesNode}
+          {cityLayers.spiderNode}
+          {cityLayers.labelsNode}
+        </g>
+      ) : null}
+    </g>
+  );
+};
+
 export const WorldChoropleth = ({
   data,
   geoFeatures,
@@ -1723,6 +2001,8 @@ export const WorldChoropleth = ({
   spider = null,
   labelObstacles = [],
   onClusterActivate,
+  countryFocus = null,
+  onCountryHover,
 }) => {
   const bringFeaturePathToFront = useCallback(
     (featureId, eventTarget) => {
@@ -1804,8 +2084,9 @@ export const WorldChoropleth = ({
     (feature, event) => {
       const normalizedFeatureId = normalizeCountryCode(feature?.id || "");
       bringFeaturePathToFront(normalizedFeatureId, event?.nativeEvent?.target);
+      onCountryHover?.(feature);
     },
-    [bringFeaturePathToFront],
+    [bringFeaturePathToFront, onCountryHover],
   );
 
   const handleCountryMouseMove = useCallback(
@@ -1816,7 +2097,10 @@ export const WorldChoropleth = ({
     [bringFeaturePathToFront],
   );
 
-  const handleCountryMouseLeave = useCallback(() => {}, []);
+  const handleCountryMouseLeave = useCallback(
+    () => onCountryHover?.(null),
+    [onCountryHover],
+  );
 
   const countryBorderColor = useCallback(
     () => DEFAULT_COUNTRY_STROKE_COLOR,
@@ -1852,6 +2136,26 @@ export const WorldChoropleth = ({
       onClusterActivate, projectionScale, projectionTranslation, spider,
       viewport.scale, width],
   );
+  const countryFocusLayer = () => (
+    <CountryFocusLayer
+      width={width}
+      height={height}
+      projectionScale={projectionScale}
+      projectionTranslation={projectionTranslation}
+      {...countryFocus}
+      viewportScale={Number(viewport.scale) || VIEWPORT_ZOOM_MIN}
+      clusterState={clusterState}
+      spider={spider}
+      labelObstacles={labelObstacles}
+      onClusterActivate={onClusterActivate}
+      onCityMarkerEnter={onCityMarkerEnter}
+      onCityMarkerMove={onCityMarkerMove}
+      onCityMarkerLeave={onCityMarkerLeave}
+    />
+  );
+  const countryLayers = countryFocus
+    ? ["graticule", "features", countryFocusLayer, "legends"]
+    : ["graticule", "features", "legends"];
 
   return (
     <Choropleth
@@ -1870,7 +2174,7 @@ export const WorldChoropleth = ({
       layers={
         isMarkerMapMode(mapMode)
           ? ["graticule", markerMapLayer]
-          : ["graticule", "features", "legends"]
+          : countryLayers
       }
       projectionType="mercator"
       projectionScale={projectionScale}
@@ -1964,6 +2268,11 @@ const WorldMap = ({
   showGeolocationHelperMessage = true,
   highlightedVisitorId = "",
   asideSlot = null,
+  selectedCountry = "",
+  hoveredCountry = "",
+  countryCities = null,
+  onCountrySelect,
+  onCountryHover,
 }) => {
   const mapContainerRef = useRef(null);
   const [mapDimensions, setMapDimensions] = useState({
@@ -1997,6 +2306,14 @@ const WorldMap = ({
   const animationFrameRef = useRef(0);
   const spiderFrameRef = useRef(0);
   const dragMovedRef = useRef(false);
+  // Countries map only: the parent holds the chosen country, the map flies to it.
+  const isCountrySelectable =
+    mapMode === "countries" && typeof onCountrySelect === "function";
+  // Country the view is flying to ("" for the whole world), null when it is not flying.
+  const countryFlightRef = useRef(null);
+  const isCountryFlightInterruptedRef = useRef(false);
+  const lastCountryFlightRef = useRef({ country: "", width: 0, height: 0 });
+  const [arrivedCountry, setArrivedCountry] = useState("");
   const [mapThemeColor, setMapThemeColor] = useState(resolveMapThemeColor);
   const mapThemeColorRef = useRef(mapThemeColor);
   const logger = useMemo(() => createLogger({ debugEnabled: DEBUG_FLAG }), []);
@@ -2163,6 +2480,12 @@ const WorldMap = ({
     setClusterState((previous) =>
       previous.mode === "idle" ? previous : IDLE_CLUSTER_STATE,
     );
+    // The visitor took over the map during a flight: it stops where it is and shows its cities.
+    if (countryFlightRef.current !== null) {
+      isCountryFlightInterruptedRef.current = true;
+      setArrivedCountry(countryFlightRef.current);
+      countryFlightRef.current = null;
+    }
   }, []);
 
   const closeCitySpider = useCallback(() => {
@@ -2199,8 +2522,16 @@ const WorldMap = ({
    * out, they first gather into the bubbles they join. Reduced motion jumps straight to the end.
    */
   const flyToViewport = useCallback(
-    (target, { onDone } = {}) => {
+    (
+      target,
+      { onDone, maxDuration = Infinity, country = null, isImmediate = false } = {},
+    ) => {
       stopViewportAnimation();
+      isCountryFlightInterruptedRef.current = false;
+      if (country !== null) {
+        countryFlightRef.current = country;
+        setArrivedCountry(null);
+      }
       closeCitySpider();
       setActiveCityTooltip(null);
       hasUserMovedViewportRef.current = true;
@@ -2208,12 +2539,16 @@ const WorldMap = ({
       const to = clampViewport(target);
       const finish = () => {
         animationFrameRef.current = 0;
+        if (country !== null) {
+          countryFlightRef.current = null;
+          setArrivedCountry(country);
+        }
         if (onDone) {
           onDone();
         }
       };
 
-      if (prefersReducedMotion()) {
+      if (isImmediate || prefersReducedMotion()) {
         setViewport(to);
         setClusterState(IDLE_CLUSTER_STATE);
         finish();
@@ -2230,7 +2565,7 @@ const WorldMap = ({
         ];
       };
       const zoomPath = createZoomPath(toView(from), toView(to));
-      const duration = getFlyDuration(zoomPath.pathLength);
+      const duration = Math.min(maxDuration, getFlyDuration(zoomPath.pathLength));
       const clusters = mapMode === "cities";
       const zoomsIn = to.scale > from.scale * 1.02;
       const zoomsOut = to.scale < from.scale * 0.98;
@@ -2347,15 +2682,27 @@ const WorldMap = ({
       handleResetViewport();
       return;
     }
+    // Back to the whole world: the country is left too, and the change flies the view out.
+    if (isCountrySelectable && selectedCountry) {
+      onCountrySelect("");
+      return;
+    }
     flyToViewport(
-      { scale: VIEWPORT_ZOOM_MIN, translateX: 0, translateY: 0 },
+      WHOLE_WORLD_VIEWPORT,
       {
         onDone: () => {
           hasUserMovedViewportRef.current = false;
         },
       },
     );
-  }, [flyToViewport, handleResetViewport, mapMode]);
+  }, [
+    flyToViewport,
+    handleResetViewport,
+    isCountrySelectable,
+    mapMode,
+    onCountrySelect,
+    selectedCountry,
+  ]);
 
   const stopDrag = useCallback(() => {
     dragStateRef.current = null;
@@ -2366,6 +2713,10 @@ const WorldMap = ({
   const handleMapDoubleClick = useCallback(
     (event) => {
       event.preventDefault();
+      // The first click of the double click chose a country: let its flight end.
+      if (countryFlightRef.current !== null) {
+        return;
+      }
       const svg = mapSvgRef.current;
       const pointer = getSvgPointFromClient(svg, event.clientX, event.clientY);
       const anchorX = pointer?.x ?? choroplethWidth / 2;
@@ -2435,10 +2786,14 @@ const WorldMap = ({
   const handleMapKeyDown = useCallback(
     (event) => {
       if (event.key === "Escape") {
+        // An open fan closes first; the next Escape leaves the country.
+        if (citySpider) {
+          event.stopPropagation();
+        }
         closeCitySpider();
       }
     },
-    [closeCitySpider],
+    [citySpider, closeCitySpider],
   );
 
   const endpointState = useAdminEndpoint(
@@ -2653,7 +3008,12 @@ const WorldMap = ({
   // City names keep clear of the summary and of the zoom buttons drawn over the map.
   useEffect(() => {
     const container = mapContainerRef.current;
-    if (!container || isLoading || error || mapMode !== "cities") {
+    if (
+      !container ||
+      isLoading ||
+      error ||
+      (mapMode !== "cities" && !arrivedCountry)
+    ) {
       return;
     }
     const chartRect = container.getBoundingClientRect?.();
@@ -2679,7 +3039,7 @@ const WorldMap = ({
         ? previous
         : nextObstacles,
     );
-  }, [error, isLoading, mapDimensions, mapMode]);
+  }, [arrivedCountry, error, isLoading, mapDimensions, mapMode]);
 
   useEffect(
     () => () => {
@@ -2816,162 +3176,17 @@ const WorldMap = ({
     return centerLookup;
   }, []);
 
-  const cityMarkers = useMemo(() => {
-    if (!isMarkerMapMode(mapMode)) {
-      return [];
-    }
-
-    const markerMaxHits = Math.max(
-      ...countries.map((city) => getCityDataHits(city)),
-      0,
-    );
-
-    return countries
-      .map((city, index) => {
-        const fallbackCountryCenter =
-          countryCenterByCode.get(
-            normalizeCountryCode(city?.country_code || ""),
-          ) || null;
-        const rawLatitude = getCityCoordinate(city, "latitude");
-        const rawLongitude = getCityCoordinate(city, "longitude");
-        const hasInvalidCoordinates =
-          !Number.isFinite(rawLatitude) || !Number.isFinite(rawLongitude);
-        const hasZeroCoordinates =
-          Math.abs(rawLatitude) < 0.0001 && Math.abs(rawLongitude) < 0.0001;
-        const cityNameCandidate =
-          typeof city?.city_name === "string"
-            ? city.city_name
-            : typeof city?.city === "string"
-            ? city.city
-            : city?.label || "";
-        const hasUnknownCity = isUnknownCityValue(cityNameCandidate);
-        const canUseCountryFallback = Boolean(fallbackCountryCenter);
-        const shouldUseCountryFallback =
-          mapMode !== "cities" &&
-          mapMode !== "realtime-markers" &&
-          canUseCountryFallback &&
-          (hasInvalidCoordinates || hasZeroCoordinates);
-        const resolvedCoordinates = resolveCityCoordinates(
-          city,
-          fallbackCountryCenter,
-          shouldUseCountryFallback,
-        );
-        const latitude = resolvedCoordinates.latitude;
-        const longitude = resolvedCoordinates.longitude;
-        const hits = getCityDataHits(city);
-        const displayLabel =
-          typeof city?.label === "string" && city.label.trim() !== ""
-            ? city.label.trim()
-            : getLocationLabel(city);
-        const formattedDisplayLabel =
-          mapMode === "cities"
-            ? formatCityDisplayName(
-                removeUnknownRegionFromCityLabel(displayLabel),
-              )
-            : displayLabel;
-
-        if (
-          mapMode === "cities" &&
-          hasUnknownCity &&
-          (hasInvalidCoordinates || hasZeroCoordinates)
-        ) {
-          return null;
-        }
-
-        if (
-          !Number.isFinite(latitude) ||
-          !Number.isFinite(longitude) ||
-          hits <= 0
-        ) {
-          return null;
-        }
-
-        if (Math.abs(latitude) < 0.0001 && Math.abs(longitude) < 0.0001) {
-          return null;
-        }
-
-        const normalizedLatitude = Number(latitude.toFixed(4));
-        const normalizedLongitude = Number(longitude.toFixed(4));
-        const markerIdentityParts = [
-          city?.visitor_id || city?.visitorId || "",
-          city?.country_code || "",
-          city?.region_code || "",
-          city?.city_name || city?.city || "",
-          normalizedLatitude,
-          normalizedLongitude,
-          city?.currentPageLabel || city?.current_page || "",
-        ];
-
-        const isRealtimeMarker = mapMode === "realtime-markers";
-        const ageSeconds = isRealtimeMarker
-          ? getRealtimeMarkerAgeSeconds(
-              city?.last_view_at ?? city?.lastViewAt,
-              Date.now() / 1000,
-            )
-          : null;
-        const locationKey = `${normalizedLatitude},${normalizedLongitude}`;
-        const markerVisitorIds = String(city?.visitor_ids || city?.visitor_id || "")
-          .split(",")
-          .map((value) => value.trim())
-          .filter(Boolean);
-
-        return {
-          id: markerIdentityParts.join("|") || `city-${index}`,
-          latitude,
-          longitude,
-          hits,
-          color: CITY_MARKER_FILL_COLOR,
-          radius: isRealtimeMarker
-            ? getRealtimeMarkerRadius(hits, markerMaxHits)
-            : getCityMarkerRadius(hits, markerMaxHits),
-          freshness: getRealtimeMarkerFreshness(ageSeconds),
-          ...(isRealtimeMarker
-            ? {
-                locationKey,
-                lastViewAt: getRealtimeMarkerLastViewSeconds(
-                  city?.last_view_at ?? city?.lastViewAt,
-                ),
-                beatPhase: getRealtimeMarkerPhase(locationKey),
-              }
-            : {}),
-          isFresh:
-            Number.isFinite(ageSeconds) &&
-            ageSeconds < REALTIME_MARKER_FRESH_SECONDS,
-          isHighlighted:
-            highlightedVisitorId !== "" &&
-            markerVisitorIds.includes(String(highlightedVisitorId)),
-          opacity: getCityMarkerOpacity(hits, markerMaxHits),
-          pulseScale: getCityMarkerPulseScale(hits, markerMaxHits),
-          label: formattedDisplayLabel,
-          mapLabel:
-            mapMode === "cities"
-              ? formatCityDisplayName(cityNameCandidate) || formattedDisplayLabel
-              : formattedDisplayLabel,
-          currentPageLabel:
-            typeof city?.currentPageLabel === "string" &&
-            city.currentPageLabel.trim() !== ""
-              ? city.currentPageLabel.trim()
-              : "",
-          tooltipLabel: resolvedCoordinates.usedCountryFallback
-            ? sprintf(
-                /* translators: 1: location label, 2: visit count. */
-                __(
-                  "%1$s: %2$s visits (approximate country area)",
-                  "bimbeau-privacy-analytics",
-                ),
-                formattedDisplayLabel,
-                new Intl.NumberFormat().format(hits),
-              )
-            : sprintf(
-                /* translators: 1: location label, 2: visit count. */
-                __("%1$s: %2$s visits", "bimbeau-privacy-analytics"),
-                formattedDisplayLabel,
-                new Intl.NumberFormat().format(hits),
-              ),
-        };
-      })
-      .filter(Boolean);
-  }, [countries, mapMode, countryCenterByCode, highlightedVisitorId]);
+  const cityMarkers = useMemo(
+    () =>
+      isMarkerMapMode(mapMode)
+        ? buildCityMarkers(countries, {
+            mapMode,
+            countryCenterByCode,
+            highlightedVisitorId,
+          })
+        : [],
+    [countries, mapMode, countryCenterByCode, highlightedVisitorId],
+  );
   const realtimeMarkerBurstsRef = useRef({ views: null, bursts: new Map() });
   const displayedCityMarkers = useMemo(() => {
     if (mapMode !== "realtime-markers") {
@@ -3159,6 +3374,158 @@ const WorldMap = ({
     geoJoinKey,
     normalizeCountryForJoinKey,
   ]);
+
+  const featureByJoinCode = useMemo(() => {
+    const features = new Map();
+    normalizedGeoFeatures.forEach((feature) => {
+      const joinCode = getFeatureJoinCode(feature, geoJoinKey);
+      if (joinCode && !features.has(joinCode)) {
+        features.set(joinCode, feature);
+      }
+    });
+    return features;
+  }, [normalizedGeoFeatures, geoJoinKey]);
+
+  // Code of each country with visitors, as the report writes it: only these can be chosen.
+  const reportCodeByJoinCode = useMemo(() => {
+    const codes = new Map();
+    countries.forEach((country) => {
+      const joinCode = normalizeCountryForJoinKey(getCountryDataCode(country));
+      if (joinCode && !codes.has(joinCode) && getCountryDataHits(country) > 0) {
+        codes.set(
+          joinCode,
+          String(country?.code || country?.country_code || joinCode),
+        );
+      }
+    });
+    return codes;
+  }, [countries, normalizeCountryForJoinKey]);
+
+  const getCountryFeature = (code) =>
+    (isCountrySelectable &&
+      code &&
+      featureByJoinCode.get(normalizeCountryForJoinKey(code))) ||
+    null;
+  const selectedFeature = getCountryFeature(selectedCountry);
+  const hoveredFeature = getCountryFeature(hoveredCountry);
+  // The chosen country and the one before it, whose color fades back.
+  const drawnFeaturesRef = useRef([]);
+  if (selectedFeature && !drawnFeaturesRef.current.includes(selectedFeature)) {
+    drawnFeaturesRef.current = [
+      ...drawnFeaturesRef.current.slice(-1),
+      selectedFeature,
+    ];
+  }
+
+  const countryCityMarkers = useMemo(
+    () =>
+      isCountrySelectable && Array.isArray(countryCities)
+        ? buildCityMarkers(countryCities, {
+            mapMode: "cities",
+            countryCenterByCode,
+          })
+        : [],
+    [countryCenterByCode, countryCities, isCountrySelectable],
+  );
+  const areCitiesShown =
+    Boolean(selectedCountry) && arrivedCountry === selectedCountry;
+  // Cities on the map: they wait for the end of the flight, and fade out while the view leaves.
+  const drawnCitiesRef = useRef([]);
+  if (areCitiesShown) {
+    drawnCitiesRef.current = countryCityMarkers;
+  } else if (arrivedCountry !== null) {
+    drawnCitiesRef.current = [];
+  }
+
+  const flyToSelectedCountry = useCallback(
+    (isImmediate = false) => {
+      const target = selectedFeature
+        ? getCountryFocusViewport(selectedFeature, {
+            width: choroplethWidth,
+            height: choroplethHeight,
+            baseScale: getBaseProjectionScale(choroplethWidth, choroplethHeight),
+            topInset:
+              choroplethWidth < COUNTRY_FOCUS_NARROW_WIDTH
+                ? COUNTRY_FOCUS_NARROW_TOP_INSET
+                : 0,
+          })
+        : null;
+
+      flyToViewport(target || WHOLE_WORLD_VIEWPORT, {
+        country: selectedCountry,
+        isImmediate,
+        maxDuration: COUNTRY_FLIGHT_MAX_DURATION_MS,
+        onDone: () => {
+          if (!selectedCountry) {
+            hasUserMovedViewportRef.current = false;
+          }
+        },
+      });
+    },
+    [
+      choroplethHeight,
+      choroplethWidth,
+      flyToViewport,
+      selectedCountry,
+      selectedFeature,
+    ],
+  );
+
+  const handleCountryClick = (event) => {
+    if (!isCountrySelectable || dragMovedRef.current) {
+      return;
+    }
+
+    const point = getSvgPointFromClient(
+      mapSvgRef.current,
+      event.clientX,
+      event.clientY,
+      choroplethWidth,
+      choroplethHeight,
+    );
+    let code = "";
+    if (point) {
+      const current = viewportRef.current;
+      const scale =
+        getBaseProjectionScale(choroplethWidth, choroplethHeight) * current.scale;
+      const feature = findCountryAt(
+        normalizedGeoFeatures,
+        ...unprojectMercator(
+          (point.x -
+            choroplethWidth * DEFAULT_PROJECTION_TRANSLATION.x -
+            current.translateX) /
+            scale,
+          (point.y -
+            choroplethHeight * DEFAULT_PROJECTION_TRANSLATION.y -
+            current.translateY) /
+            scale,
+        ),
+      );
+      code =
+        (feature &&
+          reportCodeByJoinCode.get(getFeatureJoinCode(feature, geoJoinKey))) ||
+        "";
+    }
+
+    if (code && code !== selectedCountry) {
+      onCountrySelect(code);
+      return;
+    }
+    // Pressing the map stopped the flight; without a drag nobody asked for that.
+    if (isCountryFlightInterruptedRef.current) {
+      flyToSelectedCountry();
+    }
+  };
+
+  const handleCountryHover = useCallback(
+    (feature) =>
+      onCountryHover?.(
+        (feature &&
+          reportCodeByJoinCode.get(getFeatureJoinCode(feature, geoJoinKey))) ||
+          "",
+      ),
+    [geoJoinKey, onCountryHover, reportCodeByJoinCode],
+  );
 
   const joinDebugMetrics = useMemo(() => {
     const lookupKeys = Array.from(hitLookup.keys());
@@ -3384,6 +3751,10 @@ const WorldMap = ({
 
     markLegendLayerNode(svg);
 
+    // The chart library draws an unnamed image; the cities inside it can be reached with the keyboard.
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", __("World map", "bimbeau-privacy-analytics"));
+
     const featureLayer = getMapFeatureLayerNode(svg);
 
     mapSvgRef.current = svg;
@@ -3434,7 +3805,13 @@ const WorldMap = ({
     updateMapContentBounds();
   }, [viewport, isLoading, error, mapMode, updateMapContentBounds]);
 
+  const updateMapContentBoundsRef = useRef(updateMapContentBounds);
+  updateMapContentBoundsRef.current = updateMapContentBounds;
+
+  // The size of the map changed: the land is measured again first, otherwise the view would be held
+  // inside the limits of the previous size and slide to one side.
   useEffect(() => {
+    updateMapContentBoundsRef.current();
     setViewport((previousViewport) => clampViewport(previousViewport));
   }, [clampViewport]);
 
@@ -3450,6 +3827,42 @@ const WorldMap = ({
     hasAppliedInitialResetRef.current = true;
     handleResetViewport();
   }, [handleResetViewport, isLoading, error]);
+
+  // The chosen country changed: fly to it, or back to the whole world. When only the size of the map
+  // changed, the country is framed again at once.
+  useEffect(() => {
+    if (
+      !isCountrySelectable ||
+      isLoading ||
+      error ||
+      mapDimensions.width <= 0 ||
+      mapDimensions.height <= 0
+    ) {
+      return;
+    }
+
+    const last = lastCountryFlightRef.current;
+    const isSameCountry = last.country === selectedCountry;
+    if (
+      isSameCountry &&
+      (!selectedCountry ||
+        (last.width === mapDimensions.width &&
+          last.height === mapDimensions.height))
+    ) {
+      return;
+    }
+
+    const isFlying = countryFlightRef.current !== null;
+    lastCountryFlightRef.current = { country: selectedCountry, ...mapDimensions };
+    flyToSelectedCountry(isSameCountry && !isFlying);
+  }, [
+    error,
+    flyToSelectedCountry,
+    isCountrySelectable,
+    isLoading,
+    mapDimensions,
+    selectedCountry,
+  ]);
 
   useEffect(() => {
     if (mapMode !== "realtime-markers") {
@@ -3637,13 +4050,17 @@ const WorldMap = ({
       : "";
     const resolvedName = countryName || unknownCountryLabel;
     const hits = !isUnknown && code ? sanitizeMapValue(hitLookup.get(code)) : 0;
-    const visitsLabel = sprintf(
-      /* translators: %s: visitor count. */
-      __("%s visitors", "bimbeau-privacy-analytics"),
-      formatHits(hits),
-    );
+    // A country without visitors says so: "0 visitors, 0.0% of the total" reads like a measure.
+    const visitsLabel =
+      hits > 0
+        ? sprintf(
+            /* translators: %s: visitor count. */
+            __("%s visitors", "bimbeau-privacy-analytics"),
+            formatHits(hits),
+          )
+        : __("No visitors", "bimbeau-privacy-analytics");
     const shareLabel =
-      totalHits > 0
+      hits > 0 && totalHits > 0
         ? sprintf(
             /* translators: %s: share of total visitors. */
             __("%s of total visitors", "bimbeau-privacy-analytics"),
@@ -3712,7 +4129,6 @@ const WorldMap = ({
 
   return (
     <BpaCard
-      title={__("World map", "bimbeau-privacy-analytics")}
       className="bbpa-world-map-card"
     >
       <DataState
@@ -3739,6 +4155,14 @@ const WorldMap = ({
               <div className="bbpa-world-map__overlay bbpa-world-map__overlay--top-left">
                 {topLeftOverlay}
               </div>
+            ) : null}
+            {isCountrySelectable && selectedCountry && !selectedFeature ? (
+              <p className="bbpa-world-map__note bbpa-rise" role="status">
+                {__(
+                  "This country is too small to be drawn on this map.",
+                  "bimbeau-privacy-analytics",
+                )}
+              </p>
             ) : null}
             <div className="bbpa-world-map__controls">
               <Tooltip text={resetZoomLabel}>
@@ -3788,10 +4212,15 @@ const WorldMap = ({
                 mapMode === "realtime-markers"
                   ? " bbpa-world-map__chart--realtime-markers"
                   : ""
+              }${isCountrySelectable ? " bbpa-world-map__chart--selectable" : ""}${
+                selectedFeature ? " has-selected-country" : ""
               }`}
               ref={mapContainerRef}
               onDoubleClick={handleMapDoubleClick}
-              onClick={handleMapClick}
+              onClick={(event) => {
+                handleMapClick();
+                handleCountryClick(event);
+              }}
               onKeyDown={handleMapKeyDown}
               onPointerDown={handleMapPointerDown}
               onPointerMove={handleMapPointerMove}
@@ -3822,8 +4251,37 @@ const WorldMap = ({
                 spider={citySpider}
                 labelObstacles={labelObstacles}
                 onClusterActivate={handleClusterActivate}
+                countryFocus={
+                  isCountrySelectable
+                    ? {
+                        drawnFeatures: drawnFeaturesRef.current,
+                        selectedFeature,
+                        hoveredFeature,
+                        getCountryColor: (feature) => {
+                          const hits = sanitizeMapValue(
+                            hitLookup.get(getFeatureJoinCode(feature, geoJoinKey)),
+                          );
+                          return hits > 0 ? colorScale(hits) : NO_DATA_COLOR;
+                        },
+                        selectedTint: mapColorRange[2],
+                        cityMarkers: drawnCitiesRef.current,
+                        areCitiesShown,
+                      }
+                    : null
+                }
+                onCountryHover={
+                  isCountrySelectable ? handleCountryHover : undefined
+                }
                 tooltipRenderer={({ feature }) => {
                   if (isMarkerMapMode(mapMode)) {
+                    return null;
+                  }
+                  // The figures of the chosen country are already in the corner of the map.
+                  if (
+                    selectedFeature &&
+                    getFeatureJoinCode(feature, geoJoinKey) ===
+                      getFeatureJoinCode(selectedFeature, geoJoinKey)
+                  ) {
                     return null;
                   }
                   const tooltipData = getTooltipData(feature);
@@ -3836,7 +4294,7 @@ const WorldMap = ({
                   );
                 }}
               />
-              {activeCityTooltip && isMarkerMapMode(mapMode) && (
+              {activeCityTooltip && (isMarkerMapMode(mapMode) || areCitiesShown) && (
                 <WorldMapCityTooltip
                   data={activeCityTooltip}
                   x={activeCityTooltip.x}

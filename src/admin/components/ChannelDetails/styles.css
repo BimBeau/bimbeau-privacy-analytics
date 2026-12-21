@@ -1,17 +1,96 @@
 /*
- * Acquisition report: the channel list and, once a channel is selected, its detail panel on the
- * right. Below about 980px the panel wraps under the list.
+ * Acquisition report: the channel list and, once a channel is chosen, its details on the right of
+ * the same card. The details take their width from the table (useDetailsLayout.js): while they move,
+ * `--bbpa-details` goes from 0, closed, to 1, open.
  */
 .bbpa-acquisition-explorer {
+  --bbpa-details: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--bbpa-gap-lg, 16px);
+  align-items: stretch;
 }
 
-.bbpa-acquisition-explorer > .bbpa-dataviews-card {
-  flex: 999 1 560px;
+.bbpa-acquisition-explorer.has-channel-details {
+  --bbpa-details: 1;
+}
+
+.bbpa-acquisition-explorer > .bbpa-report-dataview {
+  flex: 1 1 0;
   min-width: 0;
+}
+
+/* DataViews fills the height of its parent: next to the details, it would push its footer out. */
+.bbpa-acquisition-explorer .dataviews-wrapper {
+  height: auto;
+}
+
+.bbpa-acquisition-explorer__details {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: clamp(300px, 34%, 380px);
+  overflow: hidden;
+  border-radius: 0 var(--bbpa-radius-card) var(--bbpa-radius-card) 0;
+  background: #f8f9fc;
+  box-shadow: inset 1px 0 0 var(--bbpa-line);
+}
+
+.rtl .bbpa-acquisition-explorer__details {
+  border-radius: var(--bbpa-radius-card) 0 0 var(--bbpa-radius-card);
+  box-shadow: inset -1px 0 0 var(--bbpa-line);
+}
+
+.bbpa-acquisition-explorer.is-moving {
+  overflow: hidden;
+}
+
+.bbpa-acquisition-explorer.is-moving .dataviews-layout__container {
+  overflow: hidden;
+}
+
+/* The bars of the share give some of their length. */
+.bbpa-admin-app .bbpa-acquisition-explorer .bbpa-report-table__share-bar {
+  width: calc(120px - 60px * var(--bbpa-details));
+}
+
+/* Columns without room next to the details: they fade while they narrow, then leave. */
+.bbpa-acquisition-explorer:not(.is-moving)[data-hidden-columns~="3"] .dataviews-view-table :is(th, td, col):nth-child(3),
+.bbpa-acquisition-explorer:not(.is-moving)[data-hidden-columns~="4"] .dataviews-view-table :is(th, td, col):nth-child(4),
+.bbpa-acquisition-explorer:not(.is-moving)[data-hidden-columns~="5"] .dataviews-view-table :is(th, td, col):nth-child(5),
+.bbpa-acquisition-explorer:not(.is-moving)[data-hidden-columns~="6"] .dataviews-view-table :is(th, td, col):nth-child(6),
+.bbpa-acquisition-explorer:not(.is-moving)[data-hidden-columns~="7"] .dataviews-view-table :is(th, td, col):nth-child(7),
+.bbpa-acquisition-explorer:not(.is-moving)[data-hidden-columns~="8"] .dataviews-view-table :is(th, td, col):nth-child(8) {
+  display: none;
+}
+
+.bbpa-acquisition-explorer.is-moving[data-hidden-columns~="3"] .dataviews-view-table :is(th, td):nth-child(3),
+.bbpa-acquisition-explorer.is-moving[data-hidden-columns~="4"] .dataviews-view-table :is(th, td):nth-child(4),
+.bbpa-acquisition-explorer.is-moving[data-hidden-columns~="5"] .dataviews-view-table :is(th, td):nth-child(5),
+.bbpa-acquisition-explorer.is-moving[data-hidden-columns~="6"] .dataviews-view-table :is(th, td):nth-child(6),
+.bbpa-acquisition-explorer.is-moving[data-hidden-columns~="7"] .dataviews-view-table :is(th, td):nth-child(7),
+.bbpa-acquisition-explorer.is-moving[data-hidden-columns~="8"] .dataviews-view-table :is(th, td):nth-child(8) {
+  overflow: hidden;
+  opacity: calc(1 - 1.6 * var(--bbpa-details));
+  white-space: nowrap;
+}
+
+/* The last column that stays keeps the space at the edge of the table (its title has its own 8px). */
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="2"] .dataviews-view-table tr td:nth-child(2),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="3"] .dataviews-view-table tr td:nth-child(3),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="4"] .dataviews-view-table tr td:nth-child(4),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="5"] .dataviews-view-table tr td:nth-child(5),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="6"] .dataviews-view-table tr td:nth-child(6),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="7"] .dataviews-view-table tr td:nth-child(7),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="8"] .dataviews-view-table tr td:nth-child(8) {
+  padding-inline-end: calc(24px * var(--bbpa-details));
+}
+
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="2"] .dataviews-view-table tr th:nth-child(2),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="3"] .dataviews-view-table tr th:nth-child(3),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="4"] .dataviews-view-table tr th:nth-child(4),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="5"] .dataviews-view-table tr th:nth-child(5),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="6"] .dataviews-view-table tr th:nth-child(6),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="7"] .dataviews-view-table tr th:nth-child(7),
+.bbpa-admin-app .bbpa-acquisition-explorer[data-last-column="8"] .dataviews-view-table tr th:nth-child(8) {
+  padding-inline-end: calc(16px * var(--bbpa-details));
 }
 
 /* The channel name is a button that fills its cell, with a chevron at the end. */
@@ -27,6 +106,8 @@
   align-items: center;
   gap: 8px;
   width: 100%;
+  /* Safari leaves the chevron out of the column width: a long name would end under it. */
+  min-width: max-content;
   min-height: 32px;
   margin: 0;
   padding: 0;
@@ -34,6 +115,10 @@
   background: transparent;
   font: inherit;
   text-align: start;
+}
+
+.bbpa-acquisition-explorer .bbpa-acquisition__channel-button.dataviews-title-field--clickable:not([aria-pressed="true"]):is(:hover, :focus) {
+  color: #1d2327;
 }
 
 .bbpa-acquisition__channel-button.dataviews-title-field--clickable:focus:not(:focus-visible) {
@@ -45,6 +130,7 @@
   box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--wp-admin-theme-color, #3858e9);
   border-radius: 2px;
 }
+
 
 .bbpa-acquisition__channel-chevron {
   flex-shrink: 0;
@@ -72,74 +158,103 @@
 }
 
 .bbpa-channel-details {
-  flex: 1 1 400px;
-  min-width: 0;
+  /* Its lines do not break again while it slides in. */
+  width: var(--bbpa-details-width, 100%);
+  outline: none;
 }
 
-.bbpa-channel-details__body.components-card__body,
-.bbpa-channel-details__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px 24px;
+.bbpa-channel-details:focus-visible {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color, #3858e9);
 }
 
 .bbpa-channel-details__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.bbpa-channel-details__kicker {
-  margin: 0 0 4px;
-  color: #757575;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  box-sizing: border-box;
+  min-height: 64px;
+  padding: 12px 12px 12px 24px;
 }
 
 .bbpa-channel-details__title {
   margin: 0;
-  font-size: 18px;
+  color: #1d2327;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.bbpa-channel-details__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 24px 24px;
+}
+
+.bbpa-channel-details-sheet .bbpa-channel-details__body {
+  padding: 4px 20px 24px;
 }
 
 .bbpa-channel-details__stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 16px;
   margin: 0;
 }
 
 .bbpa-channel-details__stats > div {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 4px;
-  background: #f6f7f7;
+  gap: 2px;
+  min-width: 0;
 }
 
 .bbpa-channel-details__stats dt {
-  color: #2c3338;
-  font-size: 12px;
+  color: var(--bbpa-text-muted);
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .bbpa-channel-details__stats dd {
   margin: 0;
-  font-size: 20px;
-  font-weight: 500;
+  color: #1d2327;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
+}
+
+/* Figures that come from the columns of the table: quieter than the two of the channel. */
+.bbpa-channel-details__stats .bbpa-channel-details__figure {
+  animation: bbpa-rise var(--bbpa-duration) var(--bbpa-ease) backwards;
+}
+
+.bbpa-channel-details__stats .bbpa-channel-details__figure dd {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bbpa-channel-details__figure .bbpa-report-table__share-bar {
+  display: none;
+}
+
+/* Aligned on the right in the column, under its label here. */
+.bbpa-channel-details__figure .bbpa-report-table__share-value {
+  min-width: 0;
+  text-align: start;
+}
+
+/* The sheet is drawn outside the admin app: same readable green as in the lists. */
+.bbpa-channel-details-sheet .bbpa-report-table__trend--positive {
+  color: #087a6b;
 }
 
 .bbpa-channel-details__section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .bbpa-channel-details__section .description {
@@ -148,6 +263,7 @@
 
 .bbpa-channel-details__subtitle {
   margin: 0;
+  color: #1d2327;
   font-size: 13px;
   font-weight: 600;
 }
@@ -155,7 +271,7 @@
 .bbpa-channel-details__sources {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -165,7 +281,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 12px;
+  gap: 6px 12px;
   margin: 0;
 }
 
@@ -196,31 +312,50 @@
 
 .bbpa-channel-details__source-bar {
   grid-column: 1 / -1;
-  height: 4px;
-  border-radius: 2px;
-  background: #f0f0f0;
+  height: 6px;
+  border-radius: 3px;
+  background: #e8ebf5;
   overflow: hidden;
 }
 
 .bbpa-channel-details__source-bar > span {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 3px;
   /* Same blue data color as the share bars of the report tables. */
   background: var(--color-3, #3858e9);
+  transform-origin: left center;
+  transition: width var(--bbpa-duration-morph) var(--bbpa-ease-in-out);
+  animation: bbpa-bar-grow var(--bbpa-duration-morph) var(--bbpa-ease-in-out) backwards;
+  animation-delay: calc(min(var(--bbpa-order, 0), 12) * 35ms);
+}
+
+.rtl .bbpa-channel-details__source-bar > span {
+  transform-origin: right center;
+}
+
+/* Sources on their way: the same lines, pale. */
+.bbpa-channel-details__sources--ghost li > span {
+  height: 10px;
+  border-radius: 5px;
+  background: #e4e7ef;
+  animation: bbpa-ghost-breath 1.4s ease-in-out calc(var(--bbpa-order, 0) * 70ms) infinite;
+}
+
+.bbpa-channel-details__sources--ghost li > span:last-child {
+  grid-column: 1 / -1;
+  height: 6px;
 }
 
 .bbpa-channel-details__note {
   margin: 0;
-  padding: 12px;
-  border-radius: 4px;
-  background: #f6f7f7;
   color: #2c3338;
   line-height: 1.5;
 }
 
 /* Blue like a link: more specific than the neutral color of the admin app buttons (globals.css). */
-.bbpa-admin-app .bbpa-acquisition-explorer .bbpa-channel-details .bbpa-channel-details__body .bbpa-channel-details__link.components-button.is-link {
+.bbpa-admin-app .bbpa-acquisition-explorer .bbpa-channel-details .bbpa-channel-details__section .bbpa-channel-details__link.components-button.is-link,
+.bbpa-channel-details-sheet .bbpa-channel-details__link.components-button.is-link {
   align-self: flex-start;
   gap: 6px;
   min-height: 36px;
@@ -231,7 +366,8 @@
   text-decoration: none;
 }
 
-.bbpa-admin-app .bbpa-acquisition-explorer .bbpa-channel-details .bbpa-channel-details__body .bbpa-channel-details__link.components-button.is-link:hover {
+.bbpa-admin-app .bbpa-acquisition-explorer .bbpa-channel-details .bbpa-channel-details__section .bbpa-channel-details__link.components-button.is-link:hover,
+.bbpa-channel-details-sheet .bbpa-channel-details__link.components-button.is-link:hover {
   color: var(--wp-admin-theme-color-darker-10, #183ad6);
 }
 
@@ -240,4 +376,18 @@
   width: 16px;
   height: 16px;
   fill: currentColor;
+}
+
+@media (max-width: 782px) {
+  .bbpa-channel-details-sheet .bbpa-channel-details__link.components-button.is-link {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bbpa-channel-details__stats .bbpa-channel-details__figure,
+  .bbpa-channel-details__source-bar > span,
+  .bbpa-channel-details__sources--ghost li > span {
+    animation: none;
+  }
 }

@@ -16,7 +16,7 @@
 
 .bbpa-report-dataview > .bbpa-brand-notice,
 .bbpa-report-dataview .dataviews-no-results .bbpa-brand-notice {
-  margin: 16px 24px;
+  margin: 16px var(--bbpa-card-inset);
   text-align: start;
 }
 
@@ -35,12 +35,6 @@
   gap: 4px;
 }
 
-.bbpa-report-dataview .bbpa-report-table__metric-header .dashicons {
-  width: 16px;
-  height: 16px;
-  font-size: 16px;
-}
-
 /* Long URLs and titles stay on one line in the label column. */
 .bbpa-report-dataview .bbpa-report-table__row-action.components-button.is-link {
   max-width: 100%;
@@ -49,7 +43,7 @@
 
 /* Pages card: tabs above the list, one card for every list. */
 .bbpa-pages-listings-card .bbpa-pages-tabs .components-tab-panel__tabs {
-  padding: 0 8px;
+  padding: 0 calc(var(--bbpa-card-inset) - 16px);
   border-bottom: 1px solid #f0f0f0;
 }
 
@@ -104,7 +98,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 12px 24px;
+  padding: 12px var(--bbpa-card-inset);
   border-top: 1px solid #f0f0f0;
   color: #757575;
   font-size: 12px;

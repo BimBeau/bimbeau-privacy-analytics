@@ -96,12 +96,11 @@ msgid "Dashboard"
 msgstr "Πίνακας ελέγχου"
 
 #: admin/admin.php src/admin/lib/adminConstants.js
-#: src/admin/panels/RealtimePanel.js
 msgid "Real-time"
 msgstr "Πραγματικός χρόνος"
 
-#: admin/admin.php src/admin/free-stubs/OverviewPanel.js
-#: src/admin/lib/adminConstants.js src/admin/panels/TopPagesListPanel.js
+#: admin/admin.php src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/free-stubs/OverviewPanel.js src/admin/lib/adminConstants.js
 msgid "Pages"
 msgstr "Σελίδες"
 
@@ -110,8 +109,8 @@ msgid "Acquisition"
 msgstr "Απόκτηση"
 
 #: admin/admin.php src/admin/components/ChannelDetails/index.js
+#: src/admin/components/GlobalSearch/useSearchResults.js
 #: src/admin/lib/adminConstants.js src/admin/widgets/OverviewKpis/index.js
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
 msgid "Referring sites"
 msgstr "Ιστότοποι παραπομπής"
 
@@ -120,13 +119,12 @@ msgid "Internal searches"
 msgstr "Εσωτερικές αναζητήσεις"
 
 #: admin/admin.php src/admin/lib/adminConstants.js
-#: src/admin/panels/SettingsPanel.js
+#: src/admin/lib/settingsIndex.js
 msgid "Geolocation"
 msgstr "Γεωεντοπισμός"
 
-#: admin/admin.php admin/dashboard-widget.php src/admin/AdminAppCore.js
-#: src/admin/components/GeoRankingList/index.js src/admin/lib/adminConstants.js
-#: src/admin/panels/GeoCountriesPanel.js src/admin/panels/VisitorsPanel.js
+#: admin/admin.php admin/dashboard-widget.php src/admin/lib/adminConstants.js
+#: src/admin/panels/GeoCountriesPanel.js
 #: src/admin/widgets/OverviewKpis/index.js
 #: src/admin/widgets/TimeseriesChart/index.js
 #: src/admin/widgets/VisitorsTableCard/index.js
@@ -137,8 +135,8 @@ msgstr "Επισκέπτες"
 msgid "Devices"
 msgstr "Συσκευές"
 
-#: admin/admin.php src/admin/lib/adminConstants.js
-#: src/admin/panels/SettingsPanel.js
+#: admin/admin.php src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/lib/adminConstants.js src/admin/panels/SettingsPanel.js
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
@@ -148,11 +146,44 @@ msgstr "Ρυθμίσεις"
 msgid "%s overview"
 msgstr "%s προβολή σελίδας"
 
+#. translators: Date format of the first and last day under a small chart, without the year. See https://www.php.net/manual/datetime.format.php
+#: admin/dashboard-widget.php
+msgid "M j"
+msgstr "j M"
+
+#. translators: 1: highest number of visitors in one day, 2: that day.
+#: admin/dashboard-widget.php
+#, php-format
+msgid "Visitors per day. Highest: %1$s, on %2$s."
+msgstr "Επισκέπτες ανά ημέρα. Μέγιστο: %1$s, στις %2$s."
+
+#: admin/dashboard-widget.php
+msgid "The same as the previous period"
+msgstr "Ίδιο με την προηγούμενη περίοδο"
+
+#. translators: %s: number, the whole is a percentage such as "70.1%".
+#: admin/dashboard-widget.php
+#, php-format
+msgid "%s%%"
+msgstr "%s%%"
+
+#: admin/dashboard-widget.php
+#, php-format
+msgid "<strong>%s more</strong> than the previous period"
+msgstr "<strong>%s περισσότεροι</strong> από την προηγούμενη περίοδο"
+
+#: admin/dashboard-widget.php
+#, php-format
+msgid "<strong>%s fewer</strong> than the previous period"
+msgstr "<strong>%s λιγότεροι</strong> από την προηγούμενη περίοδο"
+
 #. translators: 1: KPI label, 2: KPI value.
 #. translators: 1: Metric label, 2: Metric value.
 #. translators: 1: Row action label, 2: Row label.
+#. translators: 1: date of the previous period, 2: "214 page views".
 #: admin/dashboard-widget.php src/admin/components/HourlyHeatmap/index.js
 #: src/admin/components/ReportDataView/index.js
+#: src/admin/widgets/TimeseriesChart/index.js
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
@@ -561,24 +592,6 @@ msgstr "Απαιτούνται διαπιστευτήρια MaxMind για τη�
 msgid "Statistics"
 msgstr "Στατιστικά"
 
-#. translators: %s: active real-time visitor count.
-#: src/admin/AdminAppCore.js
-msgid "%s Visitor"
-msgid_plural "%s Visitors"
-msgstr[0] "%s επισκέπτης"
-msgstr[1] "%s επισκέπτες"
-
-#: src/admin/AdminAppCore.js
-msgid "Real-time visitors"
-msgstr "Επισκέπτες σε πραγματικό χρόνο"
-
-#. translators: %s: active real-time visitor count.
-#: src/admin/AdminAppCore.js
-msgid "%s visitor right now"
-msgid_plural "%s visitors right now"
-msgstr[0] "%s επισκέπτης αυτή τη στιγμή"
-msgstr[1] "%s επισκέπτες αυτή τη στιγμή"
-
 #: src/admin/AdminAppCore.js
 msgid "Initial configuration completed."
 msgstr "Η αρχική διαμόρφωση ολοκληρώθηκε."
@@ -602,10 +615,6 @@ msgstr "Γεωεντοπισμός"
 #: src/admin/AdminAppCore.js
 msgid "No panel available for this screen."
 msgstr "Δεν υπάρχει διαθέσιμος πίνακας για αυτήν την οθόνη."
-
-#: src/admin/AdminAppCore.js
-msgid "right now"
-msgstr "αυτή τη στιγμή"
 
 #: src/admin/AdminAppCore.js
 msgid "Complete the initial configuration"
@@ -733,6 +742,11 @@ msgstr "Δείκτες CMP"
 msgid "Legal caution: technical diagnostics do not establish legal consent."
 msgstr "Νομική προειδοποίηση: οι τεχνικοί διαγνωστικοί έλεγχοι δεν τεκμηριώνουν νομική συναίνεση."
 
+#: src/admin/components/BottomSheet/index.js
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Close"
+msgstr "Κλείσιμο"
+
 #: src/admin/components/ChannelDetails/index.js
 msgid "Search engines"
 msgstr "Μηχανές αναζήτησης"
@@ -782,14 +796,6 @@ msgid "Only the referring sites with the most visits are listed."
 msgstr "Εμφανίζονται μόνο οι ιστότοποι παραπομπής με τις περισσότερες επισκέψεις."
 
 #: src/admin/components/ChannelDetails/index.js
-msgid "Channel details"
-msgstr "Λεπτομέρειες καναλιού"
-
-#: src/admin/components/ChannelDetails/index.js
-msgid "Close channel details"
-msgstr "Κλείσιμο λεπτομερειών καναλιού"
-
-#: src/admin/components/ChannelDetails/index.js
 msgid "Difference"
 msgstr "Διαφορά"
 
@@ -802,6 +808,10 @@ msgstr "Προηγούμενη περίοδος: %1$s (%2$s)"
 #: src/admin/components/ChannelDetails/index.js
 msgid "No referring site is sent for these visits: address typed in, bookmark, or link opened from an app, a document or an email without UTM parameters."
 msgstr "Για αυτές τις επισκέψεις δεν μεταδίδεται ιστότοπος παραπομπής: πληκτρολογημένη διεύθυνση, σελιδοδείκτης ή σύνδεσμος από εφαρμογή, έγγραφο ή email χωρίς παραμέτρους UTM."
+
+#: src/admin/components/ChannelDetails/index.js
+msgid "Close channel details"
+msgstr "Κλείσιμο λεπτομερειών καναλιού"
 
 #: src/admin/components/CmpCheckCard/index.js
 msgid "Working"
@@ -826,60 +836,6 @@ msgstr "Δεν έχει ξεκινήσει"
 #: src/admin/components/CmpCheckCard/index.js
 msgid "Collecting data"
 msgstr "Συλλογή δεδομένων"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Your CMP blocks advanced stats until consent"
-msgstr "Το CMP σας αποκλείει τα προηγμένα στατιστικά μέχρι τη συναίνεση"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The advanced stats script stays blocked until the visitor accepts statistics cookies, then starts normally. Nothing to do."
-msgstr "Το script των προηγμένων στατιστικών παραμένει αποκλεισμένο μέχρι ο επισκέπτης να αποδεχτεί τα cookies στατιστικών και μετά ξεκινά κανονικά. Δεν χρειάζεται καμία ενέργεια."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats start before visitors give consent"
-msgstr "Τα προηγμένα στατιστικά ξεκινούν πριν οι επισκέπτες δώσουν συναίνεση"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "No CMP controls the advanced stats script: it runs from the first page, before any choice. Detailed data is then collected without consent."
-msgstr "Κανένα CMP δεν ελέγχει το script των προηγμένων στατιστικών: εκτελείται από την πρώτη σελίδα, πριν από οποιαδήποτε επιλογή. Τα αναλυτικά δεδομένα συλλέγονται τότε χωρίς συναίνεση."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats never start, even when visitors accept"
-msgstr "Τα προηγμένα στατιστικά δεν ξεκινούν ποτέ, ακόμη και όταν οι επισκέπτες αποδέχονται"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Your CMP blocks the advanced stats script but never releases it after consent: no advanced data was received over the last 7 days."
-msgstr "Το CMP σας αποκλείει το script των προηγμένων στατιστικών αλλά δεν το απελευθερώνει ποτέ μετά τη συναίνεση: δεν ελήφθησαν προηγμένα δεδομένα τις τελευταίες 7 ημέρες."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The advanced stats script is missing from your pages"
-msgstr "Το script των προηγμένων στατιστικών λείπει από τις σελίδες σας"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it."
-msgstr "Τα προηγμένα στατιστικά είναι ενεργοποιημένα, αλλά η ετικέτα του script δεν υπάρχει πουθενά στο HTML της αρχικής σελίδας και δεν βρέθηκε CMP που θα μπορούσε να την κρατά. Ένα πρόσθετο προσωρινής αποθήκευσης ή βελτιστοποίησης την αφαιρεί."
-
-#. translators: %s: share of page views, for example 61%.
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Advanced stats are enabled, but the script tag was missing from %s of page views. A cache, optimization or consent plugin removes it instead of holding it until consent."
-msgstr "Τα προηγμένα στατιστικά είναι ενεργοποιημένα, αλλά η ετικέτα του script έλειπε στο %s των προβολών σελίδας. Ένα πρόσθετο προσωρινής αποθήκευσης, βελτιστοποίησης ή συναίνεσης την αφαιρεί αντί να την κρατά μέχρι τη συναίνεση."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Save the settings to start the check"
-msgstr "Αποθηκεύστε τις ρυθμίσεις για να ξεκινήσει ο έλεγχος"
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The check starts once advanced stats are enabled and saved."
-msgstr "Ο έλεγχος ξεκινά μόλις τα προηγμένα στατιστικά ενεργοποιηθούν και αποθηκευτούν."
-
-#: src/admin/components/CmpCheckCard/index.js
-msgid "Not enough visits yet"
-msgstr "Δεν υπάρχουν αρκετές επισκέψεις ακόμη"
-
-#. translators: 1: minimum number of page views, 2: page views counted so far.
-#: src/admin/components/CmpCheckCard/index.js
-msgid "The check needs at least %1$s page views over the last 7 days. %2$s counted so far."
-msgstr "Ο έλεγχος χρειάζεται τουλάχιστον %1$s προβολές σελίδας τις τελευταίες 7 ημέρες. Μετρήθηκαν %2$s μέχρι τώρα."
 
 #. translators: %s: list of CMP names.
 #: src/admin/components/CmpCheckCard/index.js
@@ -1029,7 +985,7 @@ msgstr "%1$s: %2$s προβολές σελίδας, %3$s αποκλεισμέν�
 msgid "The CMP check could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση του ελέγχου CMP."
 
-#: src/admin/components/CmpCheckCard/index.js
+#: src/admin/components/CmpCheckCard/index.js src/admin/lib/settingsIndex.js
 msgid "CMP check"
 msgstr "Έλεγχος CMP"
 
@@ -1067,6 +1023,60 @@ msgstr "Η αρχική σελίδα ελέγχθηκε στις %s."
 msgid "Check again"
 msgstr "Έλεγχος ξανά"
 
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Your CMP blocks advanced stats until consent"
+msgstr "Το CMP σας αποκλείει τα προηγμένα στατιστικά μέχρι τη συναίνεση"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The advanced stats script stays blocked until the visitor accepts statistics cookies, then starts normally. Nothing to do."
+msgstr "Το script των προηγμένων στατιστικών παραμένει αποκλεισμένο μέχρι ο επισκέπτης να αποδεχτεί τα cookies στατιστικών και μετά ξεκινά κανονικά. Δεν χρειάζεται καμία ενέργεια."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats start before visitors give consent"
+msgstr "Τα προηγμένα στατιστικά ξεκινούν πριν οι επισκέπτες δώσουν συναίνεση"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "No CMP controls the advanced stats script: it runs from the first page, before any choice. Detailed data is then collected without consent."
+msgstr "Κανένα CMP δεν ελέγχει το script των προηγμένων στατιστικών: εκτελείται από την πρώτη σελίδα, πριν από οποιαδήποτε επιλογή. Τα αναλυτικά δεδομένα συλλέγονται τότε χωρίς συναίνεση."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats never start, even when visitors accept"
+msgstr "Τα προηγμένα στατιστικά δεν ξεκινούν ποτέ, ακόμη και όταν οι επισκέπτες αποδέχονται"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Your CMP blocks the advanced stats script but never releases it after consent: no advanced data was received over the last 7 days."
+msgstr "Το CMP σας αποκλείει το script των προηγμένων στατιστικών αλλά δεν το απελευθερώνει ποτέ μετά τη συναίνεση: δεν ελήφθησαν προηγμένα δεδομένα τις τελευταίες 7 ημέρες."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The advanced stats script is missing from your pages"
+msgstr "Το script των προηγμένων στατιστικών λείπει από τις σελίδες σας"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats are enabled, but the script tag is nowhere in the home page HTML and no CMP was found that could be holding it. A cache or optimization plugin is removing it."
+msgstr "Τα προηγμένα στατιστικά είναι ενεργοποιημένα, αλλά η ετικέτα του script δεν υπάρχει πουθενά στο HTML της αρχικής σελίδας και δεν βρέθηκε CMP που θα μπορούσε να την κρατά. Ένα πρόσθετο προσωρινής αποθήκευσης ή βελτιστοποίησης την αφαιρεί."
+
+#. translators: %s: share of page views, for example 61%.
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Advanced stats are enabled, but the script tag was missing from %s of page views. A cache, optimization or consent plugin removes it instead of holding it until consent."
+msgstr "Τα προηγμένα στατιστικά είναι ενεργοποιημένα, αλλά η ετικέτα του script έλειπε στο %s των προβολών σελίδας. Ένα πρόσθετο προσωρινής αποθήκευσης, βελτιστοποίησης ή συναίνεσης την αφαιρεί αντί να την κρατά μέχρι τη συναίνεση."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Save the settings to start the check"
+msgstr "Αποθηκεύστε τις ρυθμίσεις για να ξεκινήσει ο έλεγχος"
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The check starts once advanced stats are enabled and saved."
+msgstr "Ο έλεγχος ξεκινά μόλις τα προηγμένα στατιστικά ενεργοποιηθούν και αποθηκευτούν."
+
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "Not enough visits yet"
+msgstr "Δεν υπάρχουν αρκετές επισκέψεις ακόμη"
+
+#. translators: 1: minimum number of page views, 2: page views counted so far.
+#: src/admin/components/CmpCheckCard/verdict.js
+msgid "The check needs at least %1$s page views over the last 7 days. %2$s counted so far."
+msgstr "Ο έλεγχος χρειάζεται τουλάχιστον %1$s προβολές σελίδας τις τελευταίες 7 ημέρες. Μετρήθηκαν %2$s μέχρι τώρα."
+
 #: src/admin/components/CmpCheckNotice/index.js
 msgid "Advanced stats run before visitors give consent. Block the script in your CMP or turn off advanced stats."
 msgstr "Τα προηγμένα στατιστικά εκτελούνται πριν οι επισκέπτες δώσουν συναίνεση. Αποκλείστε το script στο CMP σας ή απενεργοποιήστε τα προηγμένα στατιστικά."
@@ -1080,6 +1090,7 @@ msgid "The advanced stats script is missing from most pages: advanced stats are 
 msgstr "Το script των προηγμένων στατιστικών λείπει από τις περισσότερες σελίδες: τα προηγμένα στατιστικά είναι ελλιπή."
 
 #: src/admin/components/CmpCheckNotice/index.js
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
 msgid "Open the CMP check"
 msgstr "Άνοιγμα του ελέγχου CMP"
 
@@ -1091,8 +1102,15 @@ msgstr "Υπενθύμιση συμμόρφωσης συναίνεσης"
 msgid "BimBeau Privacy Analytics provides technical diagnostics only. Your CMP remains the source of truth for consent workflows."
 msgstr "Το BimBeau Privacy Analytics παρέχει μόνο τεχνικούς διαγνωστικούς ελέγχους. Το CMP σας παραμένει η πηγή αλήθειας για τις ροές συναίνεσης."
 
+#. translators: %s: number of countries.
+#: src/admin/components/CountryMap/index.js
+msgid "%s country"
+msgid_plural "%s countries"
+msgstr[0] "%s χώρα"
+msgstr[1] "%s χώρες"
+
 #: src/admin/components/DataState/index.js
-#: src/admin/widgets/OverviewKpis/index.js
+#: src/admin/components/ListDataViews/index.js
 msgid "Loading…"
 msgstr "Φόρτωση…"
 
@@ -1116,6 +1134,12 @@ msgstr "Εισαγάγετε τα διαπιστευτήρια MaxMind"
 msgid "Traffic data is pending"
 msgstr "Τα δεδομένα κίνησης εκκρεμούν"
 
+#. translators: %s: share of total visitors.
+#: src/admin/components/GeoRankingList/GeoMapSummary.js
+#: src/admin/components/WorldMap/index.js
+msgid "%s of total visitors"
+msgstr "%s των συνολικών επισκέψεων"
+
 #: src/admin/components/GeoRankingList/GeoMapSummary.js
 #: src/admin/panels/RealtimePanel.js
 msgid "Visitor"
@@ -1123,10 +1147,91 @@ msgid_plural "Visitors"
 msgstr[0] "Επισκέπτης"
 msgstr[1] "Επισκέπτες"
 
-#: src/admin/components/GeoRankingList/index.js
-#: src/admin/panels/SettingsPanel.js
-msgid "Location"
-msgstr "Τοποθεσία"
+#: src/admin/components/GeoRankingList/GeoMapSummary.js
+msgid "Whole world"
+msgstr "Όλος ο κόσμος"
+
+#: src/admin/components/GlobalSearch/index.js
+#: src/admin/components/GlobalSearch/SearchDialog.js
+#: src/admin/components/ReportDataView/index.js
+#: src/admin/lib/dataviewsTranslations.js
+#: src/admin/widgets/ReferrerSourcesTableCard/index.js
+msgid "Search"
+msgstr "Αναζήτηση"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Search all of WordPress"
+msgstr "Αναζήτηση σε όλο το WordPress"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Page, site, place, report"
+msgstr "Σελίδα, ιστότοπος, τοποθεσία, αναφορά"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Esc"
+msgstr "Esc"
+
+#: src/admin/components/GlobalSearch/SearchDialog.js
+#: src/admin/panels/SearchTermsPanel.js
+msgid "Results"
+msgstr "Αποτελέσματα"
+
+#. translators: %s: words typed in the search field.
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "Nothing for “%s” in this period"
+msgstr "Τίποτα για «%s» σε αυτήν την περίοδο"
+
+#. translators: %s: number of results.
+#: src/admin/components/GlobalSearch/SearchDialog.js
+msgid "%s result"
+msgid_plural "%s results"
+msgstr[0] "%s αποτέλεσμα"
+msgstr[1] "%s αποτελέσματα"
+
+#. translators: %s: page views count.
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+#: src/admin/widgets/DeviceSplit/index.js
+#: src/admin/widgets/TimeseriesChart/index.js
+msgid "%s page view"
+msgid_plural "%s page views"
+msgstr[0] "%s προβολή σελίδας"
+msgstr[1] "%s προβολές σελίδας"
+
+#. translators: %s: number of visits.
+#: src/admin/components/GlobalSearch/useSearchResults.js
+msgid "%s visit"
+msgid_plural "%s visits"
+msgstr[0] "%s επίσκεψη"
+msgstr[1] "%s επισκέψεις"
+
+#. translators: %s: number of visitors.
+#. translators: %s: visitors count.
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/widgets/TimeseriesChart/index.js
+msgid "%s visitor"
+msgid_plural "%s visitors"
+msgstr[0] "%s επισκέπτης"
+msgstr[1] "%s επισκέπτες"
+
+#: src/admin/components/GlobalSearch/useSearchResults.js
+msgid "Reports"
+msgstr "Αναφορές"
+
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/panels/GeoCountriesPanel.js
+msgid "Countries"
+msgstr "Χώρες"
+
+#: src/admin/components/GlobalSearch/useSearchResults.js
+#: src/admin/panels/SearchTermsPanel.js
+msgid "Search terms"
+msgstr "Όροι αναζήτησης"
+
+#. translators: %s: name of the metric or setting explained by the help bubble.
+#: src/admin/components/HelpTip/index.js
+msgid "Help: %s"
+msgstr "Βοήθεια: %s"
 
 #: src/admin/components/HourlyHeatmap/index.js
 msgid "No hourly details available for this page."
@@ -1136,10 +1241,51 @@ msgstr "Δεν υπάρχουν διαθέσιμες ωριαίες λεπτομ
 msgid "Hourly activity heatmap by day and hour"
 msgstr "Καθολικός ωριαίος heatmap ανά ημέρα και ώρα"
 
+#: src/admin/components/HourlyHeatmap/index.js
+msgid "Total"
+msgstr "Σύνολο"
+
 #. translators: 1: weekday name, 2: hour such as 13:00, 3: metric label and value such as "Page views: 47".
 #: src/admin/components/HourlyHeatmap/index.js
 msgid "Busiest slot: %1$s, %2$s (%3$s)"
 msgstr "Πιο πολυσύχναστο διάστημα: %1$s, %2$s (%3$s)"
+
+#: src/admin/components/KpiBand/index.js
+msgid "Loading KPIs…"
+msgstr "Φόρτωση KPI…"
+
+#. translators: %s: Searched text.
+#: src/admin/components/ListDataViews/index.js
+msgid "Nothing for “%s”"
+msgstr "Τίποτα για «%s»"
+
+#: src/admin/components/ListDataViews/index.js
+msgid "Nothing with these filters"
+msgstr "Τίποτα με αυτά τα φίλτρα"
+
+#: src/admin/components/ListDataViews/index.js
+msgid "Clear the filters"
+msgstr "Εκκαθάριση φίλτρων"
+
+#: src/admin/components/ListDataViews/index.js
+#: src/admin/components/SettingsScreen/index.js
+msgid "Clear the search"
+msgstr "Καθαρισμός αναζήτησης"
+
+#. translators: %s: active real-time visitor count.
+#: src/admin/components/LiveCounter/index.js
+msgid "%s visitor right now"
+msgid_plural "%s visitors right now"
+msgstr[0] "%s επισκέπτης αυτή τη στιγμή"
+msgstr[1] "%s επισκέπτες αυτή τη στιγμή"
+
+#: src/admin/components/LiveCounter/index.js
+msgid "Real-time visitors"
+msgstr "Επισκέπτες σε πραγματικό χρόνο"
+
+#: src/admin/components/LiveCounter/index.js
+msgid "right now"
+msgstr "αυτή τη στιγμή"
 
 #: src/admin/components/MetricTrend/index.js
 msgid "New"
@@ -1216,7 +1362,7 @@ msgstr "Τελευταία δραστηριότητα"
 #: src/admin/components/ReferrerLabel/index.js
 #: src/admin/components/VisitorsDataView/index.js
 #: src/admin/free-stubs/OverviewPanel.js src/admin/lib/channelLabels.js
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
+#: src/admin/lib/referrerSources.js
 msgid "Direct"
 msgstr "Άμεση πρόσβαση"
 
@@ -1250,16 +1396,6 @@ msgstr "Άνοιγμα γραμμής"
 msgid "Open"
 msgstr "Άνοιγμα"
 
-#. translators: %s: Day of the previous period.
-#: src/admin/components/ReportDataView/index.js
-msgid "Change compared with %s."
-msgstr "Μεταβολή σε σχέση με %s."
-
-#. translators: 1: First day of the previous period, 2: Last day of the previous period.
-#: src/admin/components/ReportDataView/index.js
-msgid "Change compared with the period from %1$s to %2$s."
-msgstr "Μεταβολή σε σχέση με την περίοδο από %1$s έως %2$s."
-
 #. translators: 1: Smallest value of the main metric in the previous period, 2: Name of the main metric column.
 #: src/admin/components/ReportDataView/index.js
 msgid "Rows compared with fewer than %1$s %2$s are not ranked here."
@@ -1279,54 +1415,109 @@ msgstr "Κατάταξη στις πρώτες %1$s γραμμές κατά %2$s
 msgid "View all"
 msgstr "Προβολή όλων"
 
-#: src/admin/components/ReportDataView/index.js
-#: src/admin/lib/dataviewsTranslations.js
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
-msgid "Search"
-msgstr "Αναζήτηση"
+#: src/admin/components/SeriesChart/SeriesLegend.js
+msgid "Curves shown"
+msgstr "Εμφανιζόμενες καμπύλες"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Unable to save this choice. Please try again."
-msgstr "Δεν είναι δυνατή η αποθήκευση αυτής της επιλογής. Δοκιμάστε ξανά."
+#: src/admin/components/SettingsScreen/index.js
+msgid "Find a setting"
+msgstr "Αναζήτηση ρύθμισης"
+
+#. translators: %s: number of settings found by the search.
+#: src/admin/components/SettingsScreen/index.js
+msgid "%s setting found"
+msgid_plural "%s settings found"
+msgstr[0] "Βρέθηκε %s ρύθμιση"
+msgstr[1] "Βρέθηκαν %s ρυθμίσεις"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "No setting found"
+msgstr "Δεν βρέθηκε ρύθμιση"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "Settings sections"
+msgstr "Ενότητες ρυθμίσεων"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "Settings section"
+msgstr "Ενότητα ρυθμίσεων"
+
+#: src/admin/components/SettingsScreen/index.js
+msgid "Try another word: the search reads the name and the explanation of every setting."
+msgstr "Δοκιμάστε άλλη λέξη: η αναζήτηση διαβάζει το όνομα και την επεξήγηση κάθε ρύθμισης."
+
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
+msgid "Advanced stats require consent: your site needs a consent banner (CMP)."
+msgstr "Τα προηγμένα στατιστικά απαιτούν συναίνεση: ο ιστότοπός σας χρειάζεται banner συναίνεσης (CMP)."
+
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
+msgid "No consent banner is needed for these statistics: only essential stats run."
+msgstr "Δεν χρειάζεται banner συναίνεσης για αυτά τα στατιστικά: λειτουργούν μόνο τα βασικά στατιστικά."
+
+#: src/admin/components/SettingsScreen/PrivacyAnswer.js
+msgid "This is about BimBeau Privacy Analytics only, and is not legal advice: requirements also depend on your country and on the other tools of your site."
+msgstr "Αυτό αφορά μόνο το BimBeau Privacy Analytics και δεν αποτελεί νομική συμβουλή: οι απαιτήσεις εξαρτώνται επίσης από τη χώρα σας και από τα άλλα εργαλεία του ιστότοπού σας."
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Role access"
+msgstr "Πρόσβαση ρόλων"
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+#: src/admin/panels/TopPagesListPanel.js
+msgid "Role"
+msgstr "Ρόλος"
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+msgid "Always allowed: administrators manage the plugin."
+msgstr "Πάντα επιτρέπεται: οι διαχειριστές διαχειρίζονται το πρόσθετο."
+
+#: src/admin/components/SettingsScreen/RoleAccessTable.js
+msgid "Only administrators can change who opens the Account page."
+msgstr "Μόνο οι διαχειριστές μπορούν να αλλάξουν ποιος ανοίγει τη σελίδα «Λογαριασμός»."
+
+#. translators: %s: number of settings changed since the last save.
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "%s unsaved change"
+msgid_plural "%s unsaved changes"
+msgstr[0] "%s μη αποθηκευμένη αλλαγή"
+msgstr[1] "%s μη αποθηκευμένες αλλαγές"
+
+#. translators: %s: time of the last save, for example 14:05.
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Saved at %s"
+msgstr "Αποθηκεύτηκε στις %s"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Save"
+msgstr "Αποθήκευση"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Saving…"
+msgstr "Αποθήκευση…"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Saved"
+msgstr "Αποθηκεύτηκε"
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Settings saved."
+msgstr "Οι ρυθμίσεις αποθηκεύτηκαν."
+
+#: src/admin/components/SettingsScreen/SaveButton.js
+msgid "Save settings"
+msgstr "Αποθήκευση ρυθμίσεων"
 
 #: src/admin/components/SetupWizard/index.js
 msgid "The GeoIP database could not be validated after download."
 msgstr "Δεν ήταν δυνατή η επικύρωση της βάσης δεδομένων GeoIP μετά τη λήψη."
 
 #: src/admin/components/SetupWizard/index.js
-msgid "Unable to download the GeoIP database. Please try again."
-msgstr "Δεν είναι δυνατή η λήψη της βάσης δεδομένων GeoIP. Δοκιμάστε ξανά."
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Unable to finish configuration. Please try again."
-msgstr "Δεν είναι δυνατή η ολοκλήρωση της διαμόρφωσης. Δοκιμάστε ξανά."
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Configure analytics tracking"
-msgstr "Διαμόρφωση παρακολούθησης αναλυτικών στοιχείων"
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Install the local GeoIP database"
-msgstr "Εγκαταστήστε την τοπική βάση δεδομένων GeoIP"
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Display referrer favicons"
-msgstr "Εμφάνιση favicon παραπομπής"
-
-#: src/admin/components/SetupWizard/index.js
-msgid "Your configuration is ready"
-msgstr "Η διαμόρφωσή σας είναι έτοιμη"
-
-#. translators: 1: current step number, 2: number of steps.
-#: src/admin/components/SetupWizard/index.js
-msgid "Step %1$d of %2$d"
-msgstr "Βήμα %1$d από %2$d"
-
-#: src/admin/components/SetupWizard/index.js
 msgid "BimBeau Privacy Analytics stores analytics data in your WordPress installation. Optional external features remain inactive until you explicitly enable them."
 msgstr "Το BimBeau Privacy Analytics αποθηκεύει δεδομένα αναλυτικών στοιχείων στην εγκατάσταση του WordPress. Οι προαιρετικές εξωτερικές λειτουργίες παραμένουν ανενεργές μέχρι να τις ενεργοποιήσετε ρητά."
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Enable advanced statistics"
 msgstr "Ενεργοποίηση σύνθετων στατιστικών"
 
@@ -1363,14 +1554,75 @@ msgid "This feature is visual only and can be disabled later."
 msgstr "Αυτή η δυνατότητα είναι μόνο οπτική και μπορεί να απενεργοποιηθεί αργότερα."
 
 #: src/admin/components/SetupWizard/index.js
+msgid "Continue without geolocation?"
+msgstr "Συνέχεια χωρίς γεωγραφική τοποθεσία;"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors."
+msgstr "Χωρίς τοπική βάση δεδομένων GeoIP, το BimBeau Privacy Analytics δεν θα μπορεί να προσδιορίσει τη γεωγραφική προέλευση των επισκεπτών."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available."
+msgstr "Οι προβολές σελίδων, οι επισκέψεις και οι πηγές επισκεψιμότητας θα συνεχίσουν να μετρώνται, αλλά οι πληροφορίες χώρας, περιοχής και πόλης δεν θα είναι διαθέσιμες."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "You can download the GeoIP database later from the geolocation settings."
+msgstr "Μπορείτε να κάνετε λήψη της βάσης δεδομένων GeoIP αργότερα από τις ρυθμίσεις γεωγραφικής τοποθεσίας."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Continue without geolocation"
+msgstr "Συνεχίστε χωρίς γεωγραφική θέση"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Return to the download"
+msgstr "Επιστρέψτε στη λήψη"
+
+#: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Unable to save this choice. Please try again."
+msgstr "Δεν είναι δυνατή η αποθήκευση αυτής της επιλογής. Δοκιμάστε ξανά."
+
+#: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Unable to download the GeoIP database. Please try again."
+msgstr "Δεν είναι δυνατή η λήψη της βάσης δεδομένων GeoIP. Δοκιμάστε ξανά."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Unable to finish configuration. Please try again."
+msgstr "Δεν είναι δυνατή η ολοκλήρωση της διαμόρφωσης. Δοκιμάστε ξανά."
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Configure analytics tracking"
+msgstr "Διαμόρφωση παρακολούθησης αναλυτικών στοιχείων"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Install the local GeoIP database"
+msgstr "Εγκαταστήστε την τοπική βάση δεδομένων GeoIP"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Display referrer favicons"
+msgstr "Εμφάνιση favicon παραπομπής"
+
+#: src/admin/components/SetupWizard/index.js
+msgid "Your configuration is ready"
+msgstr "Η διαμόρφωσή σας είναι έτοιμη"
+
+#. translators: 1: current step number, 2: number of steps.
+#: src/admin/components/SetupWizard/index.js
+msgid "Step %1$d of %2$d"
+msgstr "Βήμα %1$d από %2$d"
+
+#: src/admin/components/SetupWizard/index.js
 msgid "Advanced statistics:"
 msgstr "Προηγμένα στατιστικά στοιχεία:"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Enabled"
 msgstr "Ενεργοποιημένο"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Disabled"
 msgstr "Απενεργοποιημένο"
 
@@ -1379,10 +1631,12 @@ msgid "Local GeoIP database:"
 msgstr "Τοπική βάση δεδομένων GeoIP:"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Installed"
 msgstr "Εγκατεστημένο"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Not installed"
 msgstr "Δεν έχει εγκατασταθεί"
 
@@ -1416,6 +1670,7 @@ msgid "Download the GeoIP database and continue"
 msgstr "Κατεβάστε τη βάση δεδομένων GeoIP και συνεχίστε"
 
 #: src/admin/components/SetupWizard/index.js
+#: src/admin/components/SetupWizard/SetupChecklist.js
 msgid "Continue without local geolocation"
 msgstr "Συνεχίστε χωρίς τοπική γεωγραφική θέση"
 
@@ -1435,29 +1690,76 @@ msgstr "Ολοκληρώστε τη διαμόρφωση"
 msgid "Finish later"
 msgstr "Τελειώστε αργότερα"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Continue without geolocation?"
-msgstr "Συνέχεια χωρίς γεωγραφική τοποθεσία;"
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Count page views"
+msgstr "Μέτρηση προβολών σελίδας"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Without a local GeoIP database, BimBeau Privacy Analytics will not be able to determine the geographic origin of visitors."
-msgstr "Χωρίς τοπική βάση δεδομένων GeoIP, το BimBeau Privacy Analytics δεν θα μπορεί να προσδιορίσει τη γεωγραφική προέλευση των επισκεπτών."
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Already active, no consent required"
+msgstr "Ήδη ενεργό, δεν απαιτείται συναίνεση"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Page views, visits, and traffic sources will continue to be measured, but country, region, and city information will not be available."
-msgstr "Οι προβολές σελίδων, οι επισκέψεις και οι πηγές επισκεψιμότητας θα συνεχίσουν να μετρώνται, αλλά οι πληροφορίες χώρας, περιοχής και πόλης δεν θα είναι διαθέσιμες."
+#: src/admin/components/SetupWizard/SetupChecklist.js
+#: src/admin/panels/SettingsPanel.js
+msgid "Advanced stats"
+msgstr "Προηγμένα στατιστικά"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "You can download the GeoIP database later from the geolocation settings."
-msgstr "Μπορείτε να κάνετε λήψη της βάσης δεδομένων GeoIP αργότερα από τις ρυθμίσεις γεωγραφικής τοποθεσίας."
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Visit path and time spent, after consent"
+msgstr "Διαδρομή επίσκεψης και χρόνος παραμονής, μετά τη συναίνεση"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Continue without geolocation"
-msgstr "Συνεχίστε χωρίς γεωγραφική θέση"
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Keep essential statistics only"
+msgstr "Διατήρηση μόνο των βασικών στατιστικών"
 
-#: src/admin/components/SetupWizard/index.js
-msgid "Return to the download"
-msgstr "Επιστρέψτε στη λήψη"
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Visitor map"
+msgstr "Χάρτης επισκεπτών"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Visitor countries, from a database kept on your server"
+msgstr "Χώρες των επισκεπτών, από βάση δεδομένων στον διακομιστή σας"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Download the GeoIP database"
+msgstr "Λήψη της βάσης δεδομένων GeoIP"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Referring site icons"
+msgstr "Ιστότοποι παραπομπής"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Icons kept on your server"
+msgstr "Εικονίδια που φυλάσσονται στον διακομιστή σας"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Show the icons"
+msgstr "Εμφάνιση των εικονιδίων"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Continue without the icons"
+msgstr "Συνέχεια χωρίς τα εικονίδια"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Everything is ready"
+msgstr "Όλα είναι έτοιμα"
+
+#. translators: 1: number of settled points, 2: number of points.
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "%1$d of %2$d"
+msgstr "%1$d από %2$d"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Finish the setup"
+msgstr "Ολοκλήρωση της διαμόρφωσης"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Open the assistant"
+msgstr "Άνοιγμα του βοηθού"
+
+#: src/admin/components/SetupWizard/SetupChecklist.js
+msgid "Hide this list. The assistant stays available in the settings."
+msgstr "Απόκρυψη αυτής της λίστας. Ο βοηθός παραμένει διαθέσιμος στις ρυθμίσεις."
 
 #: src/admin/components/VisitorsDataView/index.js
 #: src/admin/lib/locationLabel.js src/admin/panels/RealtimePanel.js
@@ -1583,6 +1885,11 @@ msgstr[1] "%s πόλεις"
 msgid "%1$s: %2$s visits"
 msgstr "%1$s: %2$s επισκέψεις"
 
+#. translators: 1: location label, 2: visit count.
+#: src/admin/components/WorldMap/index.js
+msgid "%1$s: %2$s visits (approximate country area)"
+msgstr "%1$s: %2$s επισκέψεις (κατά προσέγγιση περιοχή χώρας)"
+
 #: src/admin/components/WorldMap/index.js
 msgid "Zoom in map"
 msgstr "Μεγέθυνση χάρτη"
@@ -1595,14 +1902,13 @@ msgstr "Σμίκρυνση χάρτη"
 msgid "Reset map zoom"
 msgstr "Επαναφορά μεγέθυνσης χάρτη"
 
-#. translators: 1: location label, 2: visit count.
-#: src/admin/components/WorldMap/index.js
-msgid "%1$s: %2$s visits (approximate country area)"
-msgstr "%1$s: %2$s επισκέψεις (κατά προσέγγιση περιοχή χώρας)"
-
 #: src/admin/components/WorldMap/index.js
 msgid "City data is available for the selected period, but none of the cities have usable coordinates yet."
 msgstr "Τα δεδομένα πόλεων είναι διαθέσιμα για την επιλεγμένη περίοδο, αλλά καμία πόλη δεν έχει ακόμη χρησιμοποιήσιμες συντεταγμένες."
+
+#: src/admin/components/WorldMap/index.js
+msgid "World map"
+msgstr "Παγκόσμιος χάρτης"
 
 #: src/admin/components/WorldMap/index.js
 msgid "No geolocated visits are available. Check your geolocation settings to start collecting city data."
@@ -1617,10 +1923,9 @@ msgstr "Δεν υπάρχουν διαθέσιμες γεωεντοπισμέν�
 msgid "%s visitors"
 msgstr "%s επισκέπτες"
 
-#. translators: %s: share of total visitors.
 #: src/admin/components/WorldMap/index.js
-msgid "%s of total visitors"
-msgstr "%s των συνολικών επισκέψεων"
+msgid "No visitors"
+msgstr "Κανένας επισκέπτης"
 
 #. translators: %s: visit count.
 #: src/admin/components/WorldMap/index.js
@@ -1628,12 +1933,12 @@ msgid "%s visits"
 msgstr "%s επισκέψεις"
 
 #: src/admin/components/WorldMap/index.js
-msgid "World map"
-msgstr "Παγκόσμιος χάρτης"
-
-#: src/admin/components/WorldMap/index.js
 msgid "Loading world map"
 msgstr "Φόρτωση παγκόσμιου χάρτη"
+
+#: src/admin/components/WorldMap/index.js
+msgid "This country is too small to be drawn on this map."
+msgstr "Αυτή η χώρα είναι πολύ μικρή για να σχεδιαστεί σε αυτόν τον χάρτη."
 
 #: src/admin/components/WorldMap/index.js
 #: src/admin/lib/dataviewsTranslations.js
@@ -1648,6 +1953,14 @@ msgstr "Χειριστήρια μεγέθυνσης χάρτη"
 msgid "Map legend"
 msgstr "Υπόμνημα χάρτη"
 
+#: src/admin/free-stubs/OverviewPanel.js
+msgid "Top referrers"
+msgstr "Κορυφαίοι παραπέμπτες"
+
+#: src/admin/free-stubs/OverviewPanel.js
+msgid "No referrers available."
+msgstr "Δεν υπάρχουν διαθέσιμοι παραπέμπτες."
+
 #: src/admin/free-stubs/OverviewPanel.js src/admin/panels/TopPagesListPanel.js
 msgid "Url"
 msgstr "URL"
@@ -1661,16 +1974,8 @@ msgid "No popular pages available."
 msgstr "Δεν υπάρχουν διαθέσιμες δημοφιλείς σελίδες."
 
 #: src/admin/free-stubs/OverviewPanel.js
-msgid "Top referrers"
-msgstr "Κορυφαίοι παραπέμπτες"
-
-#: src/admin/free-stubs/OverviewPanel.js
-msgid "No referrers available."
-msgstr "Δεν υπάρχουν διαθέσιμοι παραπέμπτες."
-
-#: src/admin/free-stubs/OverviewPanel.js
-msgid "Hourly heatmap global"
-msgstr "Καθολικός ωριαίος heatmap"
+msgid "Page views by day and hour"
+msgstr "Προβολές σελίδας ανά ημέρα και ώρα"
 
 #: src/admin/free-stubs/OverviewPanel.js
 msgid "Global hourly heatmap by day and hour"
@@ -2186,6 +2491,247 @@ msgstr "Αρχική σελίδα"
 msgid "Unknown page"
 msgstr "Άγνωστη σελίδα"
 
+#. translators: %s: acquisition channel, such as Paid search.
+#: src/admin/lib/referrerSources.js
+msgid "%s (site not shared)"
+msgstr "%s (ο ιστότοπος δεν μεταδόθηκε)"
+
+#: src/admin/lib/settingsIndex.js
+msgid "General"
+msgstr "Γενικά"
+
+#: src/admin/lib/settingsIndex.js
+msgid "Tracking & privacy"
+msgstr "Παρακολούθηση και απόρρητο"
+
+#: src/admin/lib/settingsIndex.js
+msgid "Maintenance"
+msgstr "Συντήρηση"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Account"
+msgstr "Λογαριασμός"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Display referring site favicons"
+msgstr "Εμφάνιση favicon παραπομπής"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "When disabled, a local generic icon is displayed and no referrer domain is contacted for favicons."
+msgstr "Όταν είναι απενεργοποιημένο, εμφανίζεται ένα τοπικό γενικό εικονίδιο και δεν γίνεται επικοινωνία με τον τομέα παραπομπής για τα favicon."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Configuration assistant"
+msgstr "Βοηθός διαμόρφωσης"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Restart the assistant from the first step to review the plugin's main settings. Your current settings are preserved and can be changed during the different steps."
+msgstr "Επανεκκινήστε τον βοηθό από το πρώτο βήμα για να ελέγξετε τις κύριες ρυθμίσεις του πρόσθετου. Οι τρέχουσες ρυθμίσεις σας διατηρούνται και μπορούν να αλλάξουν στα διάφορα βήματα."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Enable advanced stats after consent"
+msgstr "Ενεργοποίηση προηγμένων στατιστικών μετά τη συναίνεση"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Your CMP must block it until Statistics / Analytics consent is given."
+msgstr "Το CMP σας πρέπει να το αποκλείει μέχρι να δοθεί συναίνεση για Στατιστικά / Αναλυτικά."
+
+#: src/admin/lib/settingsIndex.js
+msgid "Privacy"
+msgstr "Απόρρητο"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Essential stats"
+msgstr "Βασικά στατιστικά"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "CMP setup"
+msgstr "Ρύθμιση CMP"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Script ID:"
+msgstr "ID script:"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "WordPress handle:"
+msgstr "Handle WordPress:"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Respect DNT / GPC"
+msgstr "Σεβασμός DNT / GPC"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Stop measurement when the visitor’s browser sends a Do Not Track or Global Privacy Control signal."
+msgstr "Διακόψτε τη μέτρηση όταν ο περιηγητής του επισκέπτη στέλνει σήμα Do Not Track ή Global Privacy Control."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Visitor activity window"
+msgstr "Παράθυρο δραστηριότητας επισκέπτη"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours)."
+msgstr "Ορίζει για πόσο χρόνο η δραστηριότητα από τον ίδιο επισκέπτη μπορεί να παραμείνει ομαδοποιημένη σε μία γραμμή επισκέπτη. Μετά από αυτή την περίοδο αδράνειας, το BimBeau Privacy Analytics ξεκινά νέα γραμμή επισκέπτη. Εύρος: 300 έως 86400 δευτερόλεπτα (5 λεπτά έως 24 ώρες)."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Visit measurement"
+msgstr "Μέτρηση επισκέψεων"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Clean URL query parameters"
+msgstr "Καθαρισμός παραμέτρων query URL"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "URLs & campaigns"
+msgstr "URL και καμπάνιες"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Allowed query parameters"
+msgstr "Επιτρεπόμενες παράμετροι query"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation)."
+msgstr "Λίστα επιτρεπόμενων κλειδιών query χωρισμένη με κόμματα (χρησιμοποιείται για παρακολούθηση URL και συγκέντρωση UTM)."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Temporary detailed events retention (days)"
+msgstr "Διατήρηση προσωρινών λεπτομερών συμβάντων (ημέρες)"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Used mainly for real-time and diagnostics. Not related to Debug mode."
+msgstr "Used mainly for real-time and diagnostics. Not related to Debug mode."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Data retention"
+msgstr "Διατήρηση δεδομένων"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Report details retention"
+msgstr "Διατήρηση λεπτομερειών αναφορών"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details."
+msgstr "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Long-term totals retention"
+msgstr "Διατήρηση μακροπρόθεσμων συνόλων"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire."
+msgstr "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Automatic cleanup frequency"
+msgstr "Συχνότητα αυτόματου καθαρισμού"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Defines how often WordPress checks for expired analytics data."
+msgstr "Defines how often WordPress checks for expired analytics data."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Exclusions"
+msgstr "Εξαιρέσεις"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Select roles to exclude from tracking. Select all roles to ignore all logged-in users."
+msgstr "Επιλέξτε ρόλους για εξαίρεση από την παρακολούθηση. Επιλέξτε όλους τους ρόλους για να αγνοηθούν όλοι οι συνδεδεμένοι χρήστες."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Excluded paths"
+msgstr "Εξαιρούμενες διαδρομές"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Listed pages are no longer counted after you save. Statistics already recorded do not change."
+msgstr "Οι σελίδες της λίστας δεν μετρώνται πλέον μετά την αποθήκευση. Τα στατιστικά που έχουν ήδη καταγραφεί δεν αλλάζουν."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Debug mode"
+msgstr "Λειτουργία debug"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Writes detailed diagnostic logs to the console and to wp-content/debug.log when WordPress debug logging is enabled."
+msgstr "Γράφει λεπτομερή διαγνωστικά logs στην κονσόλα και στο wp-content/debug.log όταν είναι ενεργοποιημένο το debug logging του WordPress."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Geolocation source"
+msgstr "Πηγή γεωεντοπισμού"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "The local database works without external requests during tracking. The MaxMind API requires your credentials."
+msgstr "Η τοπική βάση δεδομένων λειτουργεί χωρίς εξωτερικά αιτήματα κατά την παρακολούθηση. Το API MaxMind απαιτεί τα διαπιστευτήριά σας."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "MaxMind API"
+msgstr "ID λογαριασμού MaxMind"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "MaxMind Account ID"
+msgstr "ID λογαριασμού MaxMind"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Numeric Account ID used for MaxMind API requests."
+msgstr "Αριθμητικό ID λογαριασμού που χρησιμοποιείται για αιτήματα API MaxMind."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "MaxMind License Key"
+msgstr "Κλειδί άδειας MaxMind"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "License Key used for MaxMind API requests."
+msgstr "Κλειδί άδειας που χρησιμοποιείται για αιτήματα API MaxMind."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Automatic updates"
+msgstr "Αυτόματες ενημερώσεις GeoIP:"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "GeoLite local database download frequency."
+msgstr "Συχνότητα λήψης της τοπικής βάσης δεδομένων GeoLite."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Manual update"
+msgstr "Μόνο βασικά στατιστικά"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Immediately download the latest GeoLite database."
+msgstr "Δεν είναι δυνατή η ανάγνωση της τοπικής βάσης δεδομένων GeoLite."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "GeoIP database status"
+msgstr "Η βάση δεδομένων GeoIP δεν έχει εγκατασταθεί"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Run cleanup now"
+msgstr "Εκτέλεση εκκαθάρισης τώρα"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Run retention cleanup immediately to remove only data older than the configured retention window."
+msgstr "Εκτελέστε άμεσα την εκκαθάριση διατήρησης για να αφαιρεθούν μόνο δεδομένα παλαιότερα από το ρυθμισμένο παράθυρο διατήρησης."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Cleanup actions"
+msgstr "Ενέργειες εκκαθάρισης"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Delete plugin tables on uninstall"
+msgstr "Διαγραφή πινάκων του plugin κατά την απεγκατάσταση"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database."
+msgstr "Όταν είναι ενεργό, η απεγκατάσταση του BimBeau Privacy Analytics διαγράφει όλους τους πίνακες αναλυτικών του plugin από τη βάση δεδομένων WordPress."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Delete all analytics data"
+msgstr "Διαγραφή όλων των δεδομένων αναλυτικών"
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries."
+msgstr "Αφαίρεση όλων των συγκεντρωτικών αναλυτικών KPI, των λεπτομερειών επισκεπτών και των εγγραφών ακατέργαστων logs."
+
+#: src/admin/lib/settingsIndex.js src/admin/panels/SettingsPanel.js
+msgid "Sensitive actions"
+msgstr "Ευαίσθητες ενέργειες"
+
 #: src/admin/panels/AcquisitionPanel.js
 msgid "Traffic share"
 msgstr "Μερίδιο επισκεψιμότητας"
@@ -2206,6 +2752,10 @@ msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα προφίλ
 #: src/admin/panels/AcquisitionPanel.js
 msgid "Total visits: %s"
 msgstr "%s των συνολικών επισκέψεων"
+
+#: src/admin/panels/AcquisitionPanel.js
+msgid "Some columns are hidden while the details are open."
+msgstr "Ορισμένες στήλες είναι κρυφές όσο οι λεπτομέρειες είναι ανοιχτές."
 
 #: src/admin/panels/AcquisitionPanel.js
 msgid "Select a channel to see where its visits come from."
@@ -2241,21 +2791,6 @@ msgstr "Σημαία άγνωστης χώρας"
 #: src/admin/panels/GeoCountriesPanel.js
 msgid "Flag of %s"
 msgstr "Σημαία του/της %s"
-
-#. translators: %s: number of countries.
-#: src/admin/panels/GeoCountriesPanel.js
-msgid "%s country"
-msgid_plural "%s countries"
-msgstr[0] "%s χώρα"
-msgstr[1] "%s χώρες"
-
-#: src/admin/panels/GeoCountriesPanel.js
-msgid "Top countries"
-msgstr "Κορυφαίες χώρες"
-
-#: src/admin/panels/GeoCountriesPanel.js
-msgid "Countries"
-msgstr "Χώρες"
 
 #: src/admin/panels/GeoCountriesPanel.js
 msgid "Legacy visits"
@@ -2300,14 +2835,6 @@ msgstr "Δεν υπάρχουν επισκέψεις στο τρέχον παρ�
 #: src/admin/panels/SearchTermsPanel.js
 msgid "Without results"
 msgstr "Χωρίς αποτελέσματα"
-
-#: src/admin/panels/SearchTermsPanel.js
-msgid "Results"
-msgstr "Αποτελέσματα"
-
-#: src/admin/panels/SearchTermsPanel.js
-msgid "Search terms"
-msgstr "Όροι αναζήτησης"
 
 #: src/admin/panels/SearchTermsPanel.js
 msgid "Search term"
@@ -2386,6 +2913,10 @@ msgid "Interactions"
 msgstr "Αλληλεπιδράσεις"
 
 #: src/admin/panels/SettingsPanel.js
+msgid "Location"
+msgstr "Τοποθεσία"
+
+#: src/admin/panels/SettingsPanel.js
 msgid "Data scope list"
 msgstr "Λίστα εύρους δεδομένων"
 
@@ -2397,10 +2928,6 @@ msgstr "Εισαγάγετε διαδρομές σελίδων όπως %s, όχ
 #: src/admin/panels/SettingsPanel.js
 msgid "Unable to load the GeoIP database status."
 msgstr "Δεν είναι δυνατή η φόρτωση της κατάστασης της βάσης GeoIP."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Settings saved."
-msgstr "Οι ρυθμίσεις αποθηκεύτηκαν."
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Error while saving."
@@ -2472,36 +2999,12 @@ msgid "Access to the plugin Contact page."
 msgstr "Πρόσβαση στη σελίδα Επικοινωνίας του πρόσθετου."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Account"
-msgstr "Λογαριασμός"
-
-#: src/admin/panels/SettingsPanel.js
 msgid "Access to the plugin Account page: plan, expiry and renewal."
 msgstr "Πρόσβαση στη σελίδα Λογαριασμού του πρόσθετου: πρόγραμμα, λήξη και ανανέωση."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "General"
-msgstr "Γενικά"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Tracking & privacy"
-msgstr "Παρακολούθηση και απόρρητο"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Maintenance"
-msgstr "Συντήρηση"
-
-#: src/admin/panels/SettingsPanel.js
 msgid "Loading settings…"
 msgstr "Φόρτωση ρυθμίσεων…"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Role access"
-msgstr "Πρόσβαση ρόλων"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Administrators keep full access. Select additional roles that can open analytics pages, plugin settings, the Contact page, or the Account page."
-msgstr "Οι διαχειριστές διατηρούν πλήρη πρόσβαση. Επιλέξτε επιπλέον ρόλους που μπορούν να ανοίγουν σελίδες αναλυτικών, ρυθμίσεις πρόσθετου, τη σελίδα Επικοινωνίας ή τη σελίδα Λογαριασμού."
 
 #: src/admin/panels/SettingsPanel.js
 msgid "No additional roles available."
@@ -2512,44 +3015,81 @@ msgid "The license key, site keys, billing and invoices stay hidden for these ro
 msgstr "Το κλειδί άδειας, τα κλειδιά του ιστότοπου, η χρέωση και τα τιμολόγια παραμένουν κρυφά για αυτούς τους ρόλους. Μόνο οι διαχειριστές μπορούν να αλλάξουν την άδεια ή το πρόγραμμα."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Configure the geolocation source and GeoIP database updates."
-msgstr "Αυτόματες ενημερώσεις βάσης GeoIP"
+msgid "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports."
+msgstr "Επιτρέψτε στο BimBeau Privacy Analytics να επικοινωνεί με τομείς παραπομπής, να ανακτά επικυρωμένα εικονίδια από την πλευρά του διακομιστή και να προβάλλει αποθηκευμένα τοπικά αντίγραφα σε αναφορές."
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Geolocation source"
-msgstr "Πηγή γεωεντοπισμού"
+msgid "Restart the assistant"
+msgstr "Επανεκκίνηση του βοηθού"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "No consent required"
+msgstr "Δεν απαιτείται συναίνεση"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Limited audience stats only. No ads, no cross-site tracking, no third-party reuse."
+msgstr "Μόνο περιορισμένα στατιστικά κοινού. Χωρίς διαφημίσεις, χωρίς παρακολούθηση μεταξύ ιστότοπων, χωρίς επαναχρησιμοποίηση από τρίτους."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Script:"
+msgstr "Script:"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Requires consent"
+msgstr "Απαιτεί συναίνεση"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Adds detailed visit insights after consent."
+msgstr "Προσθέτει λεπτομερείς πληροφορίες επισκέψεων μετά τη συναίνεση."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Technical details"
+msgstr "Λεπτομέρειες συσκευής"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Script to block:"
+msgstr "Script προς αποκλεισμό:"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "What is a CMP?"
+msgstr "Τι είναι ένα CMP;"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "A CMP manages cookie consent on your website. It shows the cookie banner, stores visitor choices, and allows or blocks analytics scripts based on consent."
+msgstr "Ένα CMP διαχειρίζεται τη συναίνεση cookies στον ιστότοπό σας. Εμφανίζει το banner cookies, αποθηκεύει τις επιλογές των επισκεπτών και επιτρέπει ή αποκλείει scripts αναλυτικών βάσει συναίνεσης."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Examples:"
+msgstr "Παραδείγματα:"
+
+#: src/admin/panels/SettingsPanel.js
+msgid "In your CMP, block the BimBeau Privacy Analytics advanced stats script until the Statistics or Analytics purpose is accepted."
+msgstr "Στο CMP σας, αποκλείστε το script προηγμένων στατιστικών του BimBeau Privacy Analytics μέχρι να γίνει αποδεκτός ο σκοπός Στατιστικά ή Αναλυτικά."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
+msgstr "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "No roles available."
+msgstr "Δεν υπάρχουν διαθέσιμοι ρόλοι."
+
+#. translators: 1: example page path, 2: example page path below the first one.
+#: src/admin/panels/SettingsPanel.js
+msgid "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s."
+msgstr "Μία διαδρομή σελίδας ανά γραμμή, για παράδειγμα %1$s. Τα κεφαλαία και πεζά γράμματα, η τελική κάθετος και η συμβολοσειρά query αγνοούνται. Δεν υπάρχουν χαρακτήρες μπαλαντέρ: η %1$s δεν εξαιρεί την %2$s."
+
+#: src/admin/panels/SettingsPanel.js
+msgid "Debug"
+msgstr "Αποσφαλμάτωση"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Local GeoLite database — recommended"
 msgstr "Τοπική βάση GeoLite (προεπιλογή)"
 
 #: src/admin/panels/SettingsPanel.js
-msgid "MaxMind API"
-msgstr "ID λογαριασμού MaxMind"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "The local database works without external requests during tracking. The MaxMind API requires your credentials."
-msgstr "Η τοπική βάση δεδομένων λειτουργεί χωρίς εξωτερικά αιτήματα κατά την παρακολούθηση. Το API MaxMind απαιτεί τα διαπιστευτήριά σας."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "MaxMind Account ID"
-msgstr "ID λογαριασμού MaxMind"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Numeric Account ID used for MaxMind API requests."
-msgstr "Αριθμητικό ID λογαριασμού που χρησιμοποιείται για αιτήματα API MaxMind."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "MaxMind License Key"
-msgstr "Κλειδί άδειας MaxMind"
-
-#: src/admin/panels/SettingsPanel.js
 msgid "A license key is saved. Leave this field empty to keep it or enter a new key to replace it."
 msgstr "Υπάρχει αποθηκευμένο κλειδί άδειας. Αφήστε αυτό το πεδίο κενό για να το διατηρήσετε ή εισαγάγετε νέο κλειδί για να το αντικαταστήσετε."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "License Key used for MaxMind API requests."
-msgstr "Κλειδί άδειας που χρησιμοποιείται για αιτήματα API MaxMind."
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Remove the saved license key"
@@ -2560,32 +3100,8 @@ msgid "Test MaxMind connection"
 msgstr "Δοκιμή σύνδεσης MaxMind"
 
 #: src/admin/panels/SettingsPanel.js
-msgid "Automatic updates"
-msgstr "Αυτόματες ενημερώσεις GeoIP:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "GeoLite local database download frequency."
-msgstr "Συχνότητα λήψης της τοπικής βάσης δεδομένων GeoLite."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "No automatic download will be performed."
-msgstr "Δεν θα πραγματοποιηθεί αυτόματη λήψη."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Manual update"
-msgstr "Μόνο βασικά στατιστικά"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Immediately download the latest GeoLite database."
-msgstr "Δεν είναι δυνατή η ανάγνωση της τοπικής βάσης δεδομένων GeoLite."
-
-#: src/admin/panels/SettingsPanel.js
 msgid "Update now"
 msgstr "Ενημέρωση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "GeoIP database status"
-msgstr "Η βάση δεδομένων GeoIP δεν έχει εγκατασταθεί"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Last updated"
@@ -2598,10 +3114,6 @@ msgstr "Επόμενη σελίδα"
 #: src/admin/panels/SettingsPanel.js
 msgid "Size"
 msgstr "Μέγεθος"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Technical details"
-msgstr "Λεπτομέρειες συσκευής"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Last attempt"
@@ -2630,307 +3142,6 @@ msgstr "Οι λήψεις επικοινωνούν με εξωτερική υπ�
 #: src/admin/panels/SettingsPanel.js
 msgid "Activation remains non-blocking when the local database is temporarily unavailable."
 msgstr "Η ενεργοποίηση δεν αποκλείεται όταν η τοπική βάση δεδομένων δεν είναι προσωρινά διαθέσιμη."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Privacy"
-msgstr "Απόρρητο"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced stats require consent"
-msgstr "Τα προηγμένα στατιστικά απαιτούν συναίνεση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential stats only"
-msgstr "Μόνο βασικά στατιστικά"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential stats run without consent. Advanced stats run only after Statistics / Analytics consent."
-msgstr "Τα βασικά στατιστικά λειτουργούν χωρίς συναίνεση. Τα προηγμένα στατιστικά λειτουργούν μόνο μετά από συναίνεση για Στατιστικά / Αναλυτικά."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential stats"
-msgstr "Βασικά στατιστικά"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "No consent required"
-msgstr "Δεν απαιτείται συναίνεση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Limited audience stats only. No ads, no cross-site tracking, no third-party reuse."
-msgstr "Μόνο περιορισμένα στατιστικά κοινού. Χωρίς διαφημίσεις, χωρίς παρακολούθηση μεταξύ ιστότοπων, χωρίς επαναχρησιμοποίηση από τρίτους."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Essential data"
-msgstr "Βασικά δεδομένα"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Script:"
-msgstr "Script:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced stats"
-msgstr "Προηγμένα στατιστικά"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Requires consent"
-msgstr "Απαιτεί συναίνεση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Adds detailed visit insights after consent."
-msgstr "Προσθέτει λεπτομερείς πληροφορίες επισκέψεων μετά τη συναίνεση."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Enable advanced stats after consent"
-msgstr "Ενεργοποίηση προηγμένων στατιστικών μετά τη συναίνεση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Your CMP must block it until Statistics / Analytics consent is given."
-msgstr "Το CMP σας πρέπει να το αποκλείει μέχρι να δοθεί συναίνεση για Στατιστικά / Αναλυτικά."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced data"
-msgstr "Προηγμένα δεδομένα"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "CMP setup"
-msgstr "Ρύθμιση CMP"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Block the advanced stats script until Statistics / Analytics consent is given."
-msgstr "Αποκλείστε το script προηγμένων στατιστικών μέχρι να δοθεί συναίνεση για Στατιστικά / Αναλυτικά."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Script to block:"
-msgstr "Script προς αποκλεισμό:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Alternative selectors:"
-msgstr "Εναλλακτικοί επιλογείς:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Script ID:"
-msgstr "ID script:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "WordPress handle:"
-msgstr "Handle WordPress:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "What is a CMP?"
-msgstr "Τι είναι ένα CMP;"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "A CMP manages cookie consent on your website. It shows the cookie banner, stores visitor choices, and allows or blocks analytics scripts based on consent."
-msgstr "Ένα CMP διαχειρίζεται τη συναίνεση cookies στον ιστότοπό σας. Εμφανίζει το banner cookies, αποθηκεύει τις επιλογές των επισκεπτών και επιτρέπει ή αποκλείει scripts αναλυτικών βάσει συναίνεσης."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Examples:"
-msgstr "Παραδείγματα:"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "In your CMP, block the BimBeau Privacy Analytics advanced stats script until the Statistics or Analytics purpose is accepted."
-msgstr "Στο CMP σας, αποκλείστε το script προηγμένων στατιστικών του BimBeau Privacy Analytics μέχρι να γίνει αποδεκτός ο σκοπός Στατιστικά ή Αναλυτικά."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Advanced stats are disabled. BimBeau Privacy Analytics will only use essential stats."
-msgstr "Τα προηγμένα στατιστικά είναι απενεργοποιημένα. Το BimBeau Privacy Analytics θα χρησιμοποιεί μόνο βασικά στατιστικά."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Respect DNT / GPC"
-msgstr "Σεβασμός DNT / GPC"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Stop measurement when the visitor’s browser sends a Do Not Track or Global Privacy Control signal."
-msgstr "Διακόψτε τη μέτρηση όταν ο περιηγητής του επισκέπτη στέλνει σήμα Do Not Track ή Global Privacy Control."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Visit measurement"
-msgstr "Μέτρηση επισκέψεων"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Defines how long visitor activity can remain grouped under the same visitor row before a new row is started after inactivity."
-msgstr "Ορίζει για πόσο χρόνο η δραστηριότητα ενός επισκέπτη μπορεί να παραμείνει ομαδοποιημένη στην ίδια γραμμή επισκέπτη πριν ξεκινήσει νέα γραμμή μετά από αδράνεια."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Visitor activity window"
-msgstr "Παράθυρο δραστηριότητας επισκέπτη"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Defines how long activity from the same visitor can remain grouped into one visitor row. After this period of inactivity, BimBeau Privacy Analytics starts a new visitor row. Range: 300 to 86400 seconds (5 minutes to 24 hours)."
-msgstr "Ορίζει για πόσο χρόνο η δραστηριότητα από τον ίδιο επισκέπτη μπορεί να παραμείνει ομαδοποιημένη σε μία γραμμή επισκέπτη. Μετά από αυτή την περίοδο αδράνειας, το BimBeau Privacy Analytics ξεκινά νέα γραμμή επισκέπτη. Εύρος: 300 έως 86400 δευτερόλεπτα (5 λεπτά έως 24 ώρες)."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "URLs & campaigns"
-msgstr "URL και καμπάνιες"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Control URL cleanup behavior and keep only campaign query parameters that should remain available for attribution."
-msgstr "Ελέγξτε τη συμπεριφορά καθαρισμού URL και κρατήστε μόνο τις παραμέτρους καμπάνιας που πρέπει να παραμένουν διαθέσιμες για απόδοση."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Clean URL query parameters"
-msgstr "Καθαρισμός παραμέτρων query URL"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Remove query parameters from tracked URLs."
-msgstr "Αφαίρεση παραμέτρων query από τα παρακολουθούμενα URL."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Allowed query parameters"
-msgstr "Επιτρεπόμενες παράμετροι query"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Comma-separated list of allowed query keys (used for URL tracking and UTM aggregation)."
-msgstr "Λίστα επιτρεπόμενων κλειδιών query χωρισμένη με κόμματα (χρησιμοποιείται για παρακολούθηση URL και συγκέντρωση UTM)."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Data retention"
-msgstr "Διατήρηση δεδομένων"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
-msgstr "Choose how long to keep temporary detailed events, report details, and long-term totals, then how often cleanup runs."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Temporary detailed events retention (days)"
-msgstr "Διατήρηση προσωρινών λεπτομερών συμβάντων (ημέρες)"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Used mainly for real-time and diagnostics. Not related to Debug mode."
-msgstr "Used mainly for real-time and diagnostics. Not related to Debug mode."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Report details retention"
-msgstr "Διατήρηση λεπτομερειών αναφορών"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details."
-msgstr "Keeps detailed report dimensions such as pages, referrers, countries, devices, and visitor details."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Long-term totals retention"
-msgstr "Διατήρηση μακροπρόθεσμων συνόλων"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire."
-msgstr "Keeps anonymous daily totals for dashboard KPIs and the page views/visitors chart after report details expire."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
-msgstr "Cleanup permanently removes expired details, while long-term totals remain available until their own retention window ends."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Automatic cleanup frequency"
-msgstr "Συχνότητα αυτόματου καθαρισμού"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Defines how often WordPress checks for expired analytics data."
-msgstr "Defines how often WordPress checks for expired analytics data."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Exclusions"
-msgstr "Εξαιρέσεις"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Select roles to exclude from tracking. Select all roles to ignore all logged-in users."
-msgstr "Επιλέξτε ρόλους για εξαίρεση από την παρακολούθηση. Επιλέξτε όλους τους ρόλους για να αγνοηθούν όλοι οι συνδεδεμένοι χρήστες."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "No roles available."
-msgstr "Δεν υπάρχουν διαθέσιμοι ρόλοι."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Excluded paths"
-msgstr "Εξαιρούμενες διαδρομές"
-
-#. translators: 1: example page path, 2: example page path below the first one.
-#: src/admin/panels/SettingsPanel.js
-msgid "One page path per line, for example %1$s. Letter case, a trailing slash and the query string are ignored. There is no wildcard: %1$s does not exclude %2$s."
-msgstr "Μία διαδρομή σελίδας ανά γραμμή, για παράδειγμα %1$s. Τα κεφαλαία και πεζά γράμματα, η τελική κάθετος και η συμβολοσειρά query αγνοούνται. Δεν υπάρχουν χαρακτήρες μπαλαντέρ: η %1$s δεν εξαιρεί την %2$s."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Listed pages are no longer counted after you save. Statistics already recorded do not change."
-msgstr "Οι σελίδες της λίστας δεν μετρώνται πλέον μετά την αποθήκευση. Τα στατιστικά που έχουν ήδη καταγραφεί δεν αλλάζουν."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Debug"
-msgstr "Αποσφαλμάτωση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Enable diagnostic output for troubleshooting tracking events, realtime visitor detection, and REST payloads in the browser console and wp-content/debug.log."
-msgstr "Ενεργοποιήστε διαγνωστική έξοδο για αντιμετώπιση προβλημάτων συμβάντων παρακολούθησης, ανίχνευσης επισκεπτών σε πραγματικό χρόνο και payloads REST στην κονσόλα του περιηγητή και στο wp-content/debug.log."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Debug mode"
-msgstr "Λειτουργία debug"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Writes detailed diagnostic logs to the console and to wp-content/debug.log when WordPress debug logging is enabled."
-msgstr "Γράφει λεπτομερή διαγνωστικά logs στην κονσόλα και στο wp-content/debug.log όταν είναι ενεργοποιημένο το debug logging του WordPress."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Cleanup actions"
-msgstr "Ενέργειες εκκαθάρισης"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Run retention cleanup immediately to remove only data older than the configured retention window."
-msgstr "Εκτελέστε άμεσα την εκκαθάριση διατήρησης για να αφαιρεθούν μόνο δεδομένα παλαιότερα από το ρυθμισμένο παράθυρο διατήρησης."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Run cleanup now"
-msgstr "Εκτέλεση εκκαθάρισης τώρα"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Delete plugin tables on uninstall"
-msgstr "Διαγραφή πινάκων του plugin κατά την απεγκατάσταση"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "When enabled, uninstalling BimBeau Privacy Analytics drops all plugin analytics tables from the WordPress database."
-msgstr "Όταν είναι ενεργό, η απεγκατάσταση του BimBeau Privacy Analytics διαγράφει όλους τους πίνακες αναλυτικών του plugin από τη βάση δεδομένων WordPress."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Sensitive actions"
-msgstr "Ευαίσθητες ενέργειες"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Remove all aggregate KPI analytics, visitor-detail analytics, and raw log entries."
-msgstr "Αφαίρεση όλων των συγκεντρωτικών αναλυτικών KPI, των λεπτομερειών επισκεπτών και των εγγραφών ακατέργαστων logs."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Delete all analytics data"
-msgstr "Διαγραφή όλων των δεδομένων αναλυτικών"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Referring site icons"
-msgstr "Ιστότοποι παραπομπής"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Display referring site favicons"
-msgstr "Εμφάνιση favicon παραπομπής"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Allows BimBeau Privacy Analytics to retrieve referring site favicons, validate them on the server, and display locally cached copies in reports."
-msgstr "Επιτρέψτε στο BimBeau Privacy Analytics να επικοινωνεί με τομείς παραπομπής, να ανακτά επικυρωμένα εικονίδια από την πλευρά του διακομιστή και να προβάλλει αποθηκευμένα τοπικά αντίγραφα σε αναφορές."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "When disabled, a local generic icon is displayed and no referrer domain is contacted for favicons."
-msgstr "Όταν είναι απενεργοποιημένο, εμφανίζεται ένα τοπικό γενικό εικονίδιο και δεν γίνεται επικοινωνία με τον τομέα παραπομπής για τα favicon."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Configuration assistant"
-msgstr "Βοηθός διαμόρφωσης"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Restart the assistant from the first step to review the plugin's main settings. Your current settings are preserved and can be changed during the different steps."
-msgstr "Επανεκκινήστε τον βοηθό από το πρώτο βήμα για να ελέγξετε τις κύριες ρυθμίσεις του πρόσθετου. Οι τρέχουσες ρυθμίσεις σας διατηρούνται και μπορούν να αλλάξουν στα διάφορα βήματα."
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Restart the assistant"
-msgstr "Επανεκκίνηση του βοηθού"
-
-#: src/admin/panels/SettingsPanel.js
-msgid "Save settings"
-msgstr "Αποθήκευση ρυθμίσεων"
 
 #: src/admin/panels/SettingsPanel.js
 msgid "Confirm data purge"
@@ -3007,10 +3218,6 @@ msgstr "Προβολές σελίδων διευθύνσεων που δεν α�
 #: src/admin/panels/TopPagesListPanel.js
 msgid "Avatar"
 msgstr "Άβαταρ"
-
-#: src/admin/panels/TopPagesListPanel.js
-msgid "Role"
-msgstr "Ρόλος"
 
 #: src/admin/panels/TopPagesListPanel.js
 msgid "Archives, search, blog home"
@@ -3114,19 +3321,6 @@ msgstr "Προηγούμενη περίοδος: %s"
 msgid "%s pt"
 msgstr "%s μ."
 
-#. translators: %s: page views count.
-#: src/admin/widgets/AudienceBreakdownCards/index.js
-#: src/admin/widgets/DeviceSplit/index.js
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "%s page view"
-msgid_plural "%s page views"
-msgstr[0] "%s προβολή σελίδας"
-msgstr[1] "%s προβολές σελίδας"
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "Not identified"
-msgstr "Μη αναγνωρισμένο"
-
 #. translators: %s: page views with a known value for this card.
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Shares of the %s page views where this detail is known."
@@ -3138,32 +3332,36 @@ msgid "Based on %s tracked page views in the selected range."
 msgstr "Βάσει %s καταγεγραμμένων προβολών σελίδας στο επιλεγμένο εύρος."
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "No audience breakdowns available."
-msgstr "Δεν υπάρχουν διαθέσιμες κατανομές κοινού."
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "Loading audience breakdowns…"
-msgstr "Φόρτωση κατανομών κοινού…"
+msgid "Not identified"
+msgstr "Μη αναγνωρισμένο"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Browser usage"
 msgstr "Χρήση περιηγητών"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "No browser usage available."
-msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα χρήσης περιηγητών."
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Operating systems"
 msgstr "Λειτουργικά συστήματα"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
-msgid "No operating system usage available."
-msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα χρήσης λειτουργικού συστήματος."
-
-#: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Device usage breakdown"
 msgstr "Κατανομή χρήσης συσκευών"
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "Loading audience breakdowns…"
+msgstr "Φόρτωση κατανομών κοινού…"
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "No audience breakdowns available."
+msgstr "Δεν υπάρχουν διαθέσιμες κατανομές κοινού."
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "No browser usage available."
+msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα χρήσης περιηγητών."
+
+#: src/admin/widgets/AudienceBreakdownCards/index.js
+msgid "No operating system usage available."
+msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα χρήσης λειτουργικού συστήματος."
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "No device usage available."
@@ -3188,10 +3386,6 @@ msgstr "Φόρτωση κατανομής συσκευών…"
 #: src/admin/widgets/OverviewKpis/index.js
 msgid "No overview metrics available."
 msgstr "Δεν υπάρχουν διαθέσιμες μετρικές επισκόπησης."
-
-#: src/admin/widgets/OverviewKpis/index.js
-msgid "Loading KPIs…"
-msgstr "Φόρτωση KPI…"
 
 #. translators: %s: number of robots detected in the selected period.
 #: src/admin/widgets/OverviewKpis/index.js
@@ -3252,10 +3446,12 @@ msgstr "Από"
 msgid "To"
 msgstr "Έως"
 
-#. translators: %s: date range of the comparison period.
+#. translators: 1: number of days of the chosen period, 2: date range of the period before it.
 #: src/admin/widgets/PeriodFilter/index.js
-msgid "Compared with %s"
-msgstr "Σε σύγκριση με %s"
+msgid "%1$s day, compared with %2$s"
+msgid_plural "%1$s days, compared with %2$s"
+msgstr[0] "%1$s ημέρα, σε σύγκριση με %2$s"
+msgstr[1] "%1$s ημέρες, σε σύγκριση με %2$s"
 
 #: src/admin/widgets/PeriodFilter/index.js
 msgid "Choose the last day of the period."
@@ -3266,6 +3462,11 @@ msgid "Apply"
 msgstr "Εφαρμογή"
 
 #: src/admin/widgets/PeriodFilter/index.js
+msgid "Exact dates and other periods"
+msgstr "Ακριβείς ημερομηνίες και άλλες περίοδοι"
+
+#: src/admin/widgets/PeriodFilter/index.js
+#: src/admin/widgets/TimeseriesChart/index.js
 msgid "Previous period"
 msgstr "Προηγούμενη περίοδος"
 
@@ -3277,11 +3478,6 @@ msgstr "Επόμενη περίοδος"
 msgid "Period"
 msgstr "Περίοδος"
 
-#. translators: %s: acquisition channel, such as Paid search.
-#: src/admin/widgets/ReferrerSourcesTableCard/index.js
-msgid "%s (site not shared)"
-msgstr "%s (ο ιστότοπος δεν μεταδόθηκε)"
-
 #: src/admin/widgets/ReferrerSourcesTableCard/index.js
 msgid "Loading referring sites…"
 msgstr "Φόρτωση ιστότοπων παραπομπής…"
@@ -3289,22 +3485,6 @@ msgstr "Φόρτωση ιστότοπων παραπομπής…"
 #: src/admin/widgets/ReferrerSourcesTableCard/index.js
 msgid "No referring site data available."
 msgstr "Δεν υπάρχουν διαθέσιμα δεδομένα ιστότοπων παραπομπής."
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous page views"
-msgstr "Προηγούμενες προβολές σελίδας"
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous visitors"
-msgstr "Προηγούμενοι επισκέπτες"
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Prev. page views"
-msgstr "Προηγ. προβολές σελίδας"
-
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Prev. visitors"
-msgstr "Προηγ. επισκέπτες"
 
 #: src/admin/widgets/TimeseriesChart/index.js
 msgid "Daily page views and visitors"
@@ -3330,13 +3510,6 @@ msgstr "Ημερήσιοι επισκέπτες"
 msgid "Daily visitors line chart"
 msgstr "Γραμμικό γράφημα ημερήσιων επισκεπτών"
 
-#. translators: %s: visitors count.
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "%s visitor"
-msgid_plural "%s visitors"
-msgstr[0] "%s επισκέπτης"
-msgstr[1] "%s επισκέπτες"
-
 #. translators: 1: formatted date, 2: current page views count, 3: current visitors count, 4: previous page views count, 5: previous visitors count
 #: src/admin/widgets/TimeseriesChart/index.js
 msgid "%1$s: Page views %2$s, Visitors %3$s, Previous page views %4$s, Previous visitors %5$s"
@@ -3347,40 +3520,27 @@ msgstr "%1$s: Προβολές σελίδων %2$s, επισκέπτες %3$s, �
 msgid "%1$s: Current %2$s, Previous %3$s"
 msgstr "%1$s: Τρέχον %2$s, Προηγούμενο %3$s"
 
-#. translators: 1: formatted date, 2: page view count, 3: visitor count
+#. translators: %s: number of hours.
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "%1$s: %2$s, %3$s"
-msgstr "%1$s: %2$s, %3$s"
+msgid "%s hour"
+msgid_plural "%s hours"
+msgstr[0] "%s ώρα"
+msgstr[1] "%s ώρες"
 
-#. translators: 1: page view count
+#. translators: %s: number of days.
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "Page views: %1$s"
-msgstr "Προβολές σελίδας: %1$s"
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s ημέρα"
+msgstr[1] "%s ημέρες"
 
-#. translators: 1: visitor count
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "Visitors: %1$s"
-msgstr "Επισκέπτες: %1$s"
+msgid "Apply to the whole page"
+msgstr "Εφαρμογή σε όλη τη σελίδα"
 
-#. translators: 1: previous page view count
 #: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous page views: %1$s"
-msgstr "Προηγούμενες προβολές σελίδας: %1$s"
-
-#. translators: 1: previous visitor count
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous visitors: %1$s"
-msgstr "Προηγούμενοι επισκέπτες: %1$s"
-
-#. translators: 1: current metric count
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Current: %1$s"
-msgstr "Τρέχον: %1$s"
-
-#. translators: 1: previous metric count
-#: src/admin/widgets/TimeseriesChart/index.js
-msgid "Previous: %1$s"
-msgstr "Προηγούμενο: %1$s"
+msgid "Whole period"
+msgstr "Όλη η περίοδος"
 
 #: src/admin/widgets/TimeseriesChart/index.js
 msgid "No data available for this period."

@@ -69,6 +69,14 @@ const getVisiblePanels = ( panels, hasPremiumAccess, appContext = 'admin' ) =>
 		);
 	} );
 
+// Screens the server lets this user open: an address the search offers must not end on a refusal.
+const getAccessiblePanels = ( panels ) => {
+	const names = ADMIN_CONFIG?.accessiblePanels;
+	return Array.isArray( names )
+		? panels.filter( ( panel ) => names.includes( panel.name ) )
+		: panels;
+};
+
 const getCurrentPanelTitle = ( panelName, panels ) => {
 	const match = panels.find( ( panel ) => panel.name === panelName );
 	return match?.title || __( 'BimBeau Privacy Analytics', 'bimbeau-privacy-analytics' );
@@ -98,6 +106,7 @@ const getPanelComponent = ( name ) => {
 };
 
 export {
+	getAccessiblePanels,
 	getCurrentPanelTitle,
 	getPanelComponent,
 	getVisiblePanels,

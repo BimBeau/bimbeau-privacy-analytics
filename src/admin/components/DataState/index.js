@@ -1,4 +1,3 @@
-import { Spinner } from '@wordpress/components';
 import Notice from '../BrandNotice';
 import { __ } from '@wordpress/i18n';
 
@@ -29,14 +28,13 @@ const DataState = ( {
 		);
 		return (
 			<div className="bbpa-data-state" aria-live="polite" aria-busy="true">
-				<div className="bbpa-data-state__header">
-					<Spinner />
-					<span>{ loadingLabel }</span>
-				</div>
-				<div className="bbpa-skeleton">
+				{ /* The shape of the content holds its place; the words are for screen readers. */ }
+				<span className="screen-reader-text">{ loadingLabel }</span>
+				<div className="bbpa-skeleton" aria-hidden="true">
 					{ rows.map( ( row ) => (
 						<div
 							key={ row }
+							style={ { '--bbpa-order': row } }
 							className={ `bbpa-skeleton__bar ${
 								SKELETON_WIDTH_CLASSES[
 									Math.min(

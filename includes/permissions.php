@@ -141,6 +141,25 @@ function bbpa_current_user_can_access_panel(string $panel): bool
 }
 
 /**
+ * Names of the panels the current user can open, among the given ones.
+ *
+ * @param array $panels Panels, each with its `name`.
+ * @return string[]
+ */
+function bbpa_get_accessible_panel_names(array $panels): array
+{
+    $names = [];
+    foreach ($panels as $panel) {
+        $name = is_array($panel) ? sanitize_key((string) ($panel['name'] ?? '')) : '';
+        if ($name !== '' && bbpa_current_user_can_access_panel($name)) {
+            $names[] = $name;
+        }
+    }
+
+    return $names;
+}
+
+/**
  * Check whether the current user manages the plugin license and the Account page delegation.
  *
  * Only users with `manage_options` (the capability Freemius requires for its Account page)
