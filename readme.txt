@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.90.0
+Stable tag: 8.91.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,11 +249,11 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.90.0 =
-Acquisition: a Campaigns table lists the visits of each UTM campaign with their change over the previous period, and the conversions (configured events) recorded during these visits. With WooCommerce, it adds the orders and the revenue of each campaign. Available in the Pro edition.
+= 8.91.0 =
+Settings > Alerts: receive an email when the visits of a day drop, when 404 errors peak, or when no page view is recorded any more. Choose the problems to report, the drop that triggers the alert and up to 10 recipients, and send a test email. Available in the Pro edition, off by default.
 
 == Changelog ==
 
-= 8.90.0 =
-* [Added] Acquisition: a Campaigns table lists the visits of each UTM campaign with their change over the previous period, and the conversions (configured events) recorded during these visits. With WooCommerce, it adds the orders and the revenue of each campaign. Available in the Pro edition.
-* [Added] The Campaigns table can be searched, sorted and exported to CSV. Figures start with this update.
+= 8.91.0 =
+* [Added] Settings > Alerts: receive an email when the visits of a day drop, when 404 errors peak, or when no page view is recorded any more. Choose the problems to report, the drop that triggers the alert and up to 10 recipients, and send a test email. Available in the Pro edition, off by default.
+* [Added] Each problem is reported once, until the figures are back to normal.
