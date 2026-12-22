@@ -105,9 +105,6 @@ const LiveCounter = ( { href, snapshot } ) => {
 					'–'
 				) }
 			</span>
-			<span className="bbpa-live-counter__hint" aria-hidden="true">
-				{ __( 'right now', 'bimbeau-privacy-analytics' ) }
-			</span>
 			{ pageViews.length ? (
 				<span className="bbpa-live-counter__bars" aria-hidden="true">
 					<span ref={ barsRef }>

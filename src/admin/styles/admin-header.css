@@ -74,12 +74,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.bbpa-live-counter__hint {
-	color: var(--bbpa-text-muted);
-	font-size: 13px;
-	font-weight: 400;
-}
-
 .bbpa-live-counter__bars {
 	display: block;
 	overflow: hidden;
@@ -233,12 +227,6 @@
 	}
 }
 
-@media (min-width: 783px) and (max-width: 960px) {
-	.bbpa-live-counter__hint {
-		display: none;
-	}
-}
-
 @media (max-width: 782px) {
 	/* Title on its own row, then the real-time button and the period filter side by side. */
 	div.bbpa-admin-app > .bbpa-admin-app__header {
@@ -267,7 +255,6 @@
 		padding: 0 14px;
 	}
 
-	.bbpa-live-counter__hint,
 	.bbpa-live-counter__bars {
 		display: none;
 	}

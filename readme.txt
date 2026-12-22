@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.92.1
+Stable tag: 8.92.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,11 +249,10 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.92.1 =
-The payment page opened from the WordPress admin is now shown in the language of the user (French, German, Spanish, Italian, Dutch) instead of English.
+= 8.92.2 =
+The live visitors button in the header is simpler: a dot, the number of visitors and the small bars, without the words "right now".
 
 == Changelog ==
 
-= 8.92.1 =
-* [Fix] The payment page opened from the WordPress admin is now shown in the language of the user (French, German, Spanish, Italian, Dutch) instead of English.
-* [Improvement] On a site whose license is already active, the pricing page no longer lists the plans: it offers to download and install the Pro version, or to activate it when it is already installed.
+= 8.92.2 =
+* [Improvement] The live visitors button in the header is simpler: a dot, the number of visitors and the small bars, without the words "right now".
