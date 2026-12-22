@@ -490,12 +490,78 @@ function bbpa_normalize_free_upgrade_submenu(): void
 }
 
 /**
- * Delegate rendering of the pricing page to Freemius.
+ * Check whether the pricing page must ask to install the Pro package instead of listing the plans.
+ *
+ * True when the Free package runs on a site whose license is active and not expired. Checkout
+ * requests (license renewal, purchase in progress) always reach Freemius.
+ *
+ * @param object $freemius Freemius instance.
+ */
+function bbpa_should_render_active_license_message(object $freemius): bool
+{
+    if (bbpa_get_admin_request_scalar(INPUT_GET, 'checkout') !== '') {
+        return false;
+    }
+
+    if (!is_callable([$freemius, 'is_premium']) || !is_callable([$freemius, 'has_active_valid_license'])) {
+        return false;
+    }
+
+    return !$freemius->is_premium() && (bool) $freemius->has_active_valid_license();
+}
+
+/**
+ * Render the message shown on the pricing page to a site that already owns an active license.
+ *
+ * @param object $freemius Freemius instance.
+ */
+function bbpa_render_active_license_message(object $freemius): void
+{
+    $pro_basename = is_callable([$freemius, 'premium_plugin_basename'])
+        ? (string) $freemius->premium_plugin_basename()
+        : '';
+    $is_installed = $pro_basename !== '' && file_exists(WP_PLUGIN_DIR . '/' . $pro_basename);
+
+    if ($is_installed) {
+        $title = __('Your license is active, activate the Pro version', 'bimbeau-privacy-analytics');
+        $text = __('The Pro version is already installed on this site. Your statistics and settings are kept.', 'bimbeau-privacy-analytics');
+    } else {
+        $title = __('Your license is active, install the Pro version', 'bimbeau-privacy-analytics');
+        $text = __('Download the Pro version, then upload the ZIP file to this site and activate it. Your statistics and settings are kept.', 'bimbeau-privacy-analytics');
+    }
+
+    ?>
+    <div class="wrap">
+        <h1><?php echo esc_html($title); ?></h1>
+        <p><?php echo esc_html($text); ?></p>
+        <p>
+            <?php if ($is_installed && current_user_can('activate_plugin', $pro_basename)) : ?>
+                <a class="button button-primary" href="<?php echo esc_url(wp_nonce_url(self_admin_url('plugins.php?action=activate&plugin=' . rawurlencode($pro_basename)), 'activate-plugin_' . $pro_basename)); ?>"><?php esc_html_e('Activate the Pro version', 'bimbeau-privacy-analytics'); ?></a>
+            <?php elseif (!$is_installed) : ?>
+                <?php if (is_callable([$freemius, '_get_latest_download_local_url'])) : ?>
+                    <a class="button button-primary" href="<?php echo esc_url($freemius->_get_latest_download_local_url()); ?>"><?php esc_html_e('Download the Pro version', 'bimbeau-privacy-analytics'); ?></a>
+                <?php endif; ?>
+                <?php if (current_user_can('upload_plugins')) : ?>
+                    <a class="button" href="<?php echo esc_url(self_admin_url('plugin-install.php?tab=upload')); ?>"><?php esc_html_e('Upload the ZIP file', 'bimbeau-privacy-analytics'); ?></a>
+                <?php endif; ?>
+            <?php endif; ?>
+        </p>
+    </div>
+    <?php
+}
+
+/**
+ * Delegate rendering of the pricing page to Freemius, except on a site that only has to install Pro.
  */
 function bbpa_render_freemius_pricing_page(): void
 {
     $freemius = bbpa_fs();
     if (!is_object($freemius) || !is_callable([$freemius, '_pricing_page_render'])) {
+        return;
+    }
+
+    if (bbpa_should_render_active_license_message($freemius)) {
+        bbpa_render_active_license_message($freemius);
         return;
     }
 

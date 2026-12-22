@@ -70,6 +70,10 @@ function bbpa_get_freemius_checkout_language(): string
 
 /**
  * Add BimBeau Privacy Analytics checkout parameters without editing Freemius vendor templates.
+ *
+ * The bundled Freemius SDK drops `language` from the filtered parameters (it is not in the
+ * allowlist of FS_Checkout_Manager), so the checkout language really comes from the page address:
+ * see bbpa_redirect_freemius_pricing_to_user_language().
  */
 function bbpa_filter_freemius_checkout_parameters(array $parameters): array
 {
@@ -78,6 +82,52 @@ function bbpa_filter_freemius_checkout_parameters(array $parameters): array
     }
 
     return $parameters;
+}
+
+/**
+ * Return the address of the requested pricing page with the checkout language, or an empty string when
+ * the current request must not be redirected.
+ *
+ * Freemius forwards the query string of the pricing page to its checkout, so the language has to be there.
+ */
+function bbpa_get_freemius_pricing_language_redirect_url(): string
+{
+    if (!function_exists('bbpa_get_requested_admin_page_slug')
+        || bbpa_get_requested_admin_page_slug() !== BBPA_SLUG . '-pricing'
+    ) {
+        return '';
+    }
+
+    $method = isset($_SERVER['REQUEST_METHOD']) ? sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'])) : 'get';
+    // Read-only checks. An explicit language wins, and the return from the checkout is left untouched.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    if ($method !== 'get' || !empty($_GET['language']) || isset($_GET['process_redirect'])) {
+        return '';
+    }
+
+    $language = bbpa_get_freemius_checkout_language();
+    if ($language === 'auto') {
+        return '';
+    }
+
+    return (string) add_query_arg('language', $language);
+}
+
+/**
+ * Open the pricing page and its checkout in the language of the current user.
+ *
+ * Works for every way to reach the page: admin menu, plugin links, Freemius notices and bookmarks.
+ */
+function bbpa_redirect_freemius_pricing_to_user_language(): void
+{
+    if (wp_doing_ajax()) {
+        return;
+    }
+
+    $url = bbpa_get_freemius_pricing_language_redirect_url();
+    if ($url !== '' && wp_safe_redirect($url)) {
+        exit;
+    }
 }
 
 /**
@@ -421,6 +471,7 @@ function bbpa_register_freemius_i18n_hooks(): void
         $freemius->add_filter('checkout/parameters', 'bbpa_filter_freemius_checkout_parameters');
     }
 
+    add_action('admin_init', 'bbpa_redirect_freemius_pricing_to_user_language');
     add_action('admin_enqueue_scripts', 'bbpa_enqueue_freemius_pricing_i18n_adapter');
     add_action('init', 'bbpa_register_freemius_text_overrides', 1);
 }
