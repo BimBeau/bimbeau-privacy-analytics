@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.93.0
+Stable tag: 8.93.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,12 +249,10 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.93.0 =
-Alerts (Pro): new "Traffic rise" alert, an email when a day reaches at least twice its usual visits, with the site and the page that explain it. It is selected by default on new installations; on a site whose settings are already saved, select it in Settings > Alerts.
+= 8.93.1 =
+Added screenshots of the Pro features, in French and in English, for the "Upgrade to Pro" page.
 
 == Changelog ==
 
-= 8.93.0 =
-* [Feature] Alerts (Pro): new "Traffic rise" alert, an email when a day reaches at least twice its usual visits, with the site and the page that explain it. It is selected by default on new installations; on a site whose settings are already saved, select it in Settings > Alerts.
-* [Improvement] Alerts (Pro): the "Traffic drop" alert now compares the last 7 days with the 4 previous weeks and needs at least 100 fewer visits, so a quiet day or a public holiday no longer sends an email. The usual figures are now a median, so one isolated peak no longer makes the following weeks look like a drop. This also applies to sites where alerts are already on.
-* [Improvement] Alerts (Pro): the emails have a calmer wording and a color for each alert; red is kept for a site that no longer records page views. Traffic alerts are sent at most once a week each.
+= 8.93.1 =
+* [Improvement] Added screenshots of the Pro features, in French and in English, for the "Upgrade to Pro" page.
