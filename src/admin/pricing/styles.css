@@ -103,19 +103,17 @@
 
 /* Header. */
 .bbpa-pricing-header {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-	overflow: hidden;
 	border-radius: var(--bbpa-radius-card);
-	background: var(--bbpa-pricing-blue);
+	/* Shapes of the brand mark, beside the text. */
+	background: var(--bbpa-pricing-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 460' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%232748c1' stroke-width='86'%3E%3Ccircle cx='330' cy='225' r='118'/%3E%3Cpath d='M415 140L620 -65M245 310L40 515'/%3E%3C/g%3E%3C/svg%3E") right center / auto 100% no-repeat;
 	color: #fff;
 }
 
 .bbpa-pricing-header__text {
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
 	gap: 20px;
+	max-width: 700px;
 	padding: clamp(20px, 4vw, 56px);
 }
 
@@ -181,32 +179,8 @@
 	gap: 8px;
 }
 
-.bbpa-pricing-header__visual {
-	display: flex;
-	align-items: center;
-	padding: clamp(20px, 3vw, 36px);
-	/* Shapes of the brand mark. */
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 460' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%232748c1' stroke-width='86'%3E%3Ccircle cx='330' cy='225' r='118'/%3E%3Cpath d='M415 140L620 -65M245 310L40 515'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat;
-}
-
 /* Sample figures, drawn like the reports. */
-.bbpa-pricing-sample {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 12px;
-	width: 100%;
-	color: #1d2327;
-	font-size: 13px;
-}
-
-.bbpa-pricing-sample__figures {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 12px;
-}
-
-.bbpa-pricing-sample__figure,
-.bbpa-pricing-sample__funnel {
+.bbpa-pricing-sample__figure {
 	border-radius: var(--bbpa-radius-control);
 	background: #fff;
 	box-shadow: 0 0 0 1px #e3e5ef, 0 8px 18px rgba(30, 30, 60, 0.08);
@@ -237,91 +211,6 @@
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 	line-height: 1.35;
-}
-
-.bbpa-pricing-sample__header {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 2px 12px;
-	padding: 14px 18px;
-	border-bottom: 1px solid var(--bbpa-line);
-}
-
-.bbpa-pricing-sample__header strong {
-	font-size: 14px;
-	font-weight: 600;
-}
-
-.bbpa-pricing-sample__header span,
-.bbpa-pricing-sample__visits {
-	color: var(--bbpa-text-muted);
-}
-
-.bbpa-pricing-sample__steps {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 12px;
-}
-
-.bbpa-pricing .bbpa-pricing-sample__steps {
-	padding: 16px 18px;
-}
-
-.bbpa-pricing-sample__steps li {
-	display: grid;
-	grid-template-columns: 24px minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 4px 12px;
-}
-
-.bbpa-pricing-sample__rank {
-	display: grid;
-	place-items: center;
-	width: 24px;
-	height: 24px;
-	border-radius: 50%;
-	background: var(--bbpa-color-accent-soft, #e7edff);
-	font-size: 12px;
-	font-weight: 600;
-}
-
-.bbpa-pricing-sample__name {
-	font-weight: 500;
-}
-
-.bbpa-pricing-sample__visits {
-	font-variant-numeric: tabular-nums;
-}
-
-.bbpa-pricing-sample__visits strong {
-	color: #1d2327;
-	font-weight: 600;
-}
-
-.bbpa-pricing-sample__bar,
-.bbpa-pricing-sample__lost {
-	grid-column: 2 / 4;
-}
-
-.bbpa-pricing-sample__bar {
-	height: 8px;
-	overflow: hidden;
-	border-radius: 4px;
-	background: #f0f0f4;
-}
-
-.bbpa-pricing-sample__bar span {
-	display: block;
-	height: 100%;
-	border-radius: inherit;
-	background: var(--wp-admin-theme-color);
-}
-
-.bbpa-pricing-sample__lost {
-	color: #b32d3a;
-	font-size: 12px;
-	font-variant-numeric: tabular-nums;
 }
 
 /* Screens of the Pro version. */
@@ -881,13 +770,12 @@
 }
 
 @media (max-width: 960px) {
-	.bbpa-pricing-header,
-	.bbpa-pricing-showcase {
-		grid-template-columns: minmax(0, 1fr);
+	.bbpa-pricing-header {
+		background-image: none;
 	}
 
-	.bbpa-pricing-header__visual {
-		padding-top: 0;
+	.bbpa-pricing-showcase {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	/* The screen stays above the list, so that choosing a feature changes what is in view. */

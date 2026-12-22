@@ -2,7 +2,6 @@ import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 
 import PricingIcon from './PricingIcon';
-import PricingSample from './PricingSample';
 
 /**
  * Text of the refund guarantee.
@@ -75,9 +74,6 @@ const PricingHeader = ( { config, plansId, refundDays } ) => {
 						</li>
 					) ) }
 				</ul>
-			</div>
-			<div className="bbpa-pricing-header__visual">
-				<PricingSample locale={ config.locale } />
 			</div>
 		</header>
 	);

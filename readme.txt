@@ -4,7 +4,7 @@ Tags: analytics, statistics, privacy, web analytics, real-time analytics
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 8.94.0
+Stable tag: 8.94.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -249,13 +249,10 @@ More advanced privacy configurations, especially consent-based tracking, should 
 
 == Upgrade Notice ==
 
-= 8.94.0 =
-The "Upgrade to Pro" screen of the Free version is now a page of the plugin: it presents the Pro features, then lets you choose the number of sites, the billing period and the currency, with the price updated at once.
+= 8.94.1 =
+Simplified the header of the Upgrade to Pro page: the title, the two buttons and the guarantees now stand on their own, without the sample figures beside them.
 
 == Changelog ==
 
-= 8.94.0 =
-* [Feature] The "Upgrade to Pro" screen of the Free version is now a page of the plugin: it presents the Pro features, then lets you choose the number of sites, the billing period and the currency, with the price updated at once.
-* [Feature] Prices, currencies, licenses and the refund period are read from Freemius each time the page opens. Users in France see prices in euros with VAT.
-* [Improvement] The page explains what happens after the purchase and answers common questions about cancellation, refunds, payment methods and your statistics. It is translated in every language of the plugin.
-* [Improvement] The Freemius page stays available: it opens the checkout as before, and takes over when the prices cannot be shown.
+= 8.94.1 =
+* [Improvement] Simplified the header of the Upgrade to Pro page: the title, the two buttons and the guarantees now stand on their own, without the sample figures beside them.
