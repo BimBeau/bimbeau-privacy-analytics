@@ -49,7 +49,7 @@ msgid_plural "%s active visitors"
 msgstr[0] "%s ενεργός επισκέπτης"
 msgstr[1] "%s ενεργοί επισκέπτες"
 
-#: admin/admin.php
+#: admin/admin.php src/admin/pricing/PricingPlans.js
 msgid "Upgrade to Pro"
 msgstr "Αναβάθμιση σε Pro"
 
@@ -107,7 +107,7 @@ msgstr "Τα στοιχεία του λογαριασμού δεν μπορού�
 msgid "Base tracking remains active. Enriched tracking is declarable through an external CMP. Data granularity depends on collected signals."
 msgstr "Η βασική παρακολούθηση παραμένει ενεργή. Η εμπλουτισμένη παρακολούθηση μπορεί να δηλωθεί μέσω εξωτερικού CMP. Η ανάλυση των δεδομένων εξαρτάται από τα σήματα που συλλέγονται."
 
-#: admin/admin.php
+#: admin/admin.php admin/pricing-page.php
 msgid "Loading, please wait…"
 msgstr "Φόρτωση, περιμένετε…"
 
@@ -263,6 +263,10 @@ msgstr "Προβολές σελίδας"
 #: admin/dashboard-widget.php
 msgid "Referrers"
 msgstr "Παραπέμπτες"
+
+#: admin/pricing-page.php src/admin/pricing/PricingPlans.js
+msgid "Open the Freemius page"
+msgstr "Άνοιγμα της σελίδας Freemius"
 
 #: admin/review-request.php
 msgid "Thank you for using BimBeau Privacy Analytics. If it is useful to you, a short review on WordPress.org helps other site owners find it."
@@ -3314,6 +3318,439 @@ msgstr "Άνθρωποι"
 #: src/admin/panels/VisitorsPanel.js
 msgid "Robots"
 msgstr "Ρομπότ"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You pay"
+msgstr "Πληρώνετε"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "On the secure Freemius page, in your currency, with an invoice in your name."
+msgstr "Στην ασφαλή σελίδα της Freemius, στο νόμισμά σας, με τιμολόγιο στο όνομά σας."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You activate Pro"
+msgstr "Ενεργοποιείτε το Pro"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Your settings and your statistics stay in place."
+msgstr "Οι ρυθμίσεις και τα στατιστικά σας παραμένουν στη θέση τους."
+
+#. translators: %d: number of days of the refund guarantee.
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You have %d day"
+msgid_plural "You have %d days"
+msgstr[0] "Έχετε %d ημέρα"
+msgstr[1] "Έχετε %d ημέρες"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "If Pro does not suit you, ask for a <a>refund</a>."
+msgstr "Αν το Pro δεν σας ταιριάζει, ζητήστε <a>επιστροφή χρημάτων</a>."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You decide what comes next"
+msgstr "Αποφασίζετε για τη συνέχεια"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Renew, or stop: Pro keeps working, without updates or support."
+msgstr "Ανανεώστε ή σταματήστε: το Pro συνεχίζει να λειτουργεί, χωρίς ενημερώσεις ή υποστήριξη."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Renew, or cancel whenever you want from your customer area."
+msgstr "Ανανεώστε ή ακυρώστε όποτε θέλετε από την περιοχή πελατών σας."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "What happens after the purchase?"
+msgstr "Τι γίνεται μετά την αγορά;"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Secure payment by Freemius"
+msgstr "Ασφαλής πληρωμή μέσω Freemius"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Can I cancel whenever I want?"
+msgstr "Μπορώ να ακυρώσω όποτε θέλω;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, from your customer area or the Account screen. Pro keeps working afterwards, without updates or support."
+msgstr "Ναι, από την περιοχή πελατών σας ή την οθόνη «Λογαριασμός». Το Pro συνεχίζει να λειτουργεί στη συνέχεια, χωρίς ενημερώσεις ή υποστήριξη."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, from your customer area or the Account screen."
+msgstr "Ναι, από την περιοχή πελατών σας ή την οθόνη «Λογαριασμός»."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "What happens to my statistics when I upgrade to Pro?"
+msgstr "Τι γίνεται με τα στατιστικά μου όταν αναβαθμίσω σε Pro;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "They stay in your WordPress database. Pro adds reports to the ones you already use."
+msgstr "Παραμένουν στη βάση δεδομένων του WordPress σας. Το Pro προσθέτει αναφορές σε αυτές που ήδη χρησιμοποιείτε."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Do you offer refunds?"
+msgstr "Προσφέρετε επιστροφές χρημάτων;"
+
+#. translators: %d: number of days of the refund guarantee. Keep the <a> tags.
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, for %d days. The <a>refund policy</a> explains the conditions."
+msgstr "Ναι, για %d ημέρες. Η <a>πολιτική επιστροφών</a> εξηγεί τους όρους."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Which payment methods do you accept?"
+msgstr "Ποιους τρόπους πληρωμής δέχεστε;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Visa, Mastercard, American Express, and PayPal when your country allows it. Freemius collects the payment and issues the invoice."
+msgstr "Visa, Mastercard, American Express και PayPal, όταν το επιτρέπει η χώρα σας. Η Freemius εισπράττει την πληρωμή και εκδίδει το τιμολόγιο."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "How long does a license last?"
+msgstr "Πόσο διαρκεί μια άδεια;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "One month or one year, with automatic renewal. A lifetime license is paid only once."
+msgstr "Έναν μήνα ή ένα έτος, με αυτόματη ανανέωση. Η ισόβια άδεια πληρώνεται μόνο μία φορά."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Are there any setup fees?"
+msgstr "Υπάρχουν έξοδα εγκατάστασης;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "No, there are no setup fees on any license."
+msgstr "Όχι, καμία άδεια δεν έχει έξοδα εγκατάστασης."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Do I get updates and support?"
+msgstr "Λαμβάνω ενημερώσεις και υποστήριξη;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, as long as your license is active."
+msgstr "Ναι, όσο η άδειά σας είναι ενεργή."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "I have another question before buying"
+msgstr "Έχω άλλη ερώτηση πριν από την αγορά"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "<a>Write to us</a>, we also answer questions before a purchase."
+msgstr "<a>Γράψτε μας</a>, απαντάμε και σε ερωτήσεις πριν από την αγορά."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Frequently asked questions"
+msgstr "Συχνές ερωτήσεις"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "More sites, a custom setup or dedicated support?"
+msgstr "Περισσότεροι ιστότοποι, προσαρμοσμένη ρύθμιση ή αποκλειστική υποστήριξη;"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Write to us and we will prepare an offer for you."
+msgstr "Γράψτε μας και θα ετοιμάσουμε μια προσφορά για εσάς."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Contact us"
+msgstr "Επικοινωνήστε μαζί μας"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Event tracking"
+msgstr "Παρακολούθηση συμβάντων"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Follow clicks on your buttons, form submissions and visits to your key pages."
+msgstr "Παρακολουθήστε τα κλικ στα κουμπιά σας, τις υποβολές φορμών και τις επισκέψεις στις βασικές σελίδες σας."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Conversion funnels"
+msgstr "Χοάνες μετατροπών"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Measure, step by step, the path that leads to a quote request or a purchase."
+msgstr "Μετρήστε, βήμα προς βήμα, τη διαδρομή που οδηγεί σε αίτημα προσφοράς ή σε αγορά."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Details of each page"
+msgstr "Λεπτομέρειες κάθε σελίδας"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Trend, referring sites, visitors, devices, cities and engagement, page by page."
+msgstr "Εξέλιξη, ιστότοποι παραπομπής, επισκέπτες, συσκευές, πόλεις και αλληλεπίδραση, ανά σελίδα."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "WooCommerce revenue"
+msgstr "Έσοδα WooCommerce"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Orders, revenue and conversion rate for each acquisition channel."
+msgstr "Παραγγελίες, έσοδα και ποσοστό μετατροπής για κάθε κανάλι απόκτησης."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Cities on the map"
+msgstr "Πόλεις στον χάρτη"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "The list of cities and their markers on the map, on top of the countries."
+msgstr "Η λίστα των πόλεων και οι δείκτες τους στον χάρτη, επιπλέον των χωρών."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "CSV, JSON and Excel exports"
+msgstr "Εξαγωγές CSV, JSON και Excel"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Export filtered reports for your clients, your archives or your spreadsheets."
+msgstr "Εξαγάγετε φιλτραρισμένες αναφορές για τους πελάτες, το αρχείο ή τα υπολογιστικά φύλλα σας."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Statistics app"
+msgstr "Εφαρμογή στατιστικών"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "A dedicated interface, on desktop or mobile, outside the WordPress admin."
+msgstr "Ένα ξεχωριστό περιβάλλον, σε υπολογιστή ή κινητό, εκτός της διαχείρισης του WordPress."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Statistics in the editor"
+msgstr "Στατιστικά στον επεξεργαστή"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Small charts in your content lists and a summary while you edit."
+msgstr "Μικρά γραφήματα στις λίστες περιεχομένου και μια σύνοψη κατά την επεξεργασία."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Email summaries"
+msgstr "Συνόψεις μέσω email"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Key metrics, pages and channels, every day, week or month."
+msgstr "Βασικοί δείκτες, σελίδες και κανάλια, κάθε ημέρα, εβδομάδα ή μήνα."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Choice of displayed reports"
+msgstr "Επιλογή των αναφορών που εμφανίζονται"
+
+#. translators: %d: number of days of the refund guarantee.
+#: src/admin/pricing/PricingHeader.js
+msgid "Refund within %d days"
+msgstr "Επιστροφή χρημάτων εντός %d ημερών"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Updates and support included"
+msgstr "Περιλαμβάνονται ενημερώσεις και υποστήριξη"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Data stays on your server"
+msgstr "Τα δεδομένα μένουν στον διακομιστή σας"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Turn your WordPress traffic into decisions"
+msgstr "Μετατρέψτε την επισκεψιμότητα του WordPress σας σε αποφάσεις"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "See which content your visitors care about, measure the interactions that matter and share your results. Your statistics stay in WordPress."
+msgstr "Δείτε ποιο περιεχόμενο ενδιαφέρει τους επισκέπτες σας, μετρήστε τις αλληλεπιδράσεις που έχουν σημασία και μοιραστείτε τα αποτελέσματά σας. Τα στατιστικά σας παραμένουν στο WordPress."
+
+#: src/admin/pricing/PricingHeader.js
+msgid "See pricing"
+msgstr "Δείτε τις τιμές"
+
+#: src/admin/pricing/PricingHeader.js src/admin/pricing/PricingPlans.js
+msgid "Open the Pro demo"
+msgstr "Άνοιγμα της επίδειξης Pro"
+
+#: src/admin/pricing/PricingPage.js
+msgid "What customers say"
+msgstr "Τι λένε οι πελάτες"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Unlimited sites"
+msgstr "Απεριόριστοι ιστότοποι"
+
+#. translators: %d: number of sites of a license.
+#: src/admin/pricing/PricingPlans.js
+msgid "%d site"
+msgid_plural "%d sites"
+msgstr[0] "%d ιστότοπος"
+msgstr[1] "%d ιστότοποι"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Monthly"
+msgstr "Μηνιαία"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "monthly billing"
+msgstr "μηνιαία χρέωση"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "per month"
+msgstr "ανά μήνα"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Annual"
+msgstr "Ετήσια"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "annual billing"
+msgstr "ετήσια χρέωση"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "per year"
+msgstr "ανά έτος"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Lifetime"
+msgstr "Ισόβια"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "lifetime license"
+msgstr "ισόβια άδεια"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "one-time payment"
+msgstr "εφάπαξ πληρωμή"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Every Pro feature is included in every license"
+msgstr "Κάθε άδεια περιλαμβάνει όλες τις λειτουργίες Pro"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "You keep your statistics and everything the Free version offers. Pro adds:"
+msgstr "Διατηρείτε τα στατιστικά σας και όλα όσα προσφέρει η έκδοση Free. Το Pro προσθέτει:"
+
+#: src/admin/pricing/PricingPlans.js src/admin/pricing/PricingSample.js
+msgid "Sample data"
+msgstr "Δεδομένα παραδείγματος"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Views of the pricing page"
+msgstr "Προβολές της σελίδας τιμών"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Quote requests"
+msgstr "Αιτήματα προσφοράς"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "A complete WordPress opens in your browser. Nothing to install, no account."
+msgstr "Ένα πλήρες WordPress ανοίγει στο πρόγραμμα περιήγησής σας. Χωρίς εγκατάσταση, χωρίς λογαριασμό."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Number of sites"
+msgstr "Αριθμός ιστότοπων"
+
+#. translators: %s: saving as a negative percentage, for example "−56%".
+#: src/admin/pricing/PricingPlans.js
+msgid "%s per site"
+msgstr "%s ανά ιστότοπο"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Billing"
+msgstr "Χρέωση"
+
+#. translators: %s: highest saving as a negative percentage, for example "−28%".
+#: src/admin/pricing/PricingPlans.js
+msgid "up to %s"
+msgstr "έως %s"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Currency"
+msgstr "Νόμισμα"
+
+#. translators: 1: number of sites, for example "5 sites", 2: billing, for example "annual billing".
+#: src/admin/pricing/PricingPlans.js
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#. translators: %s: price without VAT.
+#: src/admin/pricing/PricingPlans.js
+msgid "%s excl. VAT"
+msgstr "%s χωρίς ΦΠΑ"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "excluding taxes"
+msgstr "χωρίς φόρους"
+
+#. translators: %s: VAT rate, for example "20%".
+#: src/admin/pricing/PricingPlans.js
+msgid "Prices include French VAT at %s. The exact amount depends on your country and your VAT number, and is calculated at checkout."
+msgstr "Οι τιμές περιλαμβάνουν γαλλικό ΦΠΑ %s. Το ακριβές ποσό εξαρτάται από τη χώρα και τον αριθμό ΦΠΑ σας και υπολογίζεται κατά την πληρωμή."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Prices do not include taxes. VAT or the taxes of your country are calculated at checkout."
+msgstr "Οι τιμές δεν περιλαμβάνουν φόρους. Ο ΦΠΑ ή οι φόροι της χώρας σας υπολογίζονται κατά την πληρωμή."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Visa, Mastercard, American Express, JCB, iDEAL and PayPal"
+msgstr "Visa, Mastercard, American Express, JCB, iDEAL και PayPal"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Reading the prices from Freemius…"
+msgstr "Ανάγνωση των τιμών από τη Freemius…"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Try again"
+msgstr "Δοκιμάστε ξανά"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "The prices could not be read from Freemius."
+msgstr "Δεν ήταν δυνατή η ανάγνωση των τιμών από τη Freemius."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Your site did not receive a usable answer. Try again, or choose your license on the Freemius page."
+msgstr "Ο ιστότοπός σας δεν έλαβε αξιοποιήσιμη απάντηση. Δοκιμάστε ξανά ή επιλέξτε την άδειά σας στη σελίδα της Freemius."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Upgrade to the Pro version"
+msgstr "Αναβαθμίστε στην έκδοση Pro"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Services page viewed"
+msgstr "Προβολή σελίδας υπηρεσιών"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Pricing page viewed"
+msgstr "Προβολή σελίδας τιμών"
+
+#: src/admin/pricing/PricingSample.js
+msgid "“Request a quote” click"
+msgstr "Κλικ στο «Ζητήστε προσφορά»"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Contact form submitted"
+msgstr "Υποβολή φόρμας επικοινωνίας"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Example of a conversion funnel in the Pro version, with the visits and drop-offs of each step."
+msgstr "Παράδειγμα χοάνης μετατροπών στην έκδοση Pro, με τις επισκέψεις και τις εγκαταλείψεις κάθε βήματος."
+
+#: src/admin/pricing/PricingSample.js
+msgid "Visits entered"
+msgstr "Επισκέψεις που εισήλθαν"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Conversion rate"
+msgstr "Ποσοστό μετατροπής"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Quote request"
+msgstr "Αίτημα προσφοράς"
+
+#. translators: 1: number of visits that stopped at this step, 2: percentage of the visits of the step.
+#: src/admin/pricing/PricingSample.js
+msgid "%1$s drop-off (%2$s)"
+msgid_plural "%1$s drop-offs (%2$s)"
+msgstr[0] "%1$s εγκατάλειψη (%2$s)"
+msgstr[1] "%1$s εγκαταλείψεις (%2$s)"
+
+#: src/admin/pricing/PricingShowcase.js
+msgid "Look at Pro before you choose"
+msgstr "Δείτε το Pro πριν επιλέξετε"
+
+#: src/admin/pricing/PricingShowcase.js
+msgid "Screens of the plugin, with a sample month of traffic."
+msgstr "Οθόνες του προσθέτου, με έναν μήνα επισκεψιμότητας ως παράδειγμα."
+
+#. translators: %s: name of a feature of the Pro version.
+#: src/admin/pricing/PricingShowcase.js
+msgid "Screenshot: %s"
+msgstr "Στιγμιότυπο οθόνης: %s"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Smartphone"

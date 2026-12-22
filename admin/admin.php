@@ -551,7 +551,9 @@ function bbpa_render_active_license_message(object $freemius): void
 }
 
 /**
- * Delegate rendering of the pricing page to Freemius, except on a site that only has to install Pro.
+ * Render the pricing screen: the page of the plugin in the Free version, the Freemius one for the
+ * checkout, the Pro version and `bbpa_pricing_view=freemius`, or a message on a site that only has
+ * to install Pro.
  */
 function bbpa_render_freemius_pricing_page(): void
 {
@@ -562,6 +564,11 @@ function bbpa_render_freemius_pricing_page(): void
 
     if (bbpa_should_render_active_license_message($freemius)) {
         bbpa_render_active_license_message($freemius);
+        return;
+    }
+
+    if (bbpa_should_render_pricing_page($freemius)) {
+        bbpa_render_pricing_page();
         return;
     }
 

@@ -3,5 +3,8 @@
  */
 
 import { bootstrapAdmin } from './bootstrap-common';
+import { mountPricingPage } from './pricing/mountPricingPage';
 
-bootstrapAdmin();
+if ( ! mountPricingPage() ) {
+	bootstrapAdmin();
+}

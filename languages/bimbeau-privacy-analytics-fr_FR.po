@@ -49,7 +49,7 @@ msgid_plural "%s active visitors"
 msgstr[0] "%s visiteur actif"
 msgstr[1] "%s visiteurs actifs"
 
-#: admin/admin.php
+#: admin/admin.php src/admin/pricing/PricingPlans.js
 msgid "Upgrade to Pro"
 msgstr "Passer à la version Pro"
 
@@ -107,7 +107,7 @@ msgstr "Les informations du compte ne peuvent pas être affichées en lecture se
 msgid "Base tracking remains active. Enriched tracking is declarable through an external CMP. Data granularity depends on collected signals."
 msgstr "Le suivi de base reste actif. Le suivi enrichi peut être déclaré via une CMP externe. La granularité des données dépend des signaux collectés."
 
-#: admin/admin.php
+#: admin/admin.php admin/pricing-page.php
 msgid "Loading, please wait…"
 msgstr "Chargement, veuillez patienter…"
 
@@ -263,6 +263,10 @@ msgstr "Pages vues"
 #: admin/dashboard-widget.php
 msgid "Referrers"
 msgstr "Sites référents"
+
+#: admin/pricing-page.php src/admin/pricing/PricingPlans.js
+msgid "Open the Freemius page"
+msgstr "Ouvrir la page Freemius"
 
 #: admin/review-request.php
 msgid "Thank you for using BimBeau Privacy Analytics. If it is useful to you, a short review on WordPress.org helps other site owners find it."
@@ -3314,6 +3318,439 @@ msgstr "Humains"
 #: src/admin/panels/VisitorsPanel.js
 msgid "Robots"
 msgstr "Robots"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You pay"
+msgstr "Vous payez"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "On the secure Freemius page, in your currency, with an invoice in your name."
+msgstr "Sur la page sécurisée de Freemius, dans votre devise, avec une facture à votre nom."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You activate Pro"
+msgstr "Vous activez Pro"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Your settings and your statistics stay in place."
+msgstr "Vos réglages et vos statistiques restent en place."
+
+#. translators: %d: number of days of the refund guarantee.
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You have %d day"
+msgid_plural "You have %d days"
+msgstr[0] "Vous avez %d jour"
+msgstr[1] "Vous avez %d jours"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "If Pro does not suit you, ask for a <a>refund</a>."
+msgstr "Pro ne vous convient pas ? Demandez le <a>remboursement</a>."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You decide what comes next"
+msgstr "Vous décidez de la suite"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Renew, or stop: Pro keeps working, without updates or support."
+msgstr "Renouvelez, ou arrêtez : Pro reste utilisable, sans mises à jour ni support."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Renew, or cancel whenever you want from your customer area."
+msgstr "Renouvelez, ou résiliez quand vous voulez depuis votre espace client."
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "What happens after the purchase?"
+msgstr "Et après l’achat ?"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Secure payment by Freemius"
+msgstr "Paiement sécurisé par Freemius"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Can I cancel whenever I want?"
+msgstr "Puis-je résilier à tout moment ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, from your customer area or the Account screen. Pro keeps working afterwards, without updates or support."
+msgstr "Oui, depuis votre espace client ou l’écran Compte. Pro reste utilisable ensuite, sans mises à jour ni support."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, from your customer area or the Account screen."
+msgstr "Oui, depuis votre espace client ou l’écran Compte."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "What happens to my statistics when I upgrade to Pro?"
+msgstr "Que deviennent mes statistiques en passant à Pro ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "They stay in your WordPress database. Pro adds reports to the ones you already use."
+msgstr "Elles restent dans votre base WordPress. Pro ajoute des rapports à ceux que vous utilisez déjà."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Do you offer refunds?"
+msgstr "Proposez-vous des remboursements ?"
+
+#. translators: %d: number of days of the refund guarantee. Keep the <a> tags.
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, for %d days. The <a>refund policy</a> explains the conditions."
+msgstr "Oui, pendant %d jours. La <a>politique de remboursement</a> en précise les conditions."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Which payment methods do you accept?"
+msgstr "Quels moyens de paiement acceptez-vous ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Visa, Mastercard, American Express, and PayPal when your country allows it. Freemius collects the payment and issues the invoice."
+msgstr "Visa, Mastercard, American Express et PayPal lorsque votre pays le permet. Freemius encaisse le paiement et émet la facture."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "How long does a license last?"
+msgstr "Combien de temps dure une licence ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "One month or one year, with automatic renewal. A lifetime license is paid only once."
+msgstr "Un mois ou un an, avec renouvellement automatique. La licence à vie se paie une seule fois."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Are there any setup fees?"
+msgstr "Y a-t-il des frais d’installation ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "No, there are no setup fees on any license."
+msgstr "Non, aucune licence n’a de frais d’installation."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Do I get updates and support?"
+msgstr "Est-ce que je reçois les mises à jour et le support ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, as long as your license is active."
+msgstr "Oui, tant que votre licence est active."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "I have another question before buying"
+msgstr "J’ai une autre question avant d’acheter"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "<a>Write to us</a>, we also answer questions before a purchase."
+msgstr "<a>Écrivez-nous</a>, nous répondons aussi avant l’achat."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Frequently asked questions"
+msgstr "Questions fréquentes"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "More sites, a custom setup or dedicated support?"
+msgstr "Plus de sites, une mise en place sur mesure ou un support dédié ?"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Write to us and we will prepare an offer for you."
+msgstr "Écrivez-nous, nous préparons une offre adaptée."
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Contact us"
+msgstr "Nous contacter"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Event tracking"
+msgstr "Suivi des évènements"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Follow clicks on your buttons, form submissions and visits to your key pages."
+msgstr "Suivez les clics sur vos boutons, les envois de formulaires et les visites de vos pages clés."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Conversion funnels"
+msgstr "Tunnels de conversion"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Measure, step by step, the path that leads to a quote request or a purchase."
+msgstr "Mesurez étape par étape le parcours qui mène à une demande de devis ou à un achat."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Details of each page"
+msgstr "Détail par page"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Trend, referring sites, visitors, devices, cities and engagement, page by page."
+msgstr "Évolution, sites référents, visiteurs, appareils, villes et engagement, page par page."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "WooCommerce revenue"
+msgstr "Chiffre d’affaires WooCommerce"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Orders, revenue and conversion rate for each acquisition channel."
+msgstr "Commandes, chiffre d’affaires et taux de conversion par canal d’acquisition."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Cities on the map"
+msgstr "Villes sur la carte"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "The list of cities and their markers on the map, on top of the countries."
+msgstr "La liste des villes et leurs repères sur la carte, en plus des pays."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "CSV, JSON and Excel exports"
+msgstr "Exports CSV, JSON et Excel"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Export filtered reports for your clients, your archives or your spreadsheets."
+msgstr "Exportez les rapports filtrés pour vos clients, vos archives ou vos tableurs."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Statistics app"
+msgstr "Application de statistiques"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "A dedicated interface, on desktop or mobile, outside the WordPress admin."
+msgstr "Une interface dédiée, sur ordinateur ou mobile, en dehors de l’administration WordPress."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Statistics in the editor"
+msgstr "Statistiques dans l’éditeur"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Small charts in your content lists and a summary while you edit."
+msgstr "De petits graphiques dans les listes de contenus et un résumé pendant la modification."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Email summaries"
+msgstr "Résumés par e-mail"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Key metrics, pages and channels, every day, week or month."
+msgstr "Les indicateurs clés, les pages et les canaux, chaque jour, semaine ou mois."
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Choice of displayed reports"
+msgstr "Choix des rapports affichés"
+
+#. translators: %d: number of days of the refund guarantee.
+#: src/admin/pricing/PricingHeader.js
+msgid "Refund within %d days"
+msgstr "Remboursé sous %d jours"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Updates and support included"
+msgstr "Mises à jour et support inclus"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Data stays on your server"
+msgstr "Données sur votre serveur"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Turn your WordPress traffic into decisions"
+msgstr "Transformez votre trafic WordPress en décisions"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "See which content your visitors care about, measure the interactions that matter and share your results. Your statistics stay in WordPress."
+msgstr "Découvrez quels contenus intéressent vos visiteurs, mesurez les interactions qui comptent et partagez vos résultats. Vos statistiques restent dans WordPress."
+
+#: src/admin/pricing/PricingHeader.js
+msgid "See pricing"
+msgstr "Voir les tarifs"
+
+#: src/admin/pricing/PricingHeader.js src/admin/pricing/PricingPlans.js
+msgid "Open the Pro demo"
+msgstr "Ouvrir la démo Pro"
+
+#: src/admin/pricing/PricingPage.js
+msgid "What customers say"
+msgstr "Ce qu’en disent les clients"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Unlimited sites"
+msgstr "Sites illimités"
+
+#. translators: %d: number of sites of a license.
+#: src/admin/pricing/PricingPlans.js
+msgid "%d site"
+msgid_plural "%d sites"
+msgstr[0] "%d site"
+msgstr[1] "%d sites"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Monthly"
+msgstr "Mensuel"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "monthly billing"
+msgstr "facturation mensuelle"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "per month"
+msgstr "par mois"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Annual"
+msgstr "Annuel"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "annual billing"
+msgstr "facturation annuelle"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "per year"
+msgstr "par an"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Lifetime"
+msgstr "À vie"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "lifetime license"
+msgstr "licence à vie"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "one-time payment"
+msgstr "paiement unique"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Every Pro feature is included in every license"
+msgstr "Toutes les fonctionnalités Pro sont incluses dans chaque licence"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "You keep your statistics and everything the Free version offers. Pro adds:"
+msgstr "Vous gardez vos statistiques et tout ce que propose la version Free. Pro ajoute :"
+
+#: src/admin/pricing/PricingPlans.js src/admin/pricing/PricingSample.js
+msgid "Sample data"
+msgstr "Données d’exemple"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Views of the pricing page"
+msgstr "Vues de la page Tarifs"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Quote requests"
+msgstr "Demandes de devis"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "A complete WordPress opens in your browser. Nothing to install, no account."
+msgstr "Un WordPress complet s’ouvre dans votre navigateur. Rien à installer, aucun compte."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Number of sites"
+msgstr "Nombre de sites"
+
+#. translators: %s: saving as a negative percentage, for example "−56%".
+#: src/admin/pricing/PricingPlans.js
+msgid "%s per site"
+msgstr "%s par site"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Billing"
+msgstr "Facturation"
+
+#. translators: %s: highest saving as a negative percentage, for example "−28%".
+#: src/admin/pricing/PricingPlans.js
+msgid "up to %s"
+msgstr "jusqu’à %s"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Currency"
+msgstr "Devise"
+
+#. translators: 1: number of sites, for example "5 sites", 2: billing, for example "annual billing".
+#: src/admin/pricing/PricingPlans.js
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
+
+#. translators: %s: price without VAT.
+#: src/admin/pricing/PricingPlans.js
+msgid "%s excl. VAT"
+msgstr "%s HT"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "excluding taxes"
+msgstr "hors taxes"
+
+#. translators: %s: VAT rate, for example "20%".
+#: src/admin/pricing/PricingPlans.js
+msgid "Prices include French VAT at %s. The exact amount depends on your country and your VAT number, and is calculated at checkout."
+msgstr "Les prix incluent la TVA française de %s. Le montant exact dépend de votre pays et de votre numéro de TVA, et se calcule au paiement."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Prices do not include taxes. VAT or the taxes of your country are calculated at checkout."
+msgstr "Les prix sont affichés hors taxes. La TVA ou les taxes de votre pays sont calculées au paiement."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Visa, Mastercard, American Express, JCB, iDEAL and PayPal"
+msgstr "Visa, Mastercard, American Express, JCB, iDEAL et PayPal"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Reading the prices from Freemius…"
+msgstr "Lecture des tarifs dans Freemius…"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Try again"
+msgstr "Réessayer"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "The prices could not be read from Freemius."
+msgstr "Les tarifs n’ont pas pu être lus dans Freemius."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Your site did not receive a usable answer. Try again, or choose your license on the Freemius page."
+msgstr "Votre site n’a pas reçu de réponse exploitable. Réessayez, ou choisissez votre licence sur la page Freemius."
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Upgrade to the Pro version"
+msgstr "Passez à la version Pro"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Services page viewed"
+msgstr "Consultation des services"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Pricing page viewed"
+msgstr "Consultation des tarifs"
+
+#: src/admin/pricing/PricingSample.js
+msgid "“Request a quote” click"
+msgstr "Clic « Demander un devis »"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Contact form submitted"
+msgstr "Envoi du formulaire de contact"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Example of a conversion funnel in the Pro version, with the visits and drop-offs of each step."
+msgstr "Exemple de tunnel de conversion dans la version Pro, avec les visites et les abandons de chaque étape."
+
+#: src/admin/pricing/PricingSample.js
+msgid "Visits entered"
+msgstr "Visites entrées"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Conversion rate"
+msgstr "Taux de conversion"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Quote request"
+msgstr "Demande de devis"
+
+#. translators: 1: number of visits that stopped at this step, 2: percentage of the visits of the step.
+#: src/admin/pricing/PricingSample.js
+msgid "%1$s drop-off (%2$s)"
+msgid_plural "%1$s drop-offs (%2$s)"
+msgstr[0] "%1$s abandon (%2$s)"
+msgstr[1] "%1$s abandons (%2$s)"
+
+#: src/admin/pricing/PricingShowcase.js
+msgid "Look at Pro before you choose"
+msgstr "Regardez Pro avant de choisir"
+
+#: src/admin/pricing/PricingShowcase.js
+msgid "Screens of the plugin, with a sample month of traffic."
+msgstr "Des écrans de l’extension, avec un mois de trafic d’exemple."
+
+#. translators: %s: name of a feature of the Pro version.
+#: src/admin/pricing/PricingShowcase.js
+msgid "Screenshot: %s"
+msgstr "Capture d’écran : %s"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Smartphone"

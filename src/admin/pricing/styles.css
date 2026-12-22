@@ -1,0 +1,953 @@
+/*
+ * "Upgrade to Pro" page of the Free version.
+ */
+.bbpa-pricing {
+	--bbpa-pricing-blue: #3253e8;
+	--bbpa-pricing-gap: clamp(32px, 4vw, 56px);
+	display: grid;
+	/* A grid column never grows with its content: the page keeps the width of the screen. */
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--bbpa-pricing-gap);
+	max-width: 1160px;
+	margin: 0 auto;
+	padding: 12px 0 48px;
+	color: #1d2327;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.bbpa-pricing *,
+.bbpa-pricing *::before,
+.bbpa-pricing *::after {
+	box-sizing: border-box;
+}
+
+.bbpa-pricing :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote) {
+	margin: 0;
+	padding: 0;
+}
+
+.bbpa-pricing :is(ul, ol) {
+	list-style: none;
+}
+
+.bbpa-pricing li {
+	margin: 0;
+}
+
+.bbpa-pricing p {
+	font-size: inherit;
+	line-height: inherit;
+	text-wrap: pretty;
+}
+
+.bbpa-pricing h2 {
+	color: inherit;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.bbpa-pricing h3 {
+	color: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.bbpa-pricing__icon {
+	flex: none;
+}
+
+.bbpa-pricing__section {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 20px;
+}
+
+.bbpa-pricing__intro {
+	display: grid;
+	gap: 6px;
+}
+
+.bbpa-pricing__intro p {
+	max-width: 68ch;
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing__badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background: #d2f6f1;
+	color: #1d2327;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.bbpa-pricing__cards {
+	display: block;
+	width: 199px;
+	max-width: 100%;
+	height: 24px;
+}
+
+.bbpa-pricing .components-button {
+	gap: 8px;
+	border-radius: 4px;
+}
+
+/* Header. */
+.bbpa-pricing-header {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+	overflow: hidden;
+	border-radius: var(--bbpa-radius-card);
+	background: var(--bbpa-pricing-blue);
+	color: #fff;
+}
+
+.bbpa-pricing-header__text {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 20px;
+	padding: clamp(20px, 4vw, 56px);
+}
+
+.bbpa-pricing-header h1 {
+	color: inherit;
+	font-size: clamp(26px, 3vw, 36px);
+	font-weight: 600;
+	line-height: 1.18;
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+}
+
+.bbpa-pricing-header p {
+	max-width: 48ch;
+	font-size: 16px;
+	line-height: 1.55;
+}
+
+.bbpa-pricing-header__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.bbpa-pricing-header .bbpa-pricing-header__button.components-button {
+	height: 44px;
+	padding: 0 20px;
+	box-shadow: inset 0 0 0 1px #fff;
+	color: #fff;
+	font-weight: 500;
+}
+
+.bbpa-pricing-header .bbpa-pricing-header__button.components-button:hover {
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+}
+
+.bbpa-pricing-header .bbpa-pricing-header__button.components-button.is-solid {
+	background: #fff;
+	color: #1d35b4;
+}
+
+.bbpa-pricing-header .bbpa-pricing-header__button.components-button.is-solid:hover {
+	background: #e7edff;
+	color: #1d35b4;
+}
+
+.bbpa-pricing-header .bbpa-pricing-header__button.components-button:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+
+.bbpa-pricing-header__trust {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	font-size: 13px;
+}
+
+.bbpa-pricing-header__trust li {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.bbpa-pricing-header__visual {
+	display: flex;
+	align-items: center;
+	padding: clamp(20px, 3vw, 36px);
+	/* Shapes of the brand mark. */
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 460' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%232748c1' stroke-width='86'%3E%3Ccircle cx='330' cy='225' r='118'/%3E%3Cpath d='M415 140L620 -65M245 310L40 515'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat;
+}
+
+/* Sample figures, drawn like the reports. */
+.bbpa-pricing-sample {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+	width: 100%;
+	color: #1d2327;
+	font-size: 13px;
+}
+
+.bbpa-pricing-sample__figures {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.bbpa-pricing-sample__figure,
+.bbpa-pricing-sample__funnel {
+	border-radius: var(--bbpa-radius-control);
+	background: #fff;
+	box-shadow: 0 0 0 1px #e3e5ef, 0 8px 18px rgba(30, 30, 60, 0.08);
+}
+
+.bbpa-pricing-sample__figure {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 16px;
+}
+
+.bbpa-pricing-sample__figure .bbpa-pricing__icon {
+	color: var(--wp-admin-theme-color);
+}
+
+.bbpa-pricing-sample__label {
+	font-size: 12px;
+}
+
+.bbpa-pricing-sample__value {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 8px;
+	font-size: 22px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.35;
+}
+
+.bbpa-pricing-sample__header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 2px 12px;
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--bbpa-line);
+}
+
+.bbpa-pricing-sample__header strong {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.bbpa-pricing-sample__header span,
+.bbpa-pricing-sample__visits {
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing-sample__steps {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+
+.bbpa-pricing .bbpa-pricing-sample__steps {
+	padding: 16px 18px;
+}
+
+.bbpa-pricing-sample__steps li {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+.bbpa-pricing-sample__rank {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: var(--bbpa-color-accent-soft, #e7edff);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.bbpa-pricing-sample__name {
+	font-weight: 500;
+}
+
+.bbpa-pricing-sample__visits {
+	font-variant-numeric: tabular-nums;
+}
+
+.bbpa-pricing-sample__visits strong {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.bbpa-pricing-sample__bar,
+.bbpa-pricing-sample__lost {
+	grid-column: 2 / 4;
+}
+
+.bbpa-pricing-sample__bar {
+	height: 8px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: #f0f0f4;
+}
+
+.bbpa-pricing-sample__bar span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--wp-admin-theme-color);
+}
+
+.bbpa-pricing-sample__lost {
+	color: #b32d3a;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Screens of the Pro version. */
+.bbpa-pricing-showcase,
+.bbpa-pricing-plans,
+.bbpa-pricing-after,
+.bbpa-pricing-contact,
+.bbpa-pricing-reviews figure,
+.bbpa-pricing-showcase__list li {
+	border-radius: var(--bbpa-radius-card);
+	background: #fff;
+	box-shadow: var(--bbpa-shadow-card);
+}
+
+.bbpa-pricing-showcase {
+	display: grid;
+	grid-template-columns: minmax(260px, 1fr) minmax(0, 1.9fr);
+	overflow: hidden;
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tabs {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 12px;
+	border: 0;
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tabs .components-tab-panel__tabs-item {
+	display: block;
+	flex: none;
+	width: 100%;
+	/* WordPress fixes the height of a tab with !important; the selected one holds two texts here. */
+	height: auto !important;
+	min-height: 48px;
+	margin: 0;
+	padding: 13px 16px;
+	border-radius: var(--bbpa-radius-control);
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.55;
+	text-align: start;
+	white-space: normal;
+}
+
+/* The selected tab is a filled row: the line WordPress draws under or beside a tab is not used. */
+.bbpa-pricing-showcase .components-tab-panel__tabs::before,
+.bbpa-pricing-showcase .components-tab-panel__tabs::after,
+.bbpa-pricing-showcase .components-tab-panel__tabs .components-tab-panel__tabs-item::after,
+.bbpa-pricing-showcase .components-tab-panel__tabs[aria-orientation] .components-tab-panel__tabs-item-label::after {
+	content: none;
+}
+
+.bbpa-pricing-showcase__feature {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tabs .components-tab-panel__tabs-item:hover {
+	background: var(--bbpa-surface-hover);
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tabs .components-tab-panel__tabs-item[aria-selected="true"] {
+	background: var(--bbpa-color-accent-soft, #e7edff);
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tabs .components-tab-panel__tabs-item:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color);
+	outline: none;
+}
+
+.bbpa-pricing-showcase .bbpa-pricing__icon,
+.bbpa-pricing-showcase__list .bbpa-pricing__icon {
+	margin-top: 2px;
+	color: var(--wp-admin-theme-color);
+}
+
+.bbpa-pricing-showcase__text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.bbpa-pricing-showcase__description {
+	color: var(--bbpa-text-muted);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.bbpa-pricing-showcase [role="tab"]:not([aria-selected="true"]) .bbpa-pricing-showcase__description {
+	display: none;
+}
+
+.bbpa-pricing-showcase [role="tab"][aria-selected="true"] .bbpa-pricing-showcase__title,
+.bbpa-pricing-showcase__list .bbpa-pricing-showcase__title {
+	font-weight: 600;
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tab-content {
+	display: grid;
+	align-items: center;
+	overflow: hidden;
+	padding: clamp(16px, 2.6vw, 32px);
+	background: var(--bbpa-pricing-blue);
+}
+
+.bbpa-pricing-showcase .components-tab-panel__tab-content:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: -6px;
+}
+
+.bbpa-pricing-showcase__screen {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 903 / 555;
+	object-fit: contain;
+	filter: drop-shadow(0 18px 28px rgba(10, 22, 90, 0.38));
+	animation: bbpa-fade var(--bbpa-duration) linear;
+}
+
+.bbpa-pricing-showcase__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+	gap: 16px;
+}
+
+.bbpa-pricing-showcase__list li {
+	padding: 20px;
+}
+
+/* Licenses. */
+.bbpa-pricing-plans {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	overflow: hidden;
+	/* Below the WordPress toolbar when the page scrolls to the prices. */
+	scroll-margin-top: 48px;
+}
+
+.bbpa-pricing-plans__content,
+.bbpa-pricing-plans__selector {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	min-width: 0;
+	padding: clamp(20px, 3vw, 36px);
+}
+
+.bbpa-pricing-plans__selector {
+	background: #f8f9fb;
+	box-shadow: -1px 0 0 var(--bbpa-line);
+}
+
+.bbpa-pricing .bbpa-pricing-plans__compact-title {
+	display: none;
+}
+
+.bbpa-pricing-plans__features {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+	gap: 14px 24px;
+}
+
+.bbpa-pricing-plans__features li {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.bbpa-pricing-plans__features .bbpa-pricing__icon {
+	margin-top: 1px;
+	color: var(--wp-admin-theme-color);
+}
+
+.bbpa-pricing-plans__sample {
+	display: grid;
+	flex: 1;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-content: center;
+	gap: 12px;
+	padding: 20px;
+	border-radius: var(--bbpa-radius-control);
+	background: #eff2fd;
+}
+
+.bbpa-pricing-plans__sample-title {
+	grid-column: 1 / -1;
+	color: var(--bbpa-text-muted);
+	font-size: 12px;
+}
+
+.bbpa-pricing-plans__demo {
+	padding-top: 16px;
+	border-top: 1px solid var(--bbpa-line);
+}
+
+.bbpa-pricing-plans__demo .components-button.is-link {
+	height: auto;
+	min-height: 32px;
+}
+
+.bbpa-pricing-plans__demo p {
+	color: var(--bbpa-text-muted);
+	font-size: 13px;
+}
+
+/* One row per number of sites; the whole row selects it. */
+.bbpa-pricing .bbpa-pricing-plans__tiers {
+	margin: 0;
+}
+
+.bbpa-pricing .bbpa-pricing-plans__tiers legend,
+.bbpa-pricing-plans__tiers > .components-base-control__field > .components-base-control__label,
+.bbpa-pricing-plans__label,
+.bbpa-pricing .bbpa-pricing-plans__currency .components-input-control__label.components-input-control__label,
+.bbpa-pricing-plans__currency .components-base-control__label {
+	display: block;
+	margin: 0 0 8px;
+	padding: 0;
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.5;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* The field already separates this label from the list below. */
+.bbpa-pricing .bbpa-pricing-plans__currency .components-input-control__label.components-input-control__label {
+	margin: 0;
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__group-wrapper {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px;
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__option {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 56px;
+	padding: 8px 16px;
+	border-radius: var(--bbpa-radius-control);
+	background: #fff;
+	box-shadow: inset 0 0 0 1px #c3c4c7;
+	transition: box-shadow var(--bbpa-duration-fast);
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__option:hover {
+	box-shadow: inset 0 0 0 1px var(--wp-admin-theme-color);
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__option:has(input:checked) {
+	box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color);
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__option input {
+	flex: none;
+	margin: 0;
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__option label {
+	flex: 1;
+	min-width: 0;
+	color: #1d2327;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.bbpa-pricing-plans__tiers .components-radio-control__option label::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	cursor: pointer;
+}
+
+.bbpa-pricing-plans__tier {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 8px;
+}
+
+.bbpa-pricing-plans__tier strong {
+	font-weight: 600;
+}
+
+.bbpa-pricing-plans__tier-price {
+	margin-inline-start: auto;
+	font-variant-numeric: tabular-nums;
+}
+
+.bbpa-pricing-plans__options {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 16px 12px;
+}
+
+.bbpa-pricing-plans__cycles {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 4px;
+	border-radius: var(--bbpa-radius-control);
+	background: #fff;
+	box-shadow: inset 0 0 0 1px #8c8f94;
+}
+
+.bbpa-pricing-plans__cycles .components-button {
+	/* Long translations take two lines: each of them is then filled. */
+	flex: 1 1 auto;
+	justify-content: center;
+	height: 40px;
+	padding: 0 clamp(8px, 1.1vw, 16px);
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.bbpa-pricing-plans__cycles .components-button.is-pressed,
+.bbpa-pricing-plans__cycles .components-button.is-pressed:hover:not(:disabled) {
+	background: var(--wp-admin-theme-color);
+	color: #fff;
+}
+
+.bbpa-pricing-plans__cycles .bbpa-pricing__badge {
+	padding: 2px 6px;
+}
+
+.bbpa-pricing-plans__currency {
+	min-width: 120px;
+}
+
+.bbpa-pricing .bbpa-pricing-plans__currency .components-base-control__field {
+	margin: 0;
+}
+
+.bbpa-pricing .bbpa-pricing-plans__currency .components-select-control__input.components-select-control__input {
+	height: 48px;
+	min-height: 48px;
+	font-size: 14px;
+}
+
+.bbpa-pricing-plans__total {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding-top: 18px;
+	border-top: 1px solid var(--bbpa-line);
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing-plans__price {
+	color: #1d2327;
+	font-size: 36px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+
+.bbpa-pricing-plans__net {
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	line-height: 2.4;
+}
+
+.bbpa-pricing .bbpa-pricing-plans__buy.components-button {
+	justify-content: center;
+	width: 100%;
+	height: 48px;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.bbpa-pricing-plans__trust {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	font-size: 13px;
+}
+
+.bbpa-pricing-plans__trust span,
+.bbpa-pricing-after__payment span {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.bbpa-pricing-plans__tax {
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing p.bbpa-pricing-plans__tax {
+	font-size: 12px;
+}
+
+.bbpa-pricing-plans__loading {
+	display: grid;
+	gap: 12px;
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing-plans__placeholder {
+	height: 56px;
+	border-radius: var(--bbpa-radius-control);
+	background: #e9ebef;
+	animation: bbpa-pricing-wait 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes bbpa-pricing-wait {
+	to {
+		opacity: 0.45;
+	}
+}
+
+.bbpa-pricing .bbpa-pricing-plans__error.components-notice {
+	margin: 0;
+}
+
+.bbpa-pricing-plans__error .components-notice__actions {
+	margin-top: 12px;
+}
+
+/* After the purchase. */
+.bbpa-pricing-after {
+	padding: clamp(20px, 3vw, 32px);
+}
+
+.bbpa-pricing-after__steps {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	gap: 24px 12px;
+}
+
+.bbpa-pricing .bbpa-pricing-after__steps {
+	margin-top: 24px;
+}
+
+.bbpa-pricing-after__steps li {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+	padding-inline-end: 16px;
+}
+
+.bbpa-pricing-after__rank {
+	display: flex;
+	align-items: center;
+	margin-inline-end: -16px;
+	margin-bottom: 8px;
+	/* The number is drawn on a disc, the line leads to the next step. */
+	background: radial-gradient(circle at 16px 50%, var(--wp-admin-theme-color) 15.5px, transparent 16px);
+	color: #fff;
+	font-weight: 600;
+	line-height: 32px;
+	text-indent: 12px;
+}
+
+.bbpa-pricing-after__steps li:not(:last-child) .bbpa-pricing-after__rank::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	margin-inline-start: 24px;
+	background: #c3c4c7;
+}
+
+.bbpa-pricing-after__steps p {
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing-after__payment {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 28px;
+	margin-top: 28px;
+	padding-top: 20px;
+	border-top: 1px solid var(--bbpa-line);
+}
+
+.bbpa-pricing-after__payment img:not(.bbpa-pricing__cards) {
+	display: block;
+	width: auto;
+	height: 26px;
+}
+
+/* Reviews, questions and contact. */
+.bbpa-pricing-reviews {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+	gap: 16px;
+}
+
+.bbpa-pricing .bbpa-pricing-reviews figure {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 24px;
+}
+
+.bbpa-pricing-reviews figcaption {
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing-faq {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+	gap: 24px 56px;
+}
+
+.bbpa-pricing-faq dt {
+	font-weight: 600;
+}
+
+.bbpa-pricing .bbpa-pricing-faq dd {
+	margin-top: 4px;
+	color: var(--bbpa-text-muted);
+	text-wrap: pretty;
+}
+
+.bbpa-pricing-contact {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+	padding: 16px 24px;
+}
+
+.bbpa-pricing-contact p {
+	flex: 1 1 320px;
+	color: var(--bbpa-text-muted);
+}
+
+.bbpa-pricing-contact strong {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+.bbpa-pricing-contact .components-button {
+	height: 44px;
+	padding: 0 20px;
+}
+
+@media (max-width: 960px) {
+	.bbpa-pricing-header,
+	.bbpa-pricing-showcase {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.bbpa-pricing-header__visual {
+		padding-top: 0;
+	}
+
+	/* The screen stays above the list, so that choosing a feature changes what is in view. */
+	.bbpa-pricing-showcase .components-tab-panel__tab-content {
+		order: -1;
+	}
+
+	.bbpa-pricing-after__steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-flow: row;
+	}
+
+	.bbpa-pricing-after__steps li:not(:last-child) .bbpa-pricing-after__rank::after {
+		content: none;
+	}
+}
+
+@media (max-width: 782px) {
+	.bbpa-pricing {
+		padding-top: 4px;
+	}
+
+	/*
+	 * The screens above have just presented every feature: on a phone the prices only keep their
+	 * title and the choice of the license.
+	 */
+	.bbpa-pricing-plans {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.bbpa-pricing-plans__content {
+		display: none;
+	}
+
+	.bbpa-pricing .bbpa-pricing-plans__compact-title {
+		display: block;
+	}
+
+	.bbpa-pricing-plans__selector {
+		background: #fff;
+		box-shadow: none;
+	}
+
+	.bbpa-pricing-plans__options > * {
+		flex: 1 1 100%;
+	}
+
+	.bbpa-pricing-plans__cycles {
+		display: flex;
+	}
+}
+
+@media (max-width: 600px) {
+	.bbpa-pricing-after__steps {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bbpa-pricing-plans__placeholder {
+		animation: none;
+	}
+}

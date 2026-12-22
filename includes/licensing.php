@@ -417,6 +417,12 @@ function bbpa_enqueue_freemius_pricing_i18n_adapter(): void
         return;
     }
 
+    // The page of the plugin has its own translations: the adapter only rewrites the Freemius page.
+    $freemius = bbpa_get_freemius_instance();
+    if (null !== $freemius && bbpa_should_render_pricing_page($freemius)) {
+        return;
+    }
+
     wp_enqueue_script(
         'bbpa-freemius-pricing-i18n',
         BBPA_URL . 'assets/js/freemius-pricing-i18n.js',

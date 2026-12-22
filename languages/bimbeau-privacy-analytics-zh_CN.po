@@ -48,7 +48,7 @@ msgid "%s active visitor"
 msgid_plural "%s active visitors"
 msgstr[0] "%s 位活跃访客"
 
-#: admin/admin.php
+#: admin/admin.php src/admin/pricing/PricingPlans.js
 msgid "Upgrade to Pro"
 msgstr "升级到 Pro"
 
@@ -106,7 +106,7 @@ msgstr "无法以只读模式显示账户详细信息。请联系管理员。"
 msgid "Base tracking remains active. Enriched tracking is declarable through an external CMP. Data granularity depends on collected signals."
 msgstr "基础跟踪保持启用。增强跟踪可通过外部 CMP 声明。数据粒度取决于收集到的信号。"
 
-#: admin/admin.php
+#: admin/admin.php admin/pricing-page.php
 msgid "Loading, please wait…"
 msgstr "正在加载，请稍候…"
 
@@ -262,6 +262,10 @@ msgstr "页面浏览量"
 #: admin/dashboard-widget.php
 msgid "Referrers"
 msgstr "引荐来源"
+
+#: admin/pricing-page.php src/admin/pricing/PricingPlans.js
+msgid "Open the Freemius page"
+msgstr "打开 Freemius 页面"
 
 #: admin/review-request.php
 msgid "Thank you for using BimBeau Privacy Analytics. If it is useful to you, a short review on WordPress.org helps other site owners find it."
@@ -3297,6 +3301,436 @@ msgstr "人类"
 #: src/admin/panels/VisitorsPanel.js
 msgid "Robots"
 msgstr "机器人"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You pay"
+msgstr "付款"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "On the secure Freemius page, in your currency, with an invoice in your name."
+msgstr "在 Freemius 的安全页面上，以您的货币付款，并开具您名下的发票。"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You activate Pro"
+msgstr "启用 Pro"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Your settings and your statistics stay in place."
+msgstr "您的设置和统计数据保持不变。"
+
+#. translators: %d: number of days of the refund guarantee.
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You have %d day"
+msgid_plural "You have %d days"
+msgstr[0] "您有 %d 天"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "If Pro does not suit you, ask for a <a>refund</a>."
+msgstr "如果 Pro 不适合您，可以申请<a>退款</a>。"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "You decide what comes next"
+msgstr "由您决定后续安排"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Renew, or stop: Pro keeps working, without updates or support."
+msgstr "续订或停止：Pro 会继续运行，但不再提供更新和支持。"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Renew, or cancel whenever you want from your customer area."
+msgstr "续订，或随时在您的客户中心取消。"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "What happens after the purchase?"
+msgstr "购买之后会怎样？"
+
+#: src/admin/pricing/PricingAfterPurchase.js
+msgid "Secure payment by Freemius"
+msgstr "由 Freemius 提供安全付款"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Can I cancel whenever I want?"
+msgstr "我可以随时取消吗？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, from your customer area or the Account screen. Pro keeps working afterwards, without updates or support."
+msgstr "可以，在您的客户中心或“账户”页面取消。之后 Pro 会继续运行，但不再提供更新和支持。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, from your customer area or the Account screen."
+msgstr "可以，在您的客户中心或“账户”页面取消。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "What happens to my statistics when I upgrade to Pro?"
+msgstr "升级到 Pro 后，我的统计数据会怎样？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "They stay in your WordPress database. Pro adds reports to the ones you already use."
+msgstr "它们会保留在您的 WordPress 数据库中。Pro 会在您现有报告的基础上增加更多报告。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Do you offer refunds?"
+msgstr "你们提供退款吗？"
+
+#. translators: %d: number of days of the refund guarantee. Keep the <a> tags.
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, for %d days. The <a>refund policy</a> explains the conditions."
+msgstr "提供，期限为 %d 天。<a>退款政策</a>说明了具体条件。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Which payment methods do you accept?"
+msgstr "你们接受哪些付款方式？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Visa, Mastercard, American Express, and PayPal when your country allows it. Freemius collects the payment and issues the invoice."
+msgstr "Visa、Mastercard、American Express，以及您所在国家/地区支持的 PayPal。Freemius 负责收款并开具发票。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "How long does a license last?"
+msgstr "许可证的有效期是多久？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "One month or one year, with automatic renewal. A lifetime license is paid only once."
+msgstr "一个月或一年，自动续订。终身许可证只需付款一次。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Are there any setup fees?"
+msgstr "有安装费用吗？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "No, there are no setup fees on any license."
+msgstr "没有，所有许可证均不收取安装费用。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Do I get updates and support?"
+msgstr "我能获得更新和支持吗？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Yes, as long as your license is active."
+msgstr "可以，只要您的许可证处于有效状态。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "I have another question before buying"
+msgstr "购买前我还有其他问题"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "<a>Write to us</a>, we also answer questions before a purchase."
+msgstr "<a>写信给我们</a>，我们也会解答购买前的问题。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Frequently asked questions"
+msgstr "常见问题"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "More sites, a custom setup or dedicated support?"
+msgstr "需要更多网站、定制配置或专属支持？"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Write to us and we will prepare an offer for you."
+msgstr "写信给我们，我们会为您准备合适的方案。"
+
+#: src/admin/pricing/PricingFaq.js
+msgid "Contact us"
+msgstr "联系我们"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Event tracking"
+msgstr "事件跟踪"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Follow clicks on your buttons, form submissions and visits to your key pages."
+msgstr "跟踪按钮点击、表单提交以及重要页面的访问。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Conversion funnels"
+msgstr "转化漏斗"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Measure, step by step, the path that leads to a quote request or a purchase."
+msgstr "逐步衡量通向报价请求或购买的路径。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Details of each page"
+msgstr "每个页面的详情"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Trend, referring sites, visitors, devices, cities and engagement, page by page."
+msgstr "逐页查看趋势、引荐站点、访客、设备、城市和互动情况。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "WooCommerce revenue"
+msgstr "WooCommerce 收入"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Orders, revenue and conversion rate for each acquisition channel."
+msgstr "每个获客渠道的订单、收入和转化率。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Cities on the map"
+msgstr "地图上的城市"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "The list of cities and their markers on the map, on top of the countries."
+msgstr "除国家/地区外，还提供城市列表及其地图标记。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "CSV, JSON and Excel exports"
+msgstr "CSV、JSON 和 Excel 导出"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Export filtered reports for your clients, your archives or your spreadsheets."
+msgstr "导出筛选后的报告，供客户、存档或电子表格使用。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Statistics app"
+msgstr "统计应用"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "A dedicated interface, on desktop or mobile, outside the WordPress admin."
+msgstr "独立于 WordPress 后台的专用界面，适用于电脑和移动设备。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Statistics in the editor"
+msgstr "编辑器中的统计"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Small charts in your content lists and a summary while you edit."
+msgstr "内容列表中的小图表，以及编辑时的摘要。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Email summaries"
+msgstr "邮件摘要"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Key metrics, pages and channels, every day, week or month."
+msgstr "每天、每周或每月的关键指标、页面和渠道。"
+
+#: src/admin/pricing/pricingFeatures.js
+msgid "Choice of displayed reports"
+msgstr "选择要显示的报告"
+
+#. translators: %d: number of days of the refund guarantee.
+#: src/admin/pricing/PricingHeader.js
+msgid "Refund within %d days"
+msgstr "%d 天内可退款"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Updates and support included"
+msgstr "包含更新和支持"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Data stays on your server"
+msgstr "数据保留在您的服务器上"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "Turn your WordPress traffic into decisions"
+msgstr "让您的 WordPress 流量转化为决策"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "See which content your visitors care about, measure the interactions that matter and share your results. Your statistics stay in WordPress."
+msgstr "了解访客关注哪些内容，衡量重要的互动，并分享您的成果。您的统计数据始终保留在 WordPress 中。"
+
+#: src/admin/pricing/PricingHeader.js
+msgid "See pricing"
+msgstr "查看价格"
+
+#: src/admin/pricing/PricingHeader.js src/admin/pricing/PricingPlans.js
+msgid "Open the Pro demo"
+msgstr "打开 Pro 演示"
+
+#: src/admin/pricing/PricingPage.js
+msgid "What customers say"
+msgstr "客户评价"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Unlimited sites"
+msgstr "不限网站数量"
+
+#. translators: %d: number of sites of a license.
+#: src/admin/pricing/PricingPlans.js
+msgid "%d site"
+msgid_plural "%d sites"
+msgstr[0] "%d 个网站"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Monthly"
+msgstr "每月"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "monthly billing"
+msgstr "按月计费"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "per month"
+msgstr "每月"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Annual"
+msgstr "每年"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "annual billing"
+msgstr "按年计费"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "per year"
+msgstr "每年"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Lifetime"
+msgstr "终身"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "lifetime license"
+msgstr "终身许可证"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "one-time payment"
+msgstr "一次性付款"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Every Pro feature is included in every license"
+msgstr "每个许可证都包含全部 Pro 功能"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "You keep your statistics and everything the Free version offers. Pro adds:"
+msgstr "您的统计数据和 Free 版本的所有功能都会保留。Pro 还增加了："
+
+#: src/admin/pricing/PricingPlans.js src/admin/pricing/PricingSample.js
+msgid "Sample data"
+msgstr "示例数据"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Views of the pricing page"
+msgstr "价格页面浏览量"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Quote requests"
+msgstr "报价请求"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "A complete WordPress opens in your browser. Nothing to install, no account."
+msgstr "在浏览器中打开一个完整的 WordPress。无需安装，无需账户。"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Number of sites"
+msgstr "网站数量"
+
+#. translators: %s: saving as a negative percentage, for example "−56%".
+#: src/admin/pricing/PricingPlans.js
+msgid "%s per site"
+msgstr "每个网站 %s"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Billing"
+msgstr "计费方式"
+
+#. translators: %s: highest saving as a negative percentage, for example "−28%".
+#: src/admin/pricing/PricingPlans.js
+msgid "up to %s"
+msgstr "最高 %s"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Currency"
+msgstr "货币"
+
+#. translators: 1: number of sites, for example "5 sites", 2: billing, for example "annual billing".
+#: src/admin/pricing/PricingPlans.js
+msgid "%1$s, %2$s"
+msgstr "%1$s，%2$s"
+
+#. translators: %s: price without VAT.
+#: src/admin/pricing/PricingPlans.js
+msgid "%s excl. VAT"
+msgstr "%s（不含增值税）"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "excluding taxes"
+msgstr "不含税"
+
+#. translators: %s: VAT rate, for example "20%".
+#: src/admin/pricing/PricingPlans.js
+msgid "Prices include French VAT at %s. The exact amount depends on your country and your VAT number, and is calculated at checkout."
+msgstr "价格包含 %s 的法国增值税。确切金额取决于您所在的国家/地区和增值税号，并在付款时计算。"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Prices do not include taxes. VAT or the taxes of your country are calculated at checkout."
+msgstr "价格不含税。增值税或您所在国家/地区的税费将在付款时计算。"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Visa, Mastercard, American Express, JCB, iDEAL and PayPal"
+msgstr "Visa、Mastercard、American Express、JCB、iDEAL 和 PayPal"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Reading the prices from Freemius…"
+msgstr "正在从 Freemius 读取价格…"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Try again"
+msgstr "重试"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "The prices could not be read from Freemius."
+msgstr "无法从 Freemius 读取价格。"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Your site did not receive a usable answer. Try again, or choose your license on the Freemius page."
+msgstr "您的网站未收到可用的响应。请重试，或在 Freemius 页面上选择许可证。"
+
+#: src/admin/pricing/PricingPlans.js
+msgid "Upgrade to the Pro version"
+msgstr "升级到 Pro 版本"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Services page viewed"
+msgstr "查看服务页面"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Pricing page viewed"
+msgstr "查看价格页面"
+
+#: src/admin/pricing/PricingSample.js
+msgid "“Request a quote” click"
+msgstr "点击“获取报价”"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Contact form submitted"
+msgstr "已提交联系表单"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Example of a conversion funnel in the Pro version, with the visits and drop-offs of each step."
+msgstr "Pro 版本中的转化漏斗示例，显示每个步骤的访问和流失情况。"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Visits entered"
+msgstr "进入的访问"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Conversion rate"
+msgstr "转化率"
+
+#: src/admin/pricing/PricingSample.js
+msgid "Quote request"
+msgstr "报价请求"
+
+#. translators: 1: number of visits that stopped at this step, 2: percentage of the visits of the step.
+#: src/admin/pricing/PricingSample.js
+msgid "%1$s drop-off (%2$s)"
+msgid_plural "%1$s drop-offs (%2$s)"
+msgstr[0] "%1$s 次流失（%2$s）"
+
+#: src/admin/pricing/PricingShowcase.js
+msgid "Look at Pro before you choose"
+msgstr "选择之前先看看 Pro"
+
+#: src/admin/pricing/PricingShowcase.js
+msgid "Screens of the plugin, with a sample month of traffic."
+msgstr "插件界面，使用一个月的示例流量。"
+
+#. translators: %s: name of a feature of the Pro version.
+#: src/admin/pricing/PricingShowcase.js
+msgid "Screenshot: %s"
+msgstr "截图：%s"
 
 #: src/admin/widgets/AudienceBreakdownCards/index.js
 msgid "Smartphone"

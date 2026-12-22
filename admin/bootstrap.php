@@ -61,6 +61,7 @@ add_action('admin_init', 'bbpa_redirect_disabled_admin_page');
 add_action('admin_init', 'bbpa_handle_review_request_action');
 add_action('admin_notices', 'bbpa_render_review_request_notice');
 add_action('admin_enqueue_scripts', 'bbpa_enqueue_admin_assets');
+add_action('admin_enqueue_scripts', 'bbpa_enqueue_pricing_page_assets');
 // Enqueue the menu icon before admin_print_styles so it is printed in <head>.
 // Color scheme variables are attached by bbpa_enqueue_admin_app_assets().
 add_action('admin_enqueue_scripts', 'bbpa_add_admin_menu_icon_styles');
